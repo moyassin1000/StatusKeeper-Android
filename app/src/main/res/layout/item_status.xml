@@ -17,5 +17,5 @@
         android:textColor="#365546" android:textSize="11sp" android:text="الحالة"/>
     <Button android:id="@+id/itemSaveButton" android:layout_width="match_parent"
         android:layout_height="45dp" android:text="↓ حفظ" android:textSize="12sp"
-        android:allCaps="false"/>
+        android:textAllCaps="false"/>
 </LinearLayout>

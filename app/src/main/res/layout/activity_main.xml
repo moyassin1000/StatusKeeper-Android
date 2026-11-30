@@ -18,9 +18,9 @@
     <LinearLayout android:id="@+id/sourceControls" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal">
         <Button android:id="@+id/personalButton" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="45dp" android:text="واتساب العادي" android:textSize="12sp" android:allCaps="false"/>
+            android:layout_height="45dp" android:text="واتساب العادي" android:textSize="12sp" android:textAllCaps="false"/>
         <Button android:id="@+id/businessButton" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="45dp" android:text="واتساب بيزنس" android:textSize="12sp" android:allCaps="false"/>
+            android:layout_height="45dp" android:text="واتساب بيزنس" android:textSize="12sp" android:textAllCaps="false"/>
     </LinearLayout>
     <TextView android:id="@+id/folderInfo" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:padding="10dp" android:layout_marginTop="8dp" android:background="@drawable/bg_soft"
@@ -29,18 +29,18 @@
     <LinearLayout android:id="@+id/connectControls" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="10dp" android:orientation="horizontal">
         <Button android:id="@+id/connectButton" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="46dp" android:text="📁  اختيار المجلد" android:allCaps="false" android:textSize="13sp"/>
+            android:layout_height="46dp" android:text="📁  اختيار المجلد" android:textAllCaps="false" android:textSize="13sp"/>
         <Button android:id="@+id/refreshButton" android:layout_width="wrap_content"
-            android:layout_height="46dp" android:text="⟳  تحديث" android:allCaps="false" android:textSize="13sp" />
+            android:layout_height="46dp" android:text="⟳  تحديث" android:textAllCaps="false" android:textSize="13sp" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:layout_marginTop="8dp">
         <Button android:id="@+id/allFilter" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="42dp" android:text="الكل" android:allCaps="false" android:textSize="12sp" />
+            android:layout_height="42dp" android:text="الكل" android:textAllCaps="false" android:textSize="12sp" />
         <Button android:id="@+id/imagesFilter" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="42dp" android:text="الصور" android:allCaps="false" android:textSize="12sp" />
+            android:layout_height="42dp" android:text="الصور" android:textAllCaps="false" android:textSize="12sp" />
         <Button android:id="@+id/videosFilter" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="42dp" android:text="الفيديوهات" android:allCaps="false" android:textSize="12sp" />
+            android:layout_height="42dp" android:text="الفيديوهات" android:textAllCaps="false" android:textSize="12sp" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
@@ -48,12 +48,12 @@
             android:layout_height="wrap_content" android:text="0 حالة" android:textColor="#28513A"
             android:textStyle="bold" android:textSize="13sp" />
         <Button android:id="@+id/unsavedButton" android:layout_width="wrap_content"
-            android:layout_height="44dp" android:text="غير محفوظ" android:allCaps="false" android:textSize="12sp"/>
+            android:layout_height="44dp" android:text="غير محفوظ" android:textAllCaps="false" android:textSize="12sp"/>
         <Button android:id="@+id/saveAllButton" android:layout_width="wrap_content" android:layout_height="44dp"
-            android:text="↓ حفظ الظاهر" android:allCaps="false" android:textSize="12sp"/>
+            android:text="↓ حفظ الظاهر" android:textAllCaps="false" android:textSize="12sp"/>
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <Button android:id="@+id/selectionButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="تحديد (0)" android:allCaps="false"/>
+        <Button android:id="@+id/selectionButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="تحديد (0)" android:textAllCaps="false"/>
         <Button android:id="@+id/cancelButton" android:layout_width="wrap_content" android:layout_height="42dp" android:text="إيقاف الحفظ" android:visibility="gone"/>
     </LinearLayout>
     <ProgressBar android:id="@+id/progressBar" style="?android:attr/progressBarStyleHorizontal"
@@ -71,10 +71,10 @@
             android:text="الحالات هتظهر هنا بعد اختيار المجلد" />
     </FrameLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <Button android:id="@+id/homeTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="الرئيسية" android:textSize="11sp" android:allCaps="false" android:padding="0dp"/>
-        <Button android:id="@+id/savedTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="المحفوظات" android:textSize="11sp" android:allCaps="false" android:padding="0dp"/>
-        <Button android:id="@+id/favoritesTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="المفضلة" android:textSize="11sp" android:allCaps="false" android:padding="0dp"/>
-        <Button android:id="@+id/toolsTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="الأدوات" android:textSize="11sp" android:allCaps="false" android:padding="0dp"/>
-        <Button android:id="@+id/settingsTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="الإعدادات" android:textSize="11sp" android:allCaps="false" android:padding="0dp"/>
+        <Button android:id="@+id/homeTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="الرئيسية" android:textSize="11sp" android:textAllCaps="false" android:padding="0dp"/>
+        <Button android:id="@+id/savedTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="المحفوظات" android:textSize="11sp" android:textAllCaps="false" android:padding="0dp"/>
+        <Button android:id="@+id/favoritesTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="المفضلة" android:textSize="11sp" android:textAllCaps="false" android:padding="0dp"/>
+        <Button android:id="@+id/toolsTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="الأدوات" android:textSize="11sp" android:textAllCaps="false" android:padding="0dp"/>
+        <Button android:id="@+id/settingsTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="الإعدادات" android:textSize="11sp" android:textAllCaps="false" android:padding="0dp"/>
     </LinearLayout>
 </LinearLayout>

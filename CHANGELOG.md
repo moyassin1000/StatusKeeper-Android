@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4 preview (versionCode 5)
+- Midnight Premium navy/violet default; light and system appearance, five accent choices, adjustable 2–4 gallery columns.
+- Dedicated scrollable settings screen with local preferences, cache size, auto-refresh toggle, privacy, sharing and release links.
+- No new network permissions, ads, biometric vault or notification service in this update.
+
+
 ## 1.3 preview (versionCode 4)
 - Compact RTL interface, flat rounded controls, vector navigation icons, improved gallery and empty states.
 - Theme-aware surfaces and selected navigation feedback.

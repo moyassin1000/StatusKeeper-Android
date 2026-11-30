@@ -58,10 +58,10 @@ jobs:
         run: |
           apk=$(find output -name app-debug.apk -type f | head -n 1)
           test -n "$apk"
-          cp "$apk" StatusKeeper-v1.3-preview.apk
-          tag="v1.3-preview-${SHA:0:8}"
+          cp "$apk" StatusKeeper-v1.4-preview.apk
+          tag="v1.4-preview-${SHA:0:8}"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" StatusKeeper-v1.3-preview.apk --clobber
+            gh release upload "$tag" StatusKeeper-v1.4-preview.apk --clobber
           else
-            gh release create "$tag" StatusKeeper-v1.3-preview.apk --target "$SHA" --title "StatusKeeper 1.3 preview" --notes "Debug-signed testing APK. Not a Google Play production build." --prerelease
+            gh release create "$tag" StatusKeeper-v1.4-preview.apk --target "$SHA" --title "StatusKeeper 1.4 preview" --notes "Debug-signed testing APK. Not a Google Play production build." --prerelease
           fi

@@ -135,15 +135,22 @@ public final class MainActivity extends Activity {
         boolean directory() { return DocumentsContract.Document.MIME_TYPE_DIR.equals(mime); }
     }
 
+    @Override protected void attachBaseContext(android.content.Context base) {
+        SharedPreferences p = base.getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+        int appearance = p.getInt("appearance", 0);
+        android.content.res.Configuration cfg = new android.content.res.Configuration(base.getResources().getConfiguration());
+        if (appearance != 2) {
+            int mode = appearance == 1 ? android.content.res.Configuration.UI_MODE_NIGHT_NO : android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            cfg.uiMode = (cfg.uiMode & ~android.content.res.Configuration.UI_MODE_NIGHT_MASK) | mode;
+        }
+        super.attachBaseContext(base.createConfigurationContext(cfg));
+    }
+
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
-        dark = prefs.getBoolean("dark", false);
-        android.content.res.Configuration cfg = getResources().getConfiguration();
-        int mode = dark ? android.content.res.Configuration.UI_MODE_NIGHT_YES : android.content.res.Configuration.UI_MODE_NIGHT_NO;
-        cfg.uiMode = (cfg.uiMode & ~android.content.res.Configuration.UI_MODE_NIGHT_MASK) | mode;
-        getResources().updateConfiguration(cfg, getResources().getDisplayMetrics());
-        if (dark) setTheme(R.style.AppThemeDark);
+        dark = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        setTheme(dark ? R.style.AppThemeDark : R.style.AppTheme);
         setContentView(R.layout.activity_main);
         library = new LocalLibrary(this);
         isBusiness = prefs.getBoolean(PREF_SOURCE, false);
@@ -194,11 +201,13 @@ public final class MainActivity extends Activity {
         findViewById(R.id.favoritesTab).setOnClickListener(v -> setPage(2));
         findViewById(R.id.toolsTab).setOnClickListener(v -> toolsMenu());
         findViewById(R.id.settingsTab).setOnClickListener(v -> settingsMenu());
-        if (dark) {
-            root.setBackgroundColor(Color.rgb(19,30,25));
-            counterText.setTextColor(Color.WHITE);
-            emptyText.setTextColor(Color.LTGRAY);
-        }
+        root.setBackgroundColor(getColor(R.color.screen));
+        int bars = dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        getWindow().getDecorView().setSystemUiVisibility(bars);
+        grid.setNumColumns(Math.max(2, Math.min(4, prefs.getInt("grid_columns", 3))));
+        progressBar.setProgressTintList(ColorStateList.valueOf(accentColor()));
+        ((ImageView)findViewById(R.id.headerLogo)).setImageTintList(ColorStateList.valueOf(dark ? Color.rgb(178,165,255) : accentColor()));
+        ((ImageView)findViewById(R.id.emptyIcon)).setImageTintList(ColorStateList.valueOf(dark ? Color.rgb(178,165,255) : accentColor()));
         personalButton.setOnClickListener(v -> switchSource(false));
         businessButton.setOnClickListener(v -> switchSource(true));
         findViewById(R.id.connectButton).setOnClickListener(v -> chooseFolder());
@@ -221,7 +230,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (initialResume) { initialResume = false; return; }
-        if (prefs != null && !batchRunning && saving.isEmpty()) loadStatuses();
+        if (prefs != null && prefs.getBoolean("auto_refresh",true) && !batchRunning && saving.isEmpty()) loadStatuses();
     }
     private void setPage(int next) {
         if (batchRunning || !saving.isEmpty()) { toast("انتظر انتهاء الحفظ"); return; }
@@ -308,13 +317,102 @@ public final class MainActivity extends Activity {
             } catch (Exception ex) { ui.post(() -> toast("تعذر تعديل الملف")); }
         });
     }
+    private static final String[] ACCENT_NAMES = {"بنفسجي Midnight", "أخضر Emerald", "أزرق Ocean", "ذهبي", "وردي"};
+    private static final int[] ACCENTS = {0xff6553d9, 0xff087a60, 0xff2459c4, 0xff8a641c, 0xffad3766};
+    private int accentColor() {
+        return ACCENTS[Math.max(0, Math.min(ACCENTS.length-1, prefs.getInt("accent", 0)))];
+    }
+    private int settingsDp(float dp) { return (int)(dp * getResources().getDisplayMetrics().density + 0.5f); }
+    private android.graphics.drawable.GradientDrawable settingsShape(int color, int radius) {
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setColor(color); d.setCornerRadius(settingsDp(radius)); return d;
+    }
+    private TextView settingsText(String label, int size, boolean bold, int color) {
+        TextView t = new TextView(this);
+        t.setText(label); t.setTextSize(size); t.setTextColor(color);
+        if (bold) t.setTypeface(null, android.graphics.Typeface.BOLD);
+        return t;
+    }
+    private LinearLayout settingsGroup(LinearLayout host, String title) {
+        TextView heading = settingsText(title, 13, true, getColor(R.color.muted));
+        heading.setPadding(settingsDp(4), settingsDp(16), 0, settingsDp(8)); host.addView(heading);
+        LinearLayout group = new LinearLayout(this); group.setOrientation(LinearLayout.VERTICAL);
+        group.setBackground(settingsShape(getColor(R.color.surface), 20));
+        host.addView(group, new LinearLayout.LayoutParams(-1,-2));
+        return group;
+    }
+    private void settingsRow(LinearLayout group, int icon, String title, String subtitle, Runnable action) {
+        LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL); row.setPadding(settingsDp(14), settingsDp(11), settingsDp(14), settingsDp(11));
+        row.setMinimumHeight(settingsDp(66)); row.setClickable(true); row.setFocusable(true);
+        row.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x307766f4), null, settingsShape(Color.WHITE,14)));
+        ImageView image = new ImageView(this); image.setImageResource(icon); image.setImageTintList(ColorStateList.valueOf(dark ? 0xffb8a9ff : accentColor()));
+        image.setBackground(settingsShape(getColor(R.color.soft), 12)); image.setPadding(settingsDp(10),settingsDp(10),settingsDp(10),settingsDp(10));
+        image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(settingsDp(42),settingsDp(42)); ip.setMarginEnd(settingsDp(12)); row.addView(image,ip);
+        LinearLayout labels = new LinearLayout(this); labels.setOrientation(LinearLayout.VERTICAL);
+        labels.addView(settingsText(title,15,true,getColor(R.color.ink)));
+        if (!subtitle.isEmpty()) { TextView detail=settingsText(subtitle,12,false,getColor(R.color.muted)); detail.setPadding(0,settingsDp(3),0,0); labels.addView(detail); }
+        row.addView(labels,new LinearLayout.LayoutParams(0,-2,1));
+        TextView arrow=settingsText("‹",23,false,getColor(R.color.muted)); arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); row.addView(arrow);
+        row.setOnClickListener(v -> action.run()); group.addView(row,new LinearLayout.LayoutParams(-1,-2));
+    }
+    private void settingsInfo(String title,String message) {
+        new android.app.AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton("حسنًا",null).show();
+    }
+    private void settingsChoice(Dialog screen,String title,String[] choices,int current,String key,int offset) {
+        new android.app.AlertDialog.Builder(this).setTitle(title).setSingleChoiceItems(choices,current,(d,which)->{
+            d.dismiss(); screen.dismiss(); prefs.edit().putInt(key,which+offset).apply(); recreate();
+        }).setNegativeButton("إلغاء",null).show();
+    }
     private void settingsMenu() {
-        new android.app.AlertDialog.Builder(this).setTitle("الإعدادات")
-            .setItems(new String[]{dark?"الوضع النهاري":"الوضع الليلي", "مسح الصور المصغرة المؤقتة", "الخصوصية", "عن التطبيق"}, (d,which) -> {
-                if(which==0){prefs.edit().putBoolean("dark",!dark).apply(); recreate();}
-                else if(which==1){thumbnailCache.evictAll(); adapter.notifyDataSetChanged(); toast("تم مسح الذاكرة المؤقتة");}
-                else new android.app.AlertDialog.Builder(this).setTitle("StatusKeeper 1.3").setMessage("التطبيق محلي ولا يرسل الملفات إلى خادم. افتح فقط الحالات التي تملك إذن حفظها. ليس تابعًا لواتساب.").setPositiveButton("حسنًا",null).show();
-            }).show();
+        if (batchRunning || !saving.isEmpty()) { toast("انتظر انتهاء الحفظ"); return; }
+        Dialog screen = new Dialog(this, dark ? R.style.AppThemeDark : R.style.AppTheme);
+        LinearLayout shell = new LinearLayout(this); shell.setOrientation(LinearLayout.VERTICAL); shell.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        shell.setBackgroundColor(getColor(R.color.screen)); shell.setPadding(settingsDp(16),settingsDp(12),settingsDp(16),settingsDp(8));
+        if (Build.VERSION.SDK_INT >= 35) {
+            shell.setOnApplyWindowInsetsListener((v,insets)->{ Insets b=insets.getInsets(WindowInsets.Type.systemBars());
+                v.setPadding(settingsDp(16)+b.left,settingsDp(12)+b.top,settingsDp(16)+b.right,settingsDp(8)+b.bottom); return insets; });
+        }
+        LinearLayout toolbar = new LinearLayout(this); toolbar.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        TextView title=settingsText("الإعدادات",24,true,getColor(R.color.ink)); toolbar.addView(title,new LinearLayout.LayoutParams(0,settingsDp(50),1));
+        title.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        Button close = new Button(new android.view.ContextThemeWrapper(this,R.style.FlatButton));
+        close.setText("رجوع"); close.setOnClickListener(v->screen.dismiss()); paint(close,false); toolbar.addView(close,new LinearLayout.LayoutParams(settingsDp(80),settingsDp(44)));
+        shell.addView(toolbar);
+        android.widget.ScrollView scroll=new android.widget.ScrollView(this); scroll.setFillViewport(true); scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout host=new LinearLayout(this); host.setOrientation(LinearLayout.VERTICAL); scroll.addView(host);
+        shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        int appearance=Math.max(0,Math.min(2,prefs.getInt("appearance",0)));
+        String[] appearances={"داكن Midnight","فاتح","حسب النظام"};
+        int currentAccent=Math.max(0,Math.min(ACCENTS.length-1,prefs.getInt("accent",0)));
+        LinearLayout group=settingsGroup(host,"المظهر والتخصيص");
+        settingsRow(group,R.drawable.ic_palette,"لون التطبيق",ACCENT_NAMES[currentAccent],()->settingsChoice(screen,"لون التطبيق",ACCENT_NAMES,currentAccent,"accent",0));
+        settingsRow(group,R.drawable.ic_moon,"المظهر",appearances[appearance],()->settingsChoice(screen,"المظهر",appearances,appearance,"appearance",0));
+        int cols=Math.max(2,Math.min(4,prefs.getInt("grid_columns",3)));
+        settingsRow(group,R.drawable.ic_tools,"عدد الأعمدة",cols+" أعمدة",()->settingsChoice(screen,"عرض الحالات",new String[]{"عمودان","3 أعمدة","4 أعمدة"},cols-2,"grid_columns",2));
+        group=settingsGroup(host,"الحفظ والتخزين");
+        settingsRow(group,R.drawable.ic_folder,"مكان الحفظ","Pictures/StatusKeeper · Movies/StatusKeeper",()->settingsInfo("مكان الحفظ","تظهر الصور والفيديوهات المحفوظة في معرض الهاتف داخل مجلد StatusKeeper."));
+        boolean auto=prefs.getBoolean("auto_refresh",true);
+        settingsRow(group,R.drawable.ic_refresh,"التحديث عند العودة",auto?"مفعّل":"متوقف",()->{
+            prefs.edit().putBoolean("auto_refresh",!auto).apply(); screen.dismiss(); settingsMenu();
+        });
+        settingsRow(group,R.drawable.ic_storage,"الذاكرة المؤقتة",String.format(Locale.US,"%.1f MB",thumbnailCache.size()/1024.0),()->{
+            thumbnailCache.evictAll(); adapter.notifyDataSetChanged(); toast("تم مسح الصور المصغرة المؤقتة"); screen.dismiss(); settingsMenu();
+        });
+        group=settingsGroup(host,"الأمان والخصوصية");
+        settingsRow(group,R.drawable.ic_shield,"الخصوصية","الملفات على جهازك فقط",()->settingsInfo("الخصوصية","التطبيق يحفظ الملفات محليًا ولا يرفعها إلى خادم. الوصول إلى الحالات يتطلب إذن المجلد. احفظ فقط الحالات التي لديك إذن بحفظها."));
+        group=settingsGroup(host,"التطبيق والدعم");
+        settingsRow(group,R.drawable.ic_share,"مشاركة التطبيق","رابط الإصدارات العام",()->{
+            Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusKeeper — https://github.com/moyassin1000/StatusKeeper-Android/releases"); startActivity(Intent.createChooser(share,"مشاركة التطبيق"));
+        });
+        settingsRow(group,R.drawable.ic_refresh,"التحقق من التحديثات","GitHub Releases",()->{
+            try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/moyassin1000/StatusKeeper-Android/releases"))); } catch(Exception e){toast("لا يوجد متصفح متاح");}
+        });
+        settingsRow(group,R.drawable.ic_info,"عن التطبيق","StatusKeeper V1.4 · نسخة تجريبية",()->settingsInfo("StatusKeeper V1.4","حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."));
+        screen.setContentView(shell); screen.show();
+        Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
+        shell.requestApplyInsets();
     }
     private void switchSource(boolean business) {
         if (isBusiness == business) return;
@@ -331,8 +429,9 @@ public final class MainActivity extends Activity {
     }
 
     private void paint(Button button, boolean selected) {
-        button.setBackgroundTintList(ColorStateList.valueOf(selected ? Color.rgb(17,128,103) : getColor(R.color.soft)));
-        button.setTextColor(selected ? Color.WHITE : getColor(R.color.ink));
+        int active = selected ? accentColor() : getColor(R.color.soft);
+        button.setBackgroundTintList(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{getColor(R.color.soft),active}));
+        button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{getColor(R.color.muted),selected ? Color.WHITE : getColor(R.color.ink)}));
         button.setCompoundDrawableTintList(ColorStateList.valueOf(selected ? Color.WHITE : getColor(R.color.muted)));
     }
 

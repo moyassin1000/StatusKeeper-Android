@@ -2,17 +2,17 @@
 <resources>
   <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
     <item name="android:fontFamily">sans</item>
-    <item name="android:colorAccent">#168E5C</item>
+    <item name="android:colorAccent">#6553D9</item>
     <item name="android:windowLightStatusBar">true</item>
-    <item name="android:statusBarColor">#F5F8F7</item>
-    <item name="android:navigationBarColor">#F7FAF8</item>
+    <item name="android:statusBarColor">#F4F5FB</item>
+    <item name="android:navigationBarColor">#F4F5FB</item>
     <item name="android:windowLightNavigationBar">true</item>
     <item name="android:windowActionModeOverlay">true</item>
   </style>
   <style name="AppThemeDark" parent="android:style/Theme.Material.NoActionBar">
-    <item name="android:colorAccent">#5AD9A3</item>
-    <item name="android:statusBarColor">#173D30</item>
-    <item name="android:navigationBarColor">#131E19</item>
+    <item name="android:colorAccent">#B8A9FF</item>
+    <item name="android:statusBarColor">#0B101B</item>
+    <item name="android:navigationBarColor">#0B101B</item>
   </style>
 <style name="FlatButton" parent="android:style/Widget.Material.Button">
  <item name="android:background">@drawable/bg_flat_button</item><item name="android:stateListAnimator">@null</item><item name="android:elevation">0dp</item><item name="android:minHeight">0dp</item><item name="android:minWidth">0dp</item><item name="android:textAllCaps">false</item><item name="android:textColor">@color/ink</item><item name="android:textSize">13sp</item><item name="android:paddingStart">10dp</item><item name="android:paddingEnd">10dp</item><item name="android:gravity">center</item>

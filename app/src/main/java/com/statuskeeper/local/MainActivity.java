@@ -1,422 +1,850 @@
 package com.statuskeeper.local;
 
-import android.app.*;
-import android.os.*;
-import android.content.*;
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.ContentResolver;
+import android.content.ClipData;
+import android.content.UriPermission;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.database.Cursor;
-import android.graphics.*;
-import android.graphics.drawable.GradientDrawable;
-import android.media.MediaMetadataRetriever;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
-import android.provider.*;
+import android.media.MediaMetadataRetriever;
+import android.os.ParcelFileDescriptor;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.DocumentsContract;
+import android.provider.MediaStore;
+import android.util.LruCache;
 import android.util.Size;
-import android.view.*;
-import android.widget.*;
-import java.io.*;
-import java.util.*;
-import java.util.concurrent.*;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.widget.BaseAdapter;
+import android.widget.Button;
+import android.widget.GridView;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+import android.widget.VideoView;
+import android.widget.MediaController;
+import java.util.HashSet;
+import java.util.Set;
 
-/** A local-only saver for previously-viewed WhatsApp statuses with user-granted SAF access. */
-public class MainActivity extends Activity {
-    private static final int PICK_FOLDER = 71;
-    private static final int GREEN = Color.rgb(8,117,73);
-    private static final int BG = Color.rgb(247,250,248);
-    private static final int DARK = Color.rgb(24,66,45);
-    private static final String PREF = "status_keeper";
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private final ExecutorService thumbnails = Executors.newFixedThreadPool(2);
-    private final ArrayList<Item> all = new ArrayList<>();
-    private final ArrayList<Item> shown = new ArrayList<>();
-    private final HashMap<String,Bitmap> cache = new HashMap<>();
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Saves locally cached, already-viewed WhatsApp statuses with explicit directory
+ * permission. No WhatsApp scraping, network access, accessibility tricks or root.
+ */
+public final class MainActivity extends Activity {
+    private static final int REQUEST_FOLDER = 1001;
+    private static final String PREF_NAME = "statuskeeper_settings";
+    private static final String PREF_SOURCE = "selected_source";
+    private static final String KEY_PERSONAL = "tree_personal";
+    private static final String KEY_BUSINESS = "tree_business";
+    private static final int GREEN = Color.rgb(8, 117, 73);
+    private static final int PALE = Color.rgb(226, 239, 229);
+    private static final int INK = Color.rgb(27, 67, 45);
+
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final ExecutorService thumbs = Executors.newFixedThreadPool(3);
+    private final AtomicInteger scanGeneration = new AtomicInteger();
+    private final ArrayList<StatusFile> allFiles = new ArrayList<>();
+    private final ArrayList<StatusFile> visibleFiles = new ArrayList<>();
+    private final LruCache<String, Bitmap> thumbnailCache = new LruCache<String, Bitmap>(12 * 1024) {
+        @Override protected int sizeOf(String key, Bitmap value) { return Math.max(1, value.getByteCount() / 1024); }
+    };
+
     private SharedPreferences prefs;
-    private LinearLayout root;
+    private boolean isBusiness;
+    private boolean batchRunning;
+    private volatile boolean cancelBatch;
+    private int page = 0; // 0 statuses, 1 saved, 2 favorites
+    private final Set<String> selected = new HashSet<>();
+    private Button cancelButton, selectionButton;
+    private boolean initialResume = true;
+    private boolean dark;
+    private LocalLibrary library;
+    private boolean unsavedOnly;
+    private final Set<String> saving = new HashSet<>();
+    private static final Object SAVE_LOCK = new Object();
+    private Button unsavedButton;
+    private int filter = 0; // 0 all, 1 images, 2 videos
+    private TextView folderInfo, counterText, emptyText;
     private GridView grid;
-    private TextView message, counts, sourceText;
-    private Button personal, business, filterAll, filterImage, filterVideo, saveAll;
-    private BaseAdapter adapter;
-    private boolean businessSource = false;
-    private boolean busy = false;
-    private int filter = 0;
-    private int scanId = 0;
+    private Button personalButton, businessButton, allFilter, imagesFilter, videosFilter, saveAllButton;
+    private ProgressBar progressBar;
+    private StatusAdapter adapter;
 
-    static final class Item {
-        Uri uri;
-        String name, mime;
-        boolean video;
-        long size;
-        Item(Uri u, String n, String m, boolean v, long s) {
-            uri=u;name=n;mime=m;video=v;size=s;
+    private static final class StatusFile {
+        final Uri uri;
+        final String name;
+        final String mime;
+        final long modified;
+        final long size;
+        final boolean video;
+        StatusFile(Uri uri, String name, String mime, long modified, long size, boolean video) {
+            this.uri = uri;
+            this.name = name;
+            this.mime = mime;
+            this.modified = modified;
+            this.size = size;
+            this.video = video;
         }
-        String key() { return uri.toString()+"|"+size; }
+        String fingerprint() {
+            return "saved_" + uri.toString() + "|" + modified + "|" + size;
+        }
     }
 
-    int dp(float n) { return (int)(n * getResources().getDisplayMetrics().density + .5f); }
-    LinearLayout.LayoutParams lp(int w,int h) { return new LinearLayout.LayoutParams(w<0?w:dp(w),h<0?h:dp(h)); }
-    GradientDrawable bg(int color,int radius) {
-        GradientDrawable d=new GradientDrawable();
-        d.setColor(color);d.setCornerRadius(dp(radius));return d;
+    private static final class DocRow {
+        final String id, name, mime;
+        final long modified, size;
+        DocRow(String id, String name, String mime, long modified, long size) {
+            this.id = id;
+            this.name = name;
+            this.mime = mime;
+            this.modified = modified;
+            this.size = size;
+        }
+        boolean directory() { return DocumentsContract.Document.MIME_TYPE_DIR.equals(mime); }
     }
-    TextView text(String value,int size,int color) {
-        TextView v=new TextView(this);
-        v.setText(value);v.setTextSize(size);v.setTextColor(color);v.setGravity(Gravity.CENTER_VERTICAL);
-        return v;
-    }
-    Button button(String title) {
-        Button b=new Button(this);
-        b.setText(title);b.setTextSize(12);b.setAllCaps(false);
-        b.setPadding(dp(5),0,dp(5),0);
-        b.setMinHeight(0);b.setMinimumHeight(0);
-        return b;
-    }
-    void paint(Button b,boolean active) {
-        b.setBackgroundTintList(ColorStateList.valueOf(active?GREEN:Color.rgb(223,237,228)));
-        b.setTextColor(active?Color.WHITE:DARK);
-    }
-    void toast(String s) { Toast.makeText(this,s,Toast.LENGTH_LONG).show(); }
 
-    @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
-        prefs=getSharedPreferences(PREF,MODE_PRIVATE);
-        businessSource=prefs.getBoolean("business",false);
-        buildUi();
-        refresh();
-    }
-    void buildUi() {
-        root=new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(BG);
-        root.setPadding(dp(14),dp(12),dp(14),dp(6));
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        setContentView(root);
-        if(Build.VERSION.SDK_INT>=35) {
-            root.setOnApplyWindowInsetsListener((v,insets)->{
-                android.graphics.Insets s=insets.getInsets(WindowInsets.Type.systemBars());
-                root.setPadding(dp(14)+s.left,dp(12)+s.top,dp(14)+s.right,dp(6)+s.bottom);
+    @Override public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        prefs = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+        dark = prefs.getBoolean("dark", false);
+        if (dark) setTheme(R.style.AppThemeDark);
+        setContentView(R.layout.activity_main);
+        library = new LocalLibrary(this);
+        isBusiness = prefs.getBoolean(PREF_SOURCE, false);
+        if (savedInstanceState != null) {
+            filter = savedInstanceState.getInt("filter", 0);
+            unsavedOnly = savedInstanceState.getBoolean("unsaved", false);
+        }
+        View root = findViewById(R.id.root);
+        // API 35+ draws behind system bars; keep actions out of their touch areas.
+        if (Build.VERSION.SDK_INT >= 35) {
+            int left = root.getPaddingLeft(), right = root.getPaddingRight();
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
+                v.setPadding(left, bars.top, right, bars.bottom);
                 return insets;
             });
             root.requestApplyInsets();
         }
-
-        LinearLayout hero=new LinearLayout(this);
-        hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setPadding(dp(18),dp(16),dp(18),dp(16));
-        hero.setBackground(bg(GREEN,20));
-        TextView heading=text("حافظ الحالات",26,Color.WHITE);
-        heading.setTypeface(null,1);
-        hero.addView(heading);
-        TextView subtitle=text("احفظ الصور والفيديوهات اللي شوفتها على واتساب",13,Color.WHITE);
-        subtitle.setPadding(0,dp(6),0,0);
-        hero.addView(subtitle);
-        root.addView(hero,lp(-1,-2));
-
-        LinearLayout modes=new LinearLayout(this);
-        modes.setOrientation(LinearLayout.HORIZONTAL);
-        modes.setPadding(0,dp(10),0,0);
-        personal=button("واتساب العادي");
-        business=button("واتساب بيزنس");
-        modes.addView(personal,new LinearLayout.LayoutParams(0,dp(43),1));
-        modes.addView(business,new LinearLayout.LayoutParams(0,dp(43),1));
-        root.addView(modes,lp(-1,-2));
-        personal.setOnClickListener(v->switchSource(false));
-        business.setOnClickListener(v->switchSource(true));
-
-        sourceText=text("اختار مجلد الحالات الأول",12,DARK);
-        sourceText.setPadding(dp(8),dp(10),dp(8),dp(6));
-        root.addView(sourceText,lp(-1,-2));
-
-        LinearLayout actions=new LinearLayout(this);
-        Button choose=button("اختيار المجلد");
-        Button update=button("تحديث الحالات");
-        actions.addView(choose,new LinearLayout.LayoutParams(0,dp(43),1));
-        actions.addView(update,new LinearLayout.LayoutParams(0,dp(43),1));
-        root.addView(actions,lp(-1,-2));
-        choose.setOnClickListener(v->chooseFolder());
-        update.setOnClickListener(v->refresh());
-
-        LinearLayout filters=new LinearLayout(this);
-        filters.setPadding(0,dp(10),0,0);
-        filterAll=button("الكل");
-        filterImage=button("الصور");
-        filterVideo=button("الفيديوهات");
-        for(Button b:new Button[]{filterAll,filterImage,filterVideo})
-            filters.addView(b,new LinearLayout.LayoutParams(0,dp(40),1));
-        root.addView(filters,lp(-1,-2));
-        filterAll.setOnClickListener(v->apply(0));
-        filterImage.setOnClickListener(v->apply(1));
-        filterVideo.setOnClickListener(v->apply(2));
-
-        counts=text("0 حالة",14,DARK);
-        counts.setPadding(dp(5),dp(9),dp(5),dp(4));
-        root.addView(counts,lp(-1,-2));
-        grid=new GridView(this);
-        grid.setNumColumns(2);
-        grid.setHorizontalSpacing(dp(10));
-        grid.setVerticalSpacing(dp(10));
-        grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
-        grid.setClipToPadding(false);
-        grid.setPadding(0,dp(4),0,dp(8));
-        root.addView(grid,new LinearLayout.LayoutParams(-1,0,1));
-        adapter=new BaseAdapter(){
-            @Override public int getCount(){return shown.size();}
-            @Override public Object getItem(int p){return shown.get(p);}
-            @Override public long getItemId(int p){return p;}
-            @Override public View getView(int p,View convert,ViewGroup parent){
-                Item item=shown.get(p);
-                LinearLayout card=new LinearLayout(MainActivity.this);
-                card.setOrientation(LinearLayout.VERTICAL);
-                card.setBackground(bg(Color.WHITE,14));
-                card.setPadding(dp(7),dp(7),dp(7),dp(7));
-                ImageView thumb=new ImageView(MainActivity.this);
-                thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                thumb.setBackground(bg(Color.rgb(220,232,223),12));
-                card.addView(thumb,new LinearLayout.LayoutParams(-1,dp(145)));
-                TextView name=text((item.video?"▶ ":"▣ ")+item.name,12,DARK);
-                name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                card.addView(name,lp(-1,30));
-                Button save=button(prefs.getBoolean("saved_"+item.key(),false)?"✓ محفوظ":"↓ حفظ");
-                paint(save,true);
-                card.addView(save,lp(-1,38));
-                save.setOnClickListener(v->save(item));
-                thumb.setOnClickListener(v->preview(item));
-                card.setOnClickListener(v->preview(item));
-                loadThumbnail(item,thumb);
-                return card;
-            }
-        };
+        folderInfo = findViewById(R.id.folderInfo);
+        counterText = findViewById(R.id.counterText);
+        emptyText = findViewById(R.id.emptyText);
+        grid = findViewById(R.id.grid);
+        progressBar = findViewById(R.id.progressBar);
+        saveAllButton = findViewById(R.id.saveAllButton);
+        personalButton = findViewById(R.id.personalButton);
+        businessButton = findViewById(R.id.businessButton);
+        allFilter = findViewById(R.id.allFilter);
+        imagesFilter = findViewById(R.id.imagesFilter);
+        videosFilter = findViewById(R.id.videosFilter);
+        adapter = new StatusAdapter();
         grid.setAdapter(adapter);
-        message=text("",12,DARK);
-        message.setGravity(Gravity.CENTER);
-        root.addView(message,lp(-1,34));
-        saveAll=button("حفظ جميع الحالات الظاهرة");
-        paint(saveAll,true);
-        root.addView(saveAll,lp(-1,48));
-        saveAll.setOnClickListener(v->saveVisible());
-        styleButtons();
+        grid.setOnItemClickListener((parent, view, position, id) -> {
+            if (position < visibleFiles.size()) {
+                StatusFile f = visibleFiles.get(position);
+                if (!selected.isEmpty()) toggleSelection(f); else showPreview(f);
+            }
+        });
+        grid.setOnItemLongClickListener((parent, view, position, id) -> {
+            if (position < visibleFiles.size()) toggleSelection(visibleFiles.get(position));
+            return true;
+        });
+        selectionButton = findViewById(R.id.selectionButton);
+        selectionButton.setOnClickListener(v -> selectionMenu());
+        cancelButton = findViewById(R.id.cancelButton);
+        cancelButton.setOnClickListener(v -> cancelBatch = true);
+        findViewById(R.id.homeTab).setOnClickListener(v -> setPage(0));
+        findViewById(R.id.savedTab).setOnClickListener(v -> setPage(1));
+        findViewById(R.id.favoritesTab).setOnClickListener(v -> setPage(2));
+        findViewById(R.id.toolsTab).setOnClickListener(v -> toolsMenu());
+        findViewById(R.id.settingsTab).setOnClickListener(v -> settingsMenu());
+        if (dark) {
+            root.setBackgroundColor(Color.rgb(19,30,25));
+            counterText.setTextColor(Color.WHITE);
+            emptyText.setTextColor(Color.LTGRAY);
+        }
+        personalButton.setOnClickListener(v -> switchSource(false));
+        businessButton.setOnClickListener(v -> switchSource(true));
+        findViewById(R.id.connectButton).setOnClickListener(v -> chooseFolder());
+        findViewById(R.id.refreshButton).setOnClickListener(v -> loadStatuses());
+        allFilter.setOnClickListener(v -> switchFilter(0));
+        imagesFilter.setOnClickListener(v -> switchFilter(1));
+        videosFilter.setOnClickListener(v -> switchFilter(2));
+        unsavedButton = findViewById(R.id.unsavedButton);
+        unsavedButton.setOnClickListener(v -> {
+            unsavedOnly = !unsavedOnly;
+            updateButtons();
+            applyFilter();
+        });
+        saveAllButton.setOnClickListener(v -> saveVisible());
+        updateButtons();
+        loadStatuses();
     }
 
-    void styleButtons() {
-        paint(personal,!businessSource);paint(business,businessSource);
-        paint(filterAll,filter==0);paint(filterImage,filter==1);paint(filterVideo,filter==2);
+    @Override protected void onResume() {
+        super.onResume();
+        if (initialResume) { initialResume = false; return; }
+        if (prefs != null && !batchRunning && saving.isEmpty()) loadStatuses();
     }
-    String key() {return businessSource?"folder_biz":"folder_personal";}
-    Uri selectedTree() {
-        String value=prefs.getString(key(),"");
-        return value.isEmpty()?null:Uri.parse(value);
+    private void setPage(int next) {
+        if (batchRunning || !saving.isEmpty()) { toast("انتظر انتهاء الحفظ"); return; }
+        page = next; selected.clear(); unsavedOnly = false;
+        findViewById(R.id.sourceControls).setVisibility(page == 0 ? View.VISIBLE : View.GONE);
+        findViewById(R.id.connectControls).setVisibility(page == 0 ? View.VISIBLE : View.GONE);
+        unsavedButton.setVisibility(page == 0 ? View.VISIBLE : View.GONE);
+        saveAllButton.setVisibility(page == 0 ? View.VISIBLE : View.GONE);
+        updateButtons(); loadStatuses();
     }
-    void switchSource(boolean next) {
-        if(businessSource==next)return;
-        businessSource=next;
-        prefs.edit().putBoolean("business",next).apply();
-        styleButtons();refresh();
+    private void toggleSelection(StatusFile file) {
+        String k = file.uri.toString();
+        if (!selected.add(k)) selected.remove(k);
+        applyFilter();
     }
-    void apply(int next) {
-        filter=next;
-        shown.clear();
-        for(Item f:all)if(next==0 || (next==2)==f.video)shown.add(f);
-        counts.setText(shown.size()+" حالة | "+all.size()+" إجمالي");
-        adapter.notifyDataSetChanged();
-        saveAll.setEnabled(!shown.isEmpty()&&!busy);
-        styleButtons();
+    private ArrayList<StatusFile> selection() {
+        ArrayList<StatusFile> out = new ArrayList<>();
+        for (StatusFile f : visibleFiles) if (selected.contains(f.uri.toString())) out.add(f);
+        return out;
     }
-    void chooseFolder() {
-        Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-        String path=businessSource?
-            "primary:Android/media/com.whatsapp.w4b/WhatsApp Business/Media":
-            "primary:Android/media/com.whatsapp/WhatsApp/Media";
-        try {
-            i.putExtra(DocumentsContract.EXTRA_INITIAL_URI,
-                DocumentsContract.buildTreeDocumentUri("com.android.externalstorage.documents",path));
-        }catch(Exception ignored){}
-        try{startActivityForResult(i,PICK_FOLDER);}
-        catch(Exception ex){toast("تعذر فتح منتقي المجلدات");}
+    private void selectionMenu() {
+        new android.app.AlertDialog.Builder(this).setTitle("تحديد الحالات")
+            .setItems(new String[]{"تحديد الكل", "إلغاء التحديد", "حفظ المحدد", "مشاركة المحدد"}, (d, which) -> {
+                if (which == 0) { for (StatusFile f : visibleFiles) selected.add(f.uri.toString()); applyFilter(); }
+                else if (which == 1) { selected.clear(); applyFilter(); }
+                else if (which == 2 && page == 0) saveBatch(selection());
+                else if (which == 3) shareMany(selection());
+            }).show();
     }
-    @Override protected void onActivityResult(int req,int result,Intent data) {
-        super.onActivityResult(req,result,data);
-        if(req!=PICK_FOLDER||result!=RESULT_OK||data==null||data.getData()==null)return;
-        try{
-            Uri u=data.getData();
-            getContentResolver().takePersistableUriPermission(u,Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            prefs.edit().putString(key(),u.toString()).apply();
-            refresh();
-        }catch(Exception ex){toast("تعذر حفظ إذن الوصول للمجلد");}
+    private void shareMany(ArrayList<StatusFile> files) {
+        if (files.isEmpty()) { toast("حدد الملفات أولًا"); return; }
+        ArrayList<Uri> uris = new ArrayList<>();
+        for (StatusFile f : files) uris.add(f.uri);
+        Intent intent = new Intent(Intent.ACTION_SEND_MULTIPLE).setType("*/*");
+        intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+        ClipData clip = ClipData.newRawUri("StatusKeeper", uris.get(0));
+        for (int i=1; i<uris.size(); i++) clip.addItem(new ClipData.Item(uris.get(i)));
+        intent.setClipData(clip); intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try { startActivity(Intent.createChooser(intent, "مشاركة الحالات")); }
+        catch (Exception ex) { toast("تعذرت المشاركة"); }
     }
-
-    String childId(Uri tree) {return DocumentsContract.getTreeDocumentId(tree);}
-    List<Item> findFiles(Uri tree,String id,int depth)throws Exception {
-        List<Item> out=new ArrayList<>();
-        Uri children=DocumentsContract.buildChildDocumentsUriUsingTree(tree,id);
-        String[] proj={DocumentsContract.Document.COLUMN_DOCUMENT_ID,DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                DocumentsContract.Document.COLUMN_MIME_TYPE,DocumentsContract.Document.COLUMN_SIZE};
-        try(Cursor c=getContentResolver().query(children,proj,null,null,null)){
-            if(c==null)throw new IOException("No access to selected folder");
-            while(c.moveToNext()){
-                String doc=c.getString(0),name=c.getString(1),mime=c.getString(2);
-                if(name==null || mime==null)continue;
-                boolean folder=DocumentsContract.Document.MIME_TYPE_DIR.equals(mime);
-                if(folder) {
-                    if(depth==0 && (name.equals(".Statuses")||name.equalsIgnoreCase("Statuses"))) {
-                        out.addAll(findFiles(tree,doc,1));
+    private void toolsMenu() {
+        new android.app.AlertDialog.Builder(this).setTitle("الأدوات")
+            .setItems(new String[]{"مراسلة رقم بدون حفظه", "استخراج صورة من فيديو", "تدوير صورة"}, (d, which) -> {
+                if (which == 0) directMessage();
+                else {
+                    ArrayList<StatusFile> files = selection();
+                    if (files.size() != 1 || files.get(0).video != (which == 1)) {
+                        toast("حدد ملفًا واحدًا مناسبًا بالضغط المطول"); return;
                     }
-                } else {
-                    String ext=name.toLowerCase(Locale.ROOT);
-                    boolean video=mime.startsWith("video/")||ext.endsWith(".mp4")||ext.endsWith(".3gp");
-                    boolean img=mime.startsWith("image/")||ext.endsWith(".jpg")||ext.endsWith(".jpeg")||ext.endsWith(".png")||ext.endsWith(".webp");
-                    if(video||img){
-                        long size=c.isNull(3)?0:c.getLong(3);
-                        out.add(new Item(DocumentsContract.buildDocumentUriUsingTree(tree,doc),name,mime,video,size));
-                    }
+                    editImage(files.get(0), which == 1);
                 }
+            }).show();
+    }
+    private void directMessage() {
+        LinearLayout content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
+        android.widget.EditText phone = new android.widget.EditText(this);
+        phone.setHint("رقم دولي مع مفتاح الدولة"); phone.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+        android.widget.EditText msg = new android.widget.EditText(this); msg.setHint("رسالة اختيارية");
+        content.addView(phone); content.addView(msg);
+        new android.app.AlertDialog.Builder(this).setTitle("مراسلة مباشرة").setView(content)
+            .setPositiveButton("فتح واتساب", (d,w) -> {
+                String number = phone.getText().toString().replaceAll("[^0-9]", "");
+                if (!number.matches("[1-9][0-9]{6,14}")) { toast("اكتب الرقم الدولي الصحيح"); return; }
+                Uri link = Uri.parse("https://wa.me/"+number).buildUpon().appendQueryParameter("text",msg.getText().toString()).build();
+                try { startActivity(new Intent(Intent.ACTION_VIEW,link)); } catch(Exception ex){toast("لا يوجد تطبيق لفتح الرابط");}
+            }).setNegativeButton("إلغاء",null).show();
+    }
+    private void editImage(StatusFile file, boolean frame) {
+        io.execute(() -> {
+            try {
+                Bitmap original;
+                if (frame) {
+                    MediaMetadataRetriever reader = new MediaMetadataRetriever();
+                    try { reader.setDataSource(this,file.uri); original=reader.getFrameAtTime(0,MediaMetadataRetriever.OPTION_CLOSEST_SYNC); }
+                    finally { reader.release(); }
+                } else original = getThumbnail(file, 1600, 1600);
+                if (original == null) throw new IOException("Decode failed");
+                Bitmap result = original;
+                if (!frame) { android.graphics.Matrix matrix = new android.graphics.Matrix(); matrix.postRotate(90);
+                    result = Bitmap.createBitmap(original,0,0,original.getWidth(),original.getHeight(),matrix,true); }
+                library.saveBitmap(result);
+                ui.post(() -> { toast("تم حفظ الصورة الناتجة"); if(page!=0)loadStatuses(); });
+            } catch (Exception ex) { ui.post(() -> toast("تعذر تعديل الملف")); }
+        });
+    }
+    private void settingsMenu() {
+        new android.app.AlertDialog.Builder(this).setTitle("الإعدادات")
+            .setItems(new String[]{dark?"الوضع النهاري":"الوضع الليلي", "مسح الصور المصغرة المؤقتة", "الخصوصية", "عن التطبيق"}, (d,which) -> {
+                if(which==0){prefs.edit().putBoolean("dark",!dark).apply(); recreate();}
+                else if(which==1){thumbnailCache.evictAll(); adapter.notifyDataSetChanged(); toast("تم مسح الذاكرة المؤقتة");}
+                else new android.app.AlertDialog.Builder(this).setTitle("StatusKeeper 1.2").setMessage("التطبيق محلي ولا يرسل الملفات إلى خادم. افتح فقط الحالات التي تملك إذن حفظها. ليس تابعًا لواتساب.").setPositiveButton("حسنًا",null).show();
+            }).show();
+    }
+    private void switchSource(boolean business) {
+        if (isBusiness == business) return;
+        isBusiness = business;
+        prefs.edit().putBoolean(PREF_SOURCE, business).apply();
+        updateButtons();
+        loadStatuses();
+    }
+
+    private void switchFilter(int next) {
+        filter = next;
+        updateButtons();
+        applyFilter();
+    }
+
+    private void paint(Button button, boolean selected) {
+        button.setBackgroundTintList(ColorStateList.valueOf(selected ? GREEN : PALE));
+        button.setTextColor(selected ? Color.WHITE : INK);
+    }
+
+    private void updateButtons() {
+        paint(personalButton, !isBusiness);
+        paint(businessButton, isBusiness);
+        paint(allFilter, filter == 0);
+        paint(imagesFilter, filter == 1);
+        paint(videosFilter, filter == 2);
+        paint(unsavedButton, unsavedOnly);
+        saveAllButton.setBackgroundTintList(ColorStateList.valueOf(GREEN));
+        saveAllButton.setTextColor(Color.WHITE);
+    }
+
+    private String currentKey() { return isBusiness ? KEY_BUSINESS : KEY_PERSONAL; }
+
+    private Uri storedTree() {
+        String stored = prefs.getString(currentKey(), "");
+        try {
+            if (stored.isEmpty()) return null;
+            Uri uri = Uri.parse(stored);
+            for (UriPermission permission : getContentResolver().getPersistedUriPermissions()) {
+                if (permission.isReadPermission() && uri.equals(permission.getUri())) return uri;
+            }
+            prefs.edit().remove(currentKey()).apply();
+            return null;
+        }
+        catch (Exception ignored) { return null; }
+    }
+
+    private void chooseFolder() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        String path = isBusiness
+            ? "primary:Android/media/com.whatsapp.w4b/WhatsApp Business/Media"
+            : "primary:Android/media/com.whatsapp/WhatsApp/Media";
+        try {
+            Uri initial = DocumentsContract.buildTreeDocumentUri("com.android.externalstorage.documents", path);
+            intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, initial);
+        } catch (Exception ignored) { }
+        try { startActivityForResult(intent, REQUEST_FOLDER); }
+        catch (Exception ex) { toast("منتقي الملفات غير متاح على الجهاز ده"); }
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_FOLDER || resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Uri picked = data.getData();
+        try {
+            getContentResolver().takePersistableUriPermission(picked, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            prefs.edit().putString(currentKey(), picked.toString()).apply();
+            toast("تم السماح بالوصول للمجلد. بنبحث عن الحالات…");
+            loadStatuses();
+        } catch (Exception e) {
+            toast("تعذّر حفظ إذن المجلد. اختاره من جديد.");
+        }
+    }
+
+    private List<DocRow> listChildren(Uri tree, String parentId) throws Exception {
+        Uri childUri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId);
+        String[] columns = {
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+            DocumentsContract.Document.COLUMN_LAST_MODIFIED,
+            DocumentsContract.Document.COLUMN_SIZE
+        };
+        List<DocRow> out = new ArrayList<>();
+        try (Cursor cursor = getContentResolver().query(childUri, columns, null, null, null)) {
+            if (cursor == null) throw new IOException("Directory query returned null");
+            int idIndex = cursor.getColumnIndexOrThrow(columns[0]);
+            int nameIndex = cursor.getColumnIndexOrThrow(columns[1]);
+            int mimeIndex = cursor.getColumnIndexOrThrow(columns[2]);
+            int timeIndex = cursor.getColumnIndexOrThrow(columns[3]);
+            int sizeIndex = cursor.getColumnIndexOrThrow(columns[4]);
+            while (cursor.moveToNext()) {
+                out.add(new DocRow(
+                    cursor.getString(idIndex),
+                    cursor.isNull(nameIndex) ? "" : cursor.getString(nameIndex),
+                    cursor.isNull(mimeIndex) ? "" : cursor.getString(mimeIndex),
+                    cursor.isNull(timeIndex) ? 0 : cursor.getLong(timeIndex),
+                    cursor.isNull(sizeIndex) ? 0 : cursor.getLong(sizeIndex)
+                ));
             }
         }
         return out;
     }
-    void refresh() {
-        Uri tree=selectedTree();
-        int token=++scanId;
-        all.clear();shown.clear();cache.clear();
-        adapter.notifyDataSetChanged();
-        sourceText.setText(tree==null?"اختار مجلد Media أو .Statuses علشان تعرض الحالات":"المجلد متصل • اضغط تحديث بعد مشاهدة حالات جديدة");
-        if(tree==null){message.setText("لم يتم اختيار مجلد للحالات");apply(filter);return;}
-        message.setText("جاري البحث عن الحالات…");
-        executor.execute(()->{
-            try{
-                ArrayList<Item> found=new ArrayList<>(findFiles(tree,childId(tree),0));
-                if(found.isEmpty()) {
-                    // If the picked folder is already .Statuses, its direct files were returned above.
+
+    private String findStatusesId(Uri tree, String parentId, int depth) throws Exception {
+        // If the user's picker hides dot-folders, they can grant access to Media instead.
+        if (parentId.endsWith("/.Statuses") || parentId.endsWith(":.Statuses")) return parentId;
+        if (depth <= 0) return null;
+        List<DocRow> children = listChildren(tree, parentId);
+        for (DocRow row : children) {
+            if (row.directory() && row.name.equalsIgnoreCase(".Statuses")) return row.id;
+        }
+        // Only search known WhatsApp directory names, not an entire filesystem.
+        for (DocRow row : children) {
+            if (!row.directory()) continue;
+            if (row.name.equalsIgnoreCase("Media") || row.name.equalsIgnoreCase("WhatsApp")
+                || row.name.equalsIgnoreCase("WhatsApp Business")
+                || row.name.equalsIgnoreCase("com.whatsapp")
+                || row.name.equalsIgnoreCase("com.whatsapp.w4b")) {
+                String found = findStatusesId(tree, row.id, depth - 1);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private boolean isVideo(String mime, String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        return mime.startsWith("video/") || n.endsWith(".mp4") || n.endsWith(".3gp") || n.endsWith(".mov") || n.endsWith(".mkv");
+    }
+    private boolean isImage(String mime, String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        return mime.startsWith("image/") || n.endsWith(".jpg") || n.endsWith(".jpeg")
+            || n.endsWith(".png") || n.endsWith(".webp") || n.endsWith(".heic");
+    }
+
+    private void loadStatuses() {
+        if (page != 0) { loadLibrary(); return; }
+        final Uri tree = storedTree();
+        final int currentGeneration = scanGeneration.incrementAndGet();
+        final boolean sourceBusiness = isBusiness;
+        allFiles.clear();
+        selected.clear();
+        applyFilter();
+        if (tree == null) {
+            folderInfo.setText("📁 اختار المجلد: Android/media/" + (isBusiness
+                ? "com.whatsapp.w4b/WhatsApp Business/Media"
+                : "com.whatsapp/WhatsApp/Media") + " — ولو .Statuses ظاهر اختاره مباشرة");
+            emptyText.setText("افتح حالة على واتساب أولاً، وبعدها اضغط «اختيار المجلد».\nالصور والفيديوهات اللي شوفتها هتظهر هنا.");
+            return;
+        }
+        folderInfo.setText("⏳ جاري قراءة حالات " + (sourceBusiness ? "واتساب بيزنس" : "واتساب العادي") + "…");
+        emptyText.setText("بنبحث عن الحالات المحفوظة مؤقتًا…");
+        io.execute(() -> {
+            final ArrayList<StatusFile> result = new ArrayList<>();
+            String message = null;
+            try {
+                String rootId = DocumentsContract.getTreeDocumentId(tree);
+                String statusesId = findStatusesId(tree, rootId, 5);
+                if (statusesId == null) {
+                    message = "مش لاقيين مجلد .Statuses. افتح استوري جديدة في واتساب، أو اختار مجلد Media الصحيح.";
+                } else {
+                    for (DocRow entry : listChildren(tree, statusesId)) {
+                        if (entry.directory()) continue;
+                        boolean video = isVideo(entry.mime, entry.name);
+                        boolean image = isImage(entry.mime, entry.name);
+                        if (!video && !image) continue;
+                        Uri docUri = DocumentsContract.buildDocumentUriUsingTree(tree, entry.id);
+                        result.add(new StatusFile(docUri, entry.name, entry.mime,
+                            entry.modified, entry.size, video));
+                    }
+                    Collections.sort(result, (a,b) -> Long.compare(b.modified, a.modified));
                 }
-                found.sort((a,b)->b.name.compareToIgnoreCase(a.name));
-                runOnUiThread(()->{
-                    if(token!=scanId||isFinishing())return;
-                    all.addAll(found);apply(filter);
-                    message.setText(found.isEmpty()?"لا توجد حالات ظاهرة؛ افتحها في واتساب أولًا أو اختار مجلد .Statuses":"اضغط على صورة لمعاينتها أو على حفظ");
-                });
-            }catch(Exception e){
-                runOnUiThread(()->{
-                    if(token!=scanId||isFinishing())return;
-                    message.setText("تعذر قراءة المجلد على هذا الجهاز");
-                    toast("قد يكون أندرويد منع الوصول للمجلد؛ جرب اختيار .Statuses مباشرة");
-                });
+            } catch (SecurityException se) {
+                message = "انتهى إذن الوصول للمجلد. اضغط «اختيار المجلد» واسمح بالوصول مرة ثانية.";
+            } catch (Exception ex) {
+                message = "تعذرت قراءة الحالات على هذا الجهاز. جرّب اختيار مجلد Media مباشرة.";
             }
-        });
-    }
-    void loadThumbnail(Item item,ImageView view) {
-        String k=item.key();
-        Bitmap bitmap=cache.get(k);
-        if(bitmap!=null){view.setImageBitmap(bitmap);return;}
-        view.setTag(k);
-        thumbnails.execute(()->{
-            Bitmap img=null;
-            try{img=getContentResolver().loadThumbnail(item.uri,new Size(360,360),null);}
-            catch(Exception ignored){}
-            if(img==null && !item.video){
-                try(InputStream in=getContentResolver().openInputStream(item.uri)){
-                    BitmapFactory.Options opt=new BitmapFactory.Options();opt.inSampleSize=4;
-                    img=BitmapFactory.decodeStream(in,null,opt);
-                }catch(Exception ignored){}
-            }
-            final Bitmap ready=img;
-            runOnUiThread(()->{
-                if(isFinishing()||ready==null)return;
-                cache.put(k,ready);
-                if(k.equals(view.getTag()))view.setImageBitmap(ready);
+            final String error = message;
+            ui.post(() -> {
+                if (currentGeneration != scanGeneration.get() || sourceBusiness != isBusiness || isFinishing() || isDestroyed()) return;
+                allFiles.clear(); allFiles.addAll(result);
+                folderInfo.setText(error != null ? "⚠ " + error
+                    : "✓ متصل بمجلد " + (isBusiness ? "واتساب بيزنس" : "واتساب العادي")
+                    + " — " + result.size() + " حالة متاحة");
+                emptyText.setText(error != null ? error : "مفيش حالات ظاهرة حالياً.\nافتح صورة أو فيديو في استوري واتساب واضغط تحديث.");
+                applyFilter();
             });
         });
     }
-    void preview(Item item) {
-        Dialog dialog=new Dialog(this);
-        LinearLayout layout=new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setBackgroundColor(Color.WHITE);
-        layout.setPadding(dp(12),dp(12),dp(12),dp(12));
-        TextView name=text(item.name,16,DARK);
-        layout.addView(name,lp(-1,45));
-        if(item.video){
-            VideoView video=new VideoView(this);
-            layout.addView(video,lp(-1,310));
-            video.setVideoURI(item.uri);
-            video.setOnPreparedListener(mp->{mp.setLooping(true);video.start();});
-            dialog.setOnDismissListener(v->video.stopPlayback());
-        }else{
-            ImageView image=new ImageView(this);
-            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            layout.addView(image,lp(-1,310));
-            loadThumbnail(item,image);
+
+    private void loadLibrary() {
+        int token = scanGeneration.incrementAndGet(); int currentPage = page;
+        allFiles.clear(); applyFilter();
+        folderInfo.setText(page == 2 ? "المفضلة" : "الحالات المحفوظة");
+        io.execute(() -> {
+            ArrayList<StatusFile> files = new ArrayList<>();
+            for (LocalLibrary.Entry e : library.entries(currentPage == 2))
+                files.add(new StatusFile(e.uri,e.name,e.mime,e.date,e.size,e.mime.startsWith("video/")));
+            ui.post(() -> {
+                if(token!=scanGeneration.get()||isDestroyed()||isFinishing())return;
+                allFiles.clear(); allFiles.addAll(files); emptyText.setText("لا توجد ملفات هنا بعد"); applyFilter();
+            });
+        });
+    }
+    private void manageSaved(StatusFile file) {
+        new android.app.AlertDialog.Builder(this).setTitle(file.name)
+            .setItems(new String[]{"المفضلة / إلغاء المفضلة", "إعادة التسمية", "حذف من المعرض"}, (d,w) -> {
+                if (w==0) { library.favorite(file.uri); loadLibrary(); }
+                else if(w==1) {
+                    android.widget.EditText name=new android.widget.EditText(this); name.setText((selected.contains(file.uri.toString()) ? "✓ " : "") + file.name);
+                    new android.app.AlertDialog.Builder(this).setTitle("اسم الملف").setView(name)
+                        .setPositiveButton("حفظ",(a,b)-> {
+                            try { library.rename(file.uri,name.getText().toString()); loadLibrary(); }
+                            catch(Exception ex){toast("تعذرت إعادة التسمية");}
+                        }).setNegativeButton("إلغاء",null).show();
+                } else new android.app.AlertDialog.Builder(this).setTitle("حذف الملف نهائيًا؟")
+                    .setPositiveButton("حذف",(a,b)->{try{library.delete(file.uri);loadLibrary();}catch(Exception ex){toast("تعذر الحذف");}})
+                    .setNegativeButton("إلغاء",null).show();
+            }).show();
+    }
+    private void applyFilter() {
+        visibleFiles.clear();
+        for (StatusFile f : allFiles) {
+            if ((!unsavedOnly || !wasSaved(f)) && (filter == 0 || (filter == 1 && !f.video) || (filter == 2 && f.video))) visibleFiles.add(f);
         }
-        Button save=button("حفظ في المعرض");
-        paint(save,true);
-        layout.addView(save,lp(-1,50));
-        save.setOnClickListener(v->save(item));
-        dialog.setContentView(layout);
+        if (adapter != null) adapter.notifyDataSetChanged();
+        if (grid != null) grid.setVisibility(visibleFiles.isEmpty() ? View.INVISIBLE : View.VISIBLE);
+        if (emptyText != null) emptyText.setVisibility(visibleFiles.isEmpty() ? View.VISIBLE : View.GONE);
+        if (counterText != null) counterText.setText(visibleFiles.size() + " ظاهر • " + allFiles.size() + " إجمالي");
+        if(selectionButton != null) selectionButton.setText("تحديد ("+selected.size()+")");
+        if (saveAllButton != null) {
+            boolean anyUnsaved = false;
+            for (StatusFile file : visibleFiles) if (!wasSaved(file)) { anyUnsaved = true; break; }
+            saveAllButton.setEnabled(!batchRunning && saving.isEmpty() && anyUnsaved);
+        }
+        if (visibleFiles.isEmpty() && !allFiles.isEmpty()) {
+            emptyText.setText("لا توجد حالات مطابقة للفلتر الحالي.");
+        }
+    }
+
+    private boolean wasSaved(StatusFile file) {
+        return page != 0 || library.contains(file.fingerprint());
+    }
+
+    private void saveOne(StatusFile file) {
+        if (page != 0) { manageSaved(file); return; }
+        if (batchRunning) { toast("في عملية حفظ جماعي شغالة حالياً"); return; }
+        if (wasSaved(file)) { toast("الحالة محفوظة بالفعل"); return; }
+        if (!saving.add(file.fingerprint())) return;
+        applyFilter();
+        io.execute(() -> {
+            String problem = null;
+            try {
+                synchronized (SAVE_LOCK) {
+                    if (!wasSaved(file)) {
+                        saveToGallery(file);
+                        // Library index is committed by saveToGallery.
+                    }
+                }
+            } catch (Exception ex) { problem = "فشل حفظ الحالة. تأكد من مساحة الهاتف وإذن المجلد."; }
+            String finalProblem = problem;
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                saving.remove(file.fingerprint());
+                applyFilter();
+                toast(finalProblem == null ? "اتحفظت في المعرض ✓" : finalProblem);
+            });
+        });
+    }
+
+    private void saveVisible() { saveBatch(selected.isEmpty()?new ArrayList<>(visibleFiles):selection()); }
+    private void saveBatch(ArrayList<StatusFile> files) {
+        if (page != 0 || batchRunning || !saving.isEmpty() || files.isEmpty()) return;
+        cancelBatch = false;
+        cancelButton.setVisibility(View.VISIBLE);
+        batchRunning = true;
+        saveAllButton.setEnabled(false);
+        progressBar.setVisibility(View.VISIBLE);
+        progressBar.setMax(files.size());
+        progressBar.setProgress(0);
+        adapter.notifyDataSetChanged();
+        io.execute(() -> {
+            int saved = 0, skipped = 0, failed = 0;
+            for (int i = 0; i < files.size() && !cancelBatch; i++) {
+                StatusFile file = files.get(i);
+                synchronized (SAVE_LOCK) {
+                    if (wasSaved(file)) skipped++;
+                    else {
+                        try {
+                            saveToGallery(file);
+                            // Library index is committed by saveToGallery.
+                            saved++;
+                        } catch (Exception ex) { failed++; }
+                    }
+                }
+                final int done = i + 1;
+                ui.post(() -> { if (!isFinishing() && !isDestroyed()) progressBar.setProgress(done); });
+            }
+            int ok = saved, old = skipped, bad = failed;
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                batchRunning = false;
+                cancelButton.setVisibility(View.GONE);
+                selected.clear();
+                progressBar.setVisibility(View.GONE);
+                applyFilter();
+                toast("تم حفظ " + ok + " • موجودة قبل كده " + old + " • فشلت " + bad);
+            });
+        });
+    }
+
+    private String extension(StatusFile file) {
+        String lower = file.name.toLowerCase(Locale.ROOT);
+        int dot = lower.lastIndexOf('.');
+        if (dot >= 0) {
+            String ext = lower.substring(dot + 1);
+            if (ext.matches("jpg|jpeg|png|webp|heic|mp4|3gp|mov|mkv")) return ext;
+        }
+        return file.video ? "mp4" : "jpg";
+    }
+
+    private String mediaType(StatusFile file, String ext) {
+        if (file.mime != null && file.mime.startsWith(file.video ? "video/" : "image/")) return file.mime;
+        switch (ext) {
+            case "png": return "image/png";
+            case "webp": return "image/webp";
+            case "heic": return "image/heic";
+            case "mp4": return "video/mp4";
+            case "3gp": return "video/3gpp";
+            case "mov": return "video/quicktime";
+            case "mkv": return "video/x-matroska";
+            default: return "image/jpeg";
+        }
+    }
+
+    private void saveToGallery(StatusFile file) throws IOException {
+        ContentResolver resolver = getContentResolver();
+        String ext = extension(file);
+        String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date());
+        String filename = "status_" + stamp + "_" + Integer.toHexString(file.uri.toString().hashCode()) + "." + ext;
+        Uri collection = file.video
+            ? MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            : MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, filename);
+        values.put(MediaStore.MediaColumns.MIME_TYPE, mediaType(file, ext));
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, (file.video ? "Movies" : "Pictures") + "/StatusKeeper");
+        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        Uri output = resolver.insert(collection, values);
+        if (output == null) throw new IOException("MediaStore insert failed");
+        boolean finished = false;
+        try {
+            try (InputStream input = resolver.openInputStream(file.uri);
+                 OutputStream target = resolver.openOutputStream(output, "w")) {
+                if (input == null || target == null) throw new IOException("Cannot open source/destination");
+                byte[] bytes = new byte[64 * 1024];
+                int count;
+                while ((count = input.read(bytes)) != -1) target.write(bytes, 0, count);
+                target.flush();
+            }
+            ContentValues update = new ContentValues();
+            update.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            if (resolver.update(output, update, null, null) <= 0) throw new IOException("Cannot publish item");
+            library.record(file.fingerprint(),output,filename,mediaType(file,ext),file.size);
+            finished = true;
+        } finally {
+            if (!finished) try { resolver.delete(output, null, null); } catch (Exception ignored) { }
+        }
+    }
+
+    /** SAF providers may not implement thumbnail generation. Decode a safe local fallback. */
+    private Bitmap getThumbnail(StatusFile file, int requestedWidth, int requestedHeight) {
+        try {
+            return getContentResolver().loadThumbnail(file.uri, new Size(requestedWidth, requestedHeight), null);
+        } catch (Exception ignored) { }
+        if (file.video) {
+            MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+            try (ParcelFileDescriptor fd = getContentResolver().openFileDescriptor(file.uri, "r")) {
+                if (fd == null) return null;
+                retriever.setDataSource(fd.getFileDescriptor());
+                Bitmap frame = retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                if (frame == null) return null;
+                float scale = Math.min(1f, Math.min(
+                    (float) requestedWidth / frame.getWidth(), (float) requestedHeight / frame.getHeight()));
+                if (scale >= 1f) return frame;
+                Bitmap scaled = Bitmap.createScaledBitmap(frame,
+                    Math.max(1, Math.round(frame.getWidth() * scale)),
+                    Math.max(1, Math.round(frame.getHeight() * scale)), true);
+                if (scaled != frame) frame.recycle();
+                return scaled;
+            } catch (Exception ignored) { return null; }
+            finally { try { retriever.release(); } catch (Exception ignored) { } }
+        }
+        try (InputStream stream = getContentResolver().openInputStream(file.uri)) {
+            if (stream == null) return null;
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inJustDecodeBounds = true;
+            BitmapFactory.decodeStream(stream, null, options);
+            int inSample = 1;
+            while (options.outWidth / (inSample * 2) >= requestedWidth
+                && options.outHeight / (inSample * 2) >= requestedHeight) inSample *= 2;
+            options.inJustDecodeBounds = false;
+            options.inSampleSize = inSample;
+            try (InputStream second = getContentResolver().openInputStream(file.uri)) {
+                return second == null ? null : BitmapFactory.decodeStream(second, null, options);
+            }
+        } catch (Exception ignored) { return null; }
+    }
+
+    private void showPreview(StatusFile file) {
+        Dialog dialog = new Dialog(this);
+        dialog.setContentView(R.layout.dialog_preview);
+        Window window = dialog.getWindow();
+        if (window != null) window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        TextView title = dialog.findViewById(R.id.previewTitle);
+        title.setText(file.video ? "🎬 " + file.name : "🖼 " + file.name);
+        ImageView image = dialog.findViewById(R.id.previewImage);
+        VideoView video = dialog.findViewById(R.id.previewVideo);
+        Button save = dialog.findViewById(R.id.previewSave);
+        Button close = dialog.findViewById(R.id.previewClose);
+        Button share = dialog.findViewById(R.id.previewShare);
+        save.setText(page == 0 ? "حفظ" : "إدارة");
+        save.setOnClickListener(v -> saveOne(file));
+        share.setOnClickListener(v -> shareStatus(file));
+        close.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
-        Window w=dialog.getWindow();
-        if(w!=null)w.setLayout(getResources().getDisplayMetrics().widthPixels-dp(24),-2);
-    }
-    void save(Item item) {
-        if(busy)return;
-        busy=true;saveAll.setEnabled(false);
-        executor.execute(()->{
-            boolean success=false;
-            try{write(item);success=true;}catch(Exception ignored){}
-            final boolean ok=success;
-            runOnUiThread(()->{
-                busy=false;apply(filter);
-                toast(ok?"تم حفظ الحالة في معرض الهاتف":"تعذر حفظ الحالة؛ تأكد من إذن المجلد");
+        if (window != null) window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        if (file.video) {
+            image.setVisibility(View.GONE);
+            video.setVisibility(View.VISIBLE);
+            MediaController controls = new MediaController(this);
+            controls.setAnchorView(video);
+            video.setMediaController(controls);
+            video.setVideoURI(file.uri);
+            video.setOnPreparedListener(mp -> { mp.setLooping(false); video.start();
+                title.setText(file.name+" • "+(mp.getDuration()/1000)+" ثانية");
+                title.setOnClickListener(v -> new android.app.AlertDialog.Builder(this).setTitle("سرعة التشغيل")
+                    .setItems(new String[]{"0.5x","1x","1.5x","2x"}, (d,w)-> {try{mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(new float[]{.5f,1f,1.5f,2f}[w]));}catch(Exception ex){toast("السرعة غير مدعومة");}}).show());
             });
-        });
-    }
-    void saveVisible() {
-        if(busy||shown.isEmpty())return;
-        busy=true;saveAll.setEnabled(false);
-        ArrayList<Item> queue=new ArrayList<>(shown);
-        message.setText("جاري حفظ "+queue.size()+" حالة…");
-        executor.execute(()->{
-            int ok=0,old=0,failed=0;
-            for(Item f:queue){
-                if(prefs.getBoolean("saved_"+f.key(),false)){old++;continue;}
-                try{write(f);ok++;}catch(Exception ignored){failed++;}
-            }
-            int good=ok,previous=old,bad=failed;
-            runOnUiThread(()->{
-                busy=false;apply(filter);
-                message.setText("تم حفظ "+good+" • محفوظة سابقًا "+previous+" • فشل "+bad);
+            video.setOnErrorListener((mp, what, extra) -> {
+                toast("مش قادر أشغّل الفيديو على الجهاز ده");
+                return true;
             });
-        });
-    }
-    void write(Item item)throws IOException {
-        String lower=item.name.toLowerCase(Locale.ROOT);
-        String ext=item.video?".mp4":".jpg";
-        for(String e:new String[]{".jpg",".jpeg",".png",".webp",".heic",".mp4",".3gp",".mov"}){
-            if(lower.endsWith(e)){ext=e;break;}
+            dialog.setOnDismissListener(d -> video.stopPlayback());
+        } else {
+            image.setVisibility(View.VISIBLE);
+            video.setVisibility(View.GONE);
+            android.view.ScaleGestureDetector zoom = new android.view.ScaleGestureDetector(this,
+                new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                    @Override public boolean onScale(android.view.ScaleGestureDetector detector) {
+                        float scale=Math.max(1f,Math.min(4f,image.getScaleX()*detector.getScaleFactor()));
+                        image.setScaleX(scale);image.setScaleY(scale);return true;
+                    }
+                });
+            image.setOnTouchListener((v,event)->{zoom.onTouchEvent(event);return true;});
+            thumbs.execute(() -> {
+                Bitmap bitmap = getThumbnail(file, 1200, 1600);
+                ui.post(() -> {
+                    if (!dialog.isShowing() || isFinishing() || isDestroyed()) return;
+                    if (bitmap != null) image.setImageBitmap(bitmap);
+                    else toast("تعذرت معاينة الصورة");
+                });
+            });
         }
-        String mime=item.mime!=null&&(item.mime.startsWith("video/")||item.mime.startsWith("image/"))?item.mime:
-                item.video?"video/mp4":"image/jpeg";
-        ContentValues values=new ContentValues();
-        values.put(MediaStore.MediaColumns.DISPLAY_NAME,"status_"+System.currentTimeMillis()+"_"+Math.abs(item.key().hashCode())+ext);
-        values.put(MediaStore.MediaColumns.MIME_TYPE,mime);
-        values.put(MediaStore.MediaColumns.RELATIVE_PATH,(item.video?"Movies":"Pictures")+"/StatusKeeper");
-        values.put(MediaStore.MediaColumns.IS_PENDING,1);
-        Uri collection=item.video?MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY):
-                MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
-        Uri target=getContentResolver().insert(collection,values);
-        if(target==null)throw new IOException("MediaStore insert failed");
-        boolean done=false;
-        try{
-            try(InputStream in=getContentResolver().openInputStream(item.uri);
-                OutputStream out=getContentResolver().openOutputStream(target,"w")){
-                if(in==null||out==null)throw new IOException("Cannot open media");
-                byte[] b=new byte[65536];
-                int n;while((n=in.read(b))!=-1)out.write(b,0,n);
-            }
-            ContentValues ready=new ContentValues();
-            ready.put(MediaStore.MediaColumns.IS_PENDING,0);
-            if(getContentResolver().update(target,ready,null,null)<1)throw new IOException("Cannot publish");
-            prefs.edit().putBoolean("saved_"+item.key(),true).apply();
-            done=true;
-        }finally{if(!done)try{getContentResolver().delete(target,null,null);}catch(Exception ignored){}}
     }
-    @Override protected void onDestroy(){
-        scanId++;executor.shutdownNow();thumbnails.shutdownNow();super.onDestroy();
+
+    private void shareStatus(StatusFile file) {
+        try {
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(mediaType(file, extension(file)));
+            send.putExtra(Intent.EXTRA_STREAM, file.uri);
+            send.setClipData(ClipData.newRawUri(file.name, file.uri));
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(send, "مشاركة الحالة"));
+        } catch (Exception e) {
+            toast("تعذرت مشاركة الحالة. تأكد من إذن المجلد.");
+        }
+    }
+
+    @Override protected void onSaveInstanceState(Bundle outState) {
+        outState.putInt("filter", filter);
+        outState.putBoolean("unsaved", unsavedOnly);
+        super.onSaveInstanceState(outState);
+    }
+
+    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
+
+    private final class StatusAdapter extends BaseAdapter {
+        @Override public int getCount() { return visibleFiles.size(); }
+        @Override public Object getItem(int position) { return visibleFiles.get(position); }
+        @Override public long getItemId(int position) { return position; }
+        @Override public View getView(int position, View convert, ViewGroup parent) {
+            View view = convert == null
+                ? LayoutInflater.from(MainActivity.this).inflate(R.layout.item_status, parent, false)
+                : convert;
+            StatusFile file = visibleFiles.get(position);
+            ImageView image = view.findViewById(R.id.thumbnail);
+            TextView badge = view.findViewById(R.id.videoBadge);
+            TextView name = view.findViewById(R.id.statusName);
+            Button save = view.findViewById(R.id.itemSaveButton);
+            badge.setVisibility(file.video ? View.VISIBLE : View.GONE);
+            name.setText(file.name);
+            boolean saved = wasSaved(file);
+            boolean pending = saving.contains(file.fingerprint());
+            save.setText(page!=0?"إدارة":saved ? "✓ محفوظ" : pending ? "جاري الحفظ…" : "↓ حفظ");
+            save.setEnabled(page!=0 || (!saved && !pending && !batchRunning));
+            image.setOnClickListener(v -> {if(selected.isEmpty())showPreview(file);else toggleSelection(file);});
+            image.setOnLongClickListener(v -> {toggleSelection(file);return true;});
+            save.setOnClickListener(v -> saveOne(file));
+            String key = file.uri.toString() + "|" + file.modified + "|" + file.size;
+            image.setTag(key);
+            Bitmap bitmap = thumbnailCache.get(key);
+            if (bitmap != null) image.setImageBitmap(bitmap);
+            else {
+                image.setImageDrawable(null);
+                thumbs.execute(() -> {
+                    Bitmap loaded = getThumbnail(file, 340, 340);
+                    if (loaded != null) {
+                        thumbnailCache.put(key, loaded);
+                        Bitmap ready = loaded;
+                        ui.post(() -> {
+                            if (!isFinishing() && !isDestroyed() && key.equals(image.getTag())) image.setImageBitmap(ready);
+                        });
+                    }
+                });
+            }
+            return view;
+        }
+    }
+
+    @Override protected void onDestroy() {
+        scanGeneration.incrementAndGet();
+        io.shutdown();
+        thumbs.shutdownNow();
+        super.onDestroy();
     }
 }

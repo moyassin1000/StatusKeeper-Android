@@ -1,7 +1,17 @@
 .gradle/
+.idea/
 build/
 app/build/
-.idea/
-*.iml
 local.properties
+*.iml
 .DS_Store
+
+# Signing material and local credentials
+*.jks
+*.keystore
+keystore.properties
+key.properties
+.env
+.env.*
+*.apk
+*.aab

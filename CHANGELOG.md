@@ -1,0 +1,23 @@
+# Changelog
+
+## 1.1 (versionCode 2)
+- Independent unsaved-only filter alongside photo/video filters.
+- Prevent repeated individual and batch saves, including concurrent requests in the same process.
+- Share via Android chooser with temporary URI read permission.
+- Video playback controls, responsive grid, restored filters after recreation.
+- Verify persisted folder permissions and refresh stale thumbnails using file metadata.
+- Exclude local signing files and credentials from version control.
+- CI runs debug build, lint and unit-test task on pushes and pull requests.
+
+### Known limitations
+- No Android SDK or Gradle available in the editing environment; actual APK build and device tests pending.
+- Original saved markers do not detect externally deleted gallery copies; deleting a saved file does not reset its marker.
+- Access to WhatsApp status folders depends on Android's document provider and user permission.
+- No unit tests were included in the original project.
+
+## 1.2 preview (versionCode 3)
+- SQLite media index, saved and favorite tabs, rename/delete; previous unindexed copies are not imported.
+- Multi-selection and share, cancellation between batch files, direct messaging, frame extraction and rotation.
+- Partial dark theme, cache clearing, playback speed and image zoom.
+- CI debug APK and unsigned AAB; automated preview release only after a successful build.
+- Not device-tested; commercial features and full editing suite still pending.

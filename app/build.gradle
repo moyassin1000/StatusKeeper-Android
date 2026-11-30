@@ -1,13 +1,17 @@
-plugins { id 'com.android.application' }
+plugins {
+    id 'com.android.application'
+}
+
 android {
     namespace 'com.statuskeeper.local'
     compileSdk 36
+
     defaultConfig {
         applicationId 'com.statuskeeper.local'
         minSdk 29
-        targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        targetSdk 36
+        versionCode 3
+        versionName '1.2'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

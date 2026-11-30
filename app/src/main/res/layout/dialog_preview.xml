@@ -16,11 +16,11 @@
     </FrameLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:paddingTop="8dp">
-        <Button android:id="@+id/previewSave" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="50dp" android:text="حفظ" android:textAllCaps="false"/>
-        <Button android:id="@+id/previewShare" android:layout_width="wrap_content"
-            android:layout_height="50dp" android:text="مشاركة" android:textAllCaps="false"/>
-        <Button android:id="@+id/previewClose" android:layout_width="wrap_content"
-            android:layout_height="50dp" android:text="إغلاق ✕" android:textAllCaps="false"/>
+        <Button style="@style/FlatButton" android:id="@+id/previewSave" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="48dp" android:layout_margin="3dp" android:text="حفظ" android:textAllCaps="false"/>
+        <Button style="@style/FlatButton" android:id="@+id/previewShare" android:layout_width="wrap_content"
+            android:layout_height="48dp" android:layout_margin="3dp" android:text="مشاركة" android:textAllCaps="false"/>
+        <Button style="@style/FlatButton" android:id="@+id/previewClose" android:layout_width="wrap_content"
+            android:layout_height="48dp" android:layout_margin="3dp" android:text="إغلاق ✕" android:textAllCaps="false"/>
     </LinearLayout>
 </LinearLayout>

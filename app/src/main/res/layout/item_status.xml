@@ -2,20 +2,20 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:layoutDirection="rtl" android:orientation="vertical" android:background="@drawable/bg_card">
-    <FrameLayout android:layout_width="match_parent" android:layout_height="168dp">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="118dp">
         <ImageView android:id="@+id/thumbnail" android:layout_width="match_parent"
             android:layout_height="match_parent" android:scaleType="centerCrop"
             android:background="@drawable/bg_thumb" android:contentDescription="معاينة الحالة"/>
         <TextView android:id="@+id/videoBadge" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:layout_gravity="top|left"
-            android:layout_margin="8dp" android:background="#C30C422A" android:padding="6dp"
-            android:text="▶ فيديو" android:textColor="#FFFFFF" android:textSize="12sp" />
+            android:layout_height="wrap_content" android:layout_gravity="top|start"
+            android:layout_margin="8dp" android:background="#C30C422A" android:padding="4dp"
+            android:text="▶" android:textColor="#FFFFFF" android:textSize="12sp" />
     </FrameLayout>
     <TextView android:id="@+id/statusName" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:ellipsize="middle" android:singleLine="true"
         android:layout_marginTop="6dp" android:paddingLeft="9dp" android:paddingRight="9dp"
-        android:textColor="#365546" android:textSize="11sp" android:text="الحالة"/>
-    <Button android:id="@+id/itemSaveButton" android:layout_width="match_parent"
-        android:layout_height="45dp" android:text="↓ حفظ" android:textSize="12sp"
+        android:textColor="@color/muted" android:textSize="11sp" android:text="الحالة"/>
+    <Button style="@style/FlatButton" android:id="@+id/itemSaveButton" android:layout_width="match_parent"
+        android:layout_height="36dp" android:layout_margin="5dp" android:text="↓ حفظ" android:textSize="12sp"
         android:textAllCaps="false"/>
 </LinearLayout>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3 preview (versionCode 4)
+- Compact RTL interface, flat rounded controls, vector navigation icons, improved gallery and empty states.
+- Theme-aware surfaces and selected navigation feedback.
+- Preserves local saving, favorites, selection, sharing and build checks.
+
 ## 1.1 (versionCode 2)
 - Independent unsaved-only filter alongside photo/video filters.
 - Prevent repeated individual and batch saves, including concurrent requests in the same process.

@@ -139,6 +139,10 @@ public final class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
         dark = prefs.getBoolean("dark", false);
+        android.content.res.Configuration cfg = getResources().getConfiguration();
+        int mode = dark ? android.content.res.Configuration.UI_MODE_NIGHT_YES : android.content.res.Configuration.UI_MODE_NIGHT_NO;
+        cfg.uiMode = (cfg.uiMode & ~android.content.res.Configuration.UI_MODE_NIGHT_MASK) | mode;
+        getResources().updateConfiguration(cfg, getResources().getDisplayMetrics());
         if (dark) setTheme(R.style.AppThemeDark);
         setContentView(R.layout.activity_main);
         library = new LocalLibrary(this);
@@ -199,6 +203,7 @@ public final class MainActivity extends Activity {
         businessButton.setOnClickListener(v -> switchSource(true));
         findViewById(R.id.connectButton).setOnClickListener(v -> chooseFolder());
         findViewById(R.id.refreshButton).setOnClickListener(v -> loadStatuses());
+        findViewById(R.id.emptyAction).setOnClickListener(v -> { if (page == 0 && storedTree() == null) chooseFolder(); else loadStatuses(); });
         allFilter.setOnClickListener(v -> switchFilter(0));
         imagesFilter.setOnClickListener(v -> switchFilter(1));
         videosFilter.setOnClickListener(v -> switchFilter(2));
@@ -308,7 +313,7 @@ public final class MainActivity extends Activity {
             .setItems(new String[]{dark?"الوضع النهاري":"الوضع الليلي", "مسح الصور المصغرة المؤقتة", "الخصوصية", "عن التطبيق"}, (d,which) -> {
                 if(which==0){prefs.edit().putBoolean("dark",!dark).apply(); recreate();}
                 else if(which==1){thumbnailCache.evictAll(); adapter.notifyDataSetChanged(); toast("تم مسح الذاكرة المؤقتة");}
-                else new android.app.AlertDialog.Builder(this).setTitle("StatusKeeper 1.2").setMessage("التطبيق محلي ولا يرسل الملفات إلى خادم. افتح فقط الحالات التي تملك إذن حفظها. ليس تابعًا لواتساب.").setPositiveButton("حسنًا",null).show();
+                else new android.app.AlertDialog.Builder(this).setTitle("StatusKeeper 1.3").setMessage("التطبيق محلي ولا يرسل الملفات إلى خادم. افتح فقط الحالات التي تملك إذن حفظها. ليس تابعًا لواتساب.").setPositiveButton("حسنًا",null).show();
             }).show();
     }
     private void switchSource(boolean business) {
@@ -326,8 +331,9 @@ public final class MainActivity extends Activity {
     }
 
     private void paint(Button button, boolean selected) {
-        button.setBackgroundTintList(ColorStateList.valueOf(selected ? GREEN : PALE));
-        button.setTextColor(selected ? Color.WHITE : INK);
+        button.setBackgroundTintList(ColorStateList.valueOf(selected ? Color.rgb(17,128,103) : getColor(R.color.soft)));
+        button.setTextColor(selected ? Color.WHITE : getColor(R.color.ink));
+        button.setCompoundDrawableTintList(ColorStateList.valueOf(selected ? Color.WHITE : getColor(R.color.muted)));
     }
 
     private void updateButtons() {
@@ -337,8 +343,17 @@ public final class MainActivity extends Activity {
         paint(imagesFilter, filter == 1);
         paint(videosFilter, filter == 2);
         paint(unsavedButton, unsavedOnly);
-        saveAllButton.setBackgroundTintList(ColorStateList.valueOf(GREEN));
-        saveAllButton.setTextColor(Color.WHITE);
+        paint(saveAllButton, true);
+        paint(findViewById(R.id.connectButton), false);
+        paint(findViewById(R.id.refreshButton), false);
+        paint(selectionButton, false);
+        paint(findViewById(R.id.emptyAction), true);
+        paint(findViewById(R.id.homeTab), page == 0);
+        paint(findViewById(R.id.savedTab), page == 1);
+        paint(findViewById(R.id.favoritesTab), page == 2);
+        paint(findViewById(R.id.toolsTab), false);
+        paint(findViewById(R.id.settingsTab), false);
+        ((TextView)findViewById(R.id.pageTitle)).setText(page == 0 ? "حافظ الحالات" : page == 1 ? "المحفوظات" : "المفضلة");
     }
 
     private String currentKey() { return isBusiness ? KEY_BUSINESS : KEY_PERSONAL; }
@@ -456,10 +471,8 @@ public final class MainActivity extends Activity {
         selected.clear();
         applyFilter();
         if (tree == null) {
-            folderInfo.setText("📁 اختار المجلد: Android/media/" + (isBusiness
-                ? "com.whatsapp.w4b/WhatsApp Business/Media"
-                : "com.whatsapp/WhatsApp/Media") + " — ولو .Statuses ظاهر اختاره مباشرة");
-            emptyText.setText("افتح حالة على واتساب أولاً، وبعدها اضغط «اختيار المجلد».\nالصور والفيديوهات اللي شوفتها هتظهر هنا.");
+            folderInfo.setText("اربط مجلد Media أو .Statuses");
+            emptyText.setText("شاهد حالة في واتساب أولاً، ثم اربط مجلد الحالات.");
             return;
         }
         folderInfo.setText("⏳ جاري قراءة حالات " + (sourceBusiness ? "واتساب بيزنس" : "واتساب العادي") + "…");
@@ -539,9 +552,13 @@ public final class MainActivity extends Activity {
         }
         if (adapter != null) adapter.notifyDataSetChanged();
         if (grid != null) grid.setVisibility(visibleFiles.isEmpty() ? View.INVISIBLE : View.VISIBLE);
-        if (emptyText != null) emptyText.setVisibility(visibleFiles.isEmpty() ? View.VISIBLE : View.GONE);
-        if (counterText != null) counterText.setText(visibleFiles.size() + " ظاهر • " + allFiles.size() + " إجمالي");
-        if(selectionButton != null) selectionButton.setText("تحديد ("+selected.size()+")");
+        findViewById(R.id.emptyPanel).setVisibility(visibleFiles.isEmpty() ? View.VISIBLE : View.GONE);
+        ((TextView)findViewById(R.id.emptyHeading)).setText(page == 1 ? "مكتبتك فارغة" : page == 2 ? "لا توجد مفضلات" : "لا توجد حالات بعد");
+        Button emptyAction = findViewById(R.id.emptyAction);
+        emptyAction.setVisibility(page == 0 ? View.VISIBLE : View.GONE);
+        emptyAction.setText(page == 0 && storedTree() == null ? "ربط المجلد" : "تحديث الحالات");
+        if (counterText != null) counterText.setText(visibleFiles.size() + " حالة");
+        if(selectionButton != null) selectionButton.setText(selected.isEmpty() ? "تحديد" : "تحديد ("+selected.size()+")");
         if (saveAllButton != null) {
             boolean anyUnsaved = false;
             for (StatusFile file : visibleFiles) if (!wasSaved(file)) { anyUnsaved = true; break; }
@@ -818,6 +835,8 @@ public final class MainActivity extends Activity {
             boolean pending = saving.contains(file.fingerprint());
             save.setText(page!=0?"إدارة":saved ? "✓ محفوظ" : pending ? "جاري الحفظ…" : "↓ حفظ");
             save.setEnabled(page!=0 || (!saved && !pending && !batchRunning));
+            paint(save, page == 0 && !saved && !pending);
+            view.setAlpha(selected.contains(file.uri.toString()) ? 0.72f : 1f);
             image.setOnClickListener(v -> {if(selected.isEmpty())showPreview(file);else toggleSelection(file);});
             image.setOnLongClickListener(v -> {toggleSelection(file);return true;});
             save.setOnClickListener(v -> saveOne(file));

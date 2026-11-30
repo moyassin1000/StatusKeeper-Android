@@ -1,80 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/root" android:orientation="vertical" android:layoutDirection="rtl"
-    android:paddingLeft="15dp" android:paddingRight="15dp"
-    android:background="#F7FAF8" android:layout_width="match_parent" android:layout_height="match_parent">
-    <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginTop="15dp" android:padding="17dp"
-        android:background="@drawable/bg_brand">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="حافظ الحالات" android:textSize="25sp" android:textStyle="bold" android:textColor="#FFFFFF"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="احفظ حالاتك المفضلة • على جهازك فقط"
-            android:textSize="13sp" android:textColor="#D4F8E3" android:layout_marginTop="5dp"/>
-    </LinearLayout>
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="اختار نوع واتساب" android:textColor="#263B30" android:textStyle="bold"
-        android:layout_marginTop="15dp" android:layout_marginBottom="6dp" android:textSize="14sp"/>
-    <LinearLayout android:id="@+id/sourceControls" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal">
-        <Button android:id="@+id/personalButton" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="45dp" android:text="واتساب العادي" android:textSize="12sp" android:textAllCaps="false"/>
-        <Button android:id="@+id/businessButton" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="45dp" android:text="واتساب بيزنس" android:textSize="12sp" android:textAllCaps="false"/>
-    </LinearLayout>
-    <TextView android:id="@+id/folderInfo" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:padding="10dp" android:layout_marginTop="8dp" android:background="@drawable/bg_soft"
-        android:textSize="12sp" android:textColor="#325343"
-        android:text="افتح استوري في واتساب، ثم حدّد مجلد الحالات مرة واحدة" />
-    <LinearLayout android:id="@+id/connectControls" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="10dp" android:orientation="horizontal">
-        <Button android:id="@+id/connectButton" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="46dp" android:text="📁  اختيار المجلد" android:textAllCaps="false" android:textSize="13sp"/>
-        <Button android:id="@+id/refreshButton" android:layout_width="wrap_content"
-            android:layout_height="46dp" android:text="⟳  تحديث" android:textAllCaps="false" android:textSize="13sp" />
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:layout_marginTop="8dp">
-        <Button android:id="@+id/allFilter" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="42dp" android:text="الكل" android:textAllCaps="false" android:textSize="12sp" />
-        <Button android:id="@+id/imagesFilter" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="42dp" android:text="الصور" android:textAllCaps="false" android:textSize="12sp" />
-        <Button android:id="@+id/videosFilter" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="42dp" android:text="الفيديوهات" android:textAllCaps="false" android:textSize="12sp" />
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
-        <TextView android:id="@+id/counterText" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="wrap_content" android:text="0 حالة" android:textColor="#28513A"
-            android:textStyle="bold" android:textSize="13sp" />
-        <Button android:id="@+id/unsavedButton" android:layout_width="wrap_content"
-            android:layout_height="44dp" android:text="غير محفوظ" android:textAllCaps="false" android:textSize="12sp"/>
-        <Button android:id="@+id/saveAllButton" android:layout_width="wrap_content" android:layout_height="44dp"
-            android:text="↓ حفظ الظاهر" android:textAllCaps="false" android:textSize="12sp"/>
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <Button android:id="@+id/selectionButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="تحديد (0)" android:textAllCaps="false"/>
-        <Button android:id="@+id/cancelButton" android:layout_width="wrap_content" android:layout_height="42dp" android:text="إيقاف الحفظ" android:visibility="gone"/>
-    </LinearLayout>
-    <ProgressBar android:id="@+id/progressBar" style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent" android:layout_height="4dp" android:visibility="gone"/>
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:layout_marginTop="6dp">
-        <GridView android:id="@+id/grid" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:numColumns="auto_fit" android:columnWidth="148dp" android:horizontalSpacing="10dp" android:verticalSpacing="10dp"
-            android:stretchMode="columnWidth" android:paddingBottom="18dp"
-            android:clipToPadding="false" android:scrollbars="none" />
-        <TextView android:id="@+id/emptyText" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_gravity="center"
-            android:gravity="center" android:padding="20dp" android:textSize="15sp"
-            android:textColor="#597464" android:lineSpacingExtra="7dp"
-            android:text="الحالات هتظهر هنا بعد اختيار المجلد" />
-    </FrameLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <Button android:id="@+id/homeTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="الرئيسية" android:textSize="11sp" android:textAllCaps="false" android:padding="0dp"/>
-        <Button android:id="@+id/savedTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="المحفوظات" android:textSize="11sp" android:textAllCaps="false" android:padding="0dp"/>
-        <Button android:id="@+id/favoritesTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="المفضلة" android:textSize="11sp" android:textAllCaps="false" android:padding="0dp"/>
-        <Button android:id="@+id/toolsTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="الأدوات" android:textSize="11sp" android:textAllCaps="false" android:padding="0dp"/>
-        <Button android:id="@+id/settingsTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="الإعدادات" android:textSize="11sp" android:textAllCaps="false" android:padding="0dp"/>
-    </LinearLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:orientation="vertical" android:layoutDirection="rtl"
+ android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/screen" android:paddingStart="16dp" android:paddingEnd="16dp">
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:layout_marginBottom="16dp"><ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_logo" android:contentDescription="@null" android:layout_marginEnd="10dp"/>
+ <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+ <TextView android:id="@+id/pageTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="حافظ الحالات" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/ink"/>
+ <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="STATUSKEEPER" android:letterSpacing="0.12" android:textSize="10sp" android:textColor="@color/muted"/>
+ </LinearLayout>
+ <Button android:id="@+id/refreshButton" style="@style/FlatButton" android:layout_width="44dp" android:layout_height="44dp" android:drawableTop="@drawable/ic_refresh" android:gravity="center" android:padding="10dp" android:contentDescription="تحديث"/></LinearLayout>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:id="@+id/sourceControls" android:padding="4dp" android:background="@drawable/bg_group"><Button android:id="@+id/personalButton" style="@style/FlatButton" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:text="واتساب" android:layout_marginEnd="4dp"/><Button android:id="@+id/businessButton" style="@style/FlatButton" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:text="واتساب بيزنس" android:layout_marginStart="4dp"/></LinearLayout>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:id="@+id/connectControls" android:layout_marginTop="10dp" android:padding="8dp" android:background="@drawable/bg_group"><TextView android:id="@+id/folderInfo" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="اربط مجلد الحالات" android:textSize="12sp" android:textColor="@color/muted" android:maxLines="2" android:ellipsize="end" android:layout_marginEnd="8dp"/><Button android:id="@+id/connectButton" style="@style/FlatButton" android:layout_width="wrap_content" android:layout_height="40dp" android:text="ربط المجلد" android:drawableStart="@drawable/ic_folder" android:drawablePadding="5dp" android:textSize="12sp"/></LinearLayout>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="16dp"><TextView android:id="@+id/counterText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="0 حالة" android:textColor="@color/ink" android:textSize="16sp" android:textStyle="bold"/><Button android:id="@+id/selectionButton" style="@style/FlatButton" android:layout_width="wrap_content" android:layout_height="42dp" android:text="تحديد" android:textSize="12sp" android:layout_marginEnd="6dp"/><Button android:id="@+id/saveAllButton" style="@style/FlatButton" android:layout_width="wrap_content" android:layout_height="42dp" android:text="حفظ الكل" android:textSize="12sp"/><Button android:id="@+id/cancelButton" style="@style/FlatButton" android:layout_width="wrap_content" android:layout_height="42dp" android:text="إيقاف" android:visibility="gone"/></LinearLayout>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:layout_marginBottom="8dp"><Button android:id="@+id/allFilter" style="@style/FlatButton" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="الكل" android:layout_marginEnd="4dp"/><Button android:id="@+id/imagesFilter" style="@style/FlatButton" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="صور" android:layout_marginEnd="4dp"/><Button android:id="@+id/videosFilter" style="@style/FlatButton" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="فيديو" android:layout_marginEnd="4dp"/><Button android:id="@+id/unsavedButton" style="@style/FlatButton" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="غير محفوظ" /></LinearLayout>
+ <ProgressBar android:id="@+id/progressBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="4dp" android:visibility="gone"/>
+ <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+ <GridView android:id="@+id/grid" android:layout_width="match_parent" android:layout_height="match_parent" android:numColumns="auto_fit" android:columnWidth="108dp" android:horizontalSpacing="8dp" android:verticalSpacing="8dp" android:stretchMode="columnWidth" android:paddingTop="4dp" android:paddingBottom="12dp" android:clipToPadding="false" android:scrollbars="none"/>
+ <LinearLayout android:id="@+id/emptyPanel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:orientation="vertical" android:padding="20dp">
+ <ImageView android:layout_width="76dp" android:layout_height="76dp" android:padding="20dp" android:background="@drawable/bg_group" android:src="@drawable/ic_gallery" android:contentDescription="@null"/>
+ <TextView android:id="@+id/emptyHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="14dp" android:text="لا توجد حالات بعد" android:textStyle="bold" android:textColor="@color/ink" android:textSize="18sp"/>
+ <TextView android:id="@+id/emptyText" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="6dp" android:textColor="@color/muted" android:textSize="13sp" android:lineSpacingExtra="3dp" android:text="شاهد حالة في واتساب ثم اربط المجلد."/>
+ <Button android:id="@+id/emptyAction" style="@style/FlatButton" android:layout_width="wrap_content" android:layout_height="44dp" android:layout_marginTop="16dp" android:text="ربط المجلد"/>
+ </LinearLayout></FrameLayout>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_group" android:padding="3dp" android:layout_marginBottom="6dp"><Button android:id="@+id/homeTab" style="@style/FlatButton" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="الرئيسية" android:layout_margin="2dp" android:drawableTop="@drawable/ic_home" android:drawablePadding="3dp" android:textSize="10sp" android:paddingTop="8dp" android:paddingBottom="6dp"/><Button android:id="@+id/savedTab" style="@style/FlatButton" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="المحفوظات" android:layout_margin="2dp" android:drawableTop="@drawable/ic_folder" android:drawablePadding="3dp" android:textSize="10sp" android:paddingTop="8dp" android:paddingBottom="6dp"/><Button android:id="@+id/favoritesTab" style="@style/FlatButton" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="المفضلة" android:layout_margin="2dp" android:drawableTop="@drawable/ic_heart" android:drawablePadding="3dp" android:textSize="10sp" android:paddingTop="8dp" android:paddingBottom="6dp"/><Button android:id="@+id/toolsTab" style="@style/FlatButton" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="الأدوات" android:layout_margin="2dp" android:drawableTop="@drawable/ic_tools" android:drawablePadding="3dp" android:textSize="10sp" android:paddingTop="8dp" android:paddingBottom="6dp"/><Button android:id="@+id/settingsTab" style="@style/FlatButton" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="الإعدادات" android:layout_margin="2dp" android:drawableTop="@drawable/ic_settings" android:drawablePadding="3dp" android:textSize="10sp" android:paddingTop="8dp" android:paddingBottom="6dp"/></LinearLayout>
 </LinearLayout>

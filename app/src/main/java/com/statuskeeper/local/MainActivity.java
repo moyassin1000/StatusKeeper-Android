@@ -214,7 +214,7 @@ public final class MainActivity extends Activity {
         root.setBackgroundColor(getColor(R.color.screen));
         int bars = dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         getWindow().getDecorView().setSystemUiVisibility(bars);
-        grid.setNumColumns(Math.max(2, Math.min(4, prefs.getInt("grid_columns", 3))));
+        grid.setNumColumns(prefs.getInt("gallery_shape",0)==2?1:Math.max(2, Math.min(4, prefs.getInt("grid_columns", 3))));
         progressBar.setProgressTintList(ColorStateList.valueOf(accentColor()));
         ((ImageView)findViewById(R.id.headerLogo)).setImageTintList(ColorStateList.valueOf(dark ? Color.rgb(178,165,255) : accentColor()));
         ((ImageView)findViewById(R.id.emptyIcon)).setImageTintList(ColorStateList.valueOf(dark ? Color.rgb(178,165,255) : accentColor()));
@@ -499,6 +499,9 @@ public final class MainActivity extends Activity {
         LinearLayout group=settingsGroup(host,"المظهر والتخصيص");
         settingsRow(group,R.drawable.ic_palette,"لون التطبيق",ACCENT_NAMES[currentAccent],()->settingsChoice(screen,"لون التطبيق",ACCENT_NAMES,currentAccent,"accent",0));
         settingsRow(group,R.drawable.ic_moon,"المظهر",appearances[appearance],()->settingsChoice(screen,"المظهر",appearances,appearance,"appearance",0));
+        int shape=Math.max(0,Math.min(2,prefs.getInt("gallery_shape",0)));
+        String[] shapes={"مربعات","مستطيلات","قائمة"};
+        settingsRow(group,R.drawable.ic_gallery,"شكل المعرض",shapes[shape],()->settingsChoice(screen,"شكل المعرض",shapes,shape,"gallery_shape",0));
         int cols=Math.max(2,Math.min(4,prefs.getInt("grid_columns",3)));
         settingsRow(group,R.drawable.ic_tools,"عدد الأعمدة",cols+" أعمدة",()->settingsChoice(screen,"عرض الحالات",new String[]{"عمودان","3 أعمدة","4 أعمدة"},cols-2,"grid_columns",2));
         group=settingsGroup(host,"الحفظ والتخزين");
@@ -511,7 +514,14 @@ public final class MainActivity extends Activity {
                 .setNegativeButton("إلغاء",null).show();
         });
         boolean alerts=prefs.getBoolean("status_alerts",false);
-        settingsRow(group,R.drawable.ic_info,"تنبيهات الحالات الجديدة",alerts?"مفعّل أثناء الاستخدام":"متوقف",()->{prefs.edit().putBoolean("status_alerts",!alerts).apply();screen.dismiss();settingsMenu();});
+        boolean haptic=prefs.getBoolean("save_haptic",true);
+        settingsRow(group,R.drawable.ic_info,"اهتزاز عند الحفظ",haptic?"مفعّل":"متوقف",()->{prefs.edit().putBoolean("save_haptic",!haptic).apply();screen.dismiss();settingsMenu();});
+        settingsRow(group,R.drawable.ic_info,"تنبيهات الحالات الجديدة",alerts?"مفعّل عند التحديث":"متوقف",()->{
+            prefs.edit().putBoolean("status_alerts",!alerts).apply();
+            if(!alerts && Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},1100);
+            screen.dismiss();settingsMenu();
+        });
         settingsRow(group,R.drawable.ic_storage,"سلة المحذوفات","استعادة أو حذف نهائي",()->{screen.dismiss();trashMenu();});
         settingsRow(group,R.drawable.ic_gallery,"إحصائيات المكتبة","عدد الملفات والمساحة",()->{long bytes=0;ArrayList<LocalLibrary.Entry> rows=library.entries(false);for(LocalLibrary.Entry e:rows)bytes+=e.size;settingsInfo("المكتبة",rows.size()+" ملف • "+String.format(Locale.US,"%.2f MB",bytes/1048576.0));});
         settingsRow(group,R.drawable.ic_info,"شرح الربط","طريقة الاستخدام",()->{screen.dismiss();showOnboarding();});
@@ -524,12 +534,13 @@ public final class MainActivity extends Activity {
             thumbnailCache.evictAll(); adapter.notifyDataSetChanged(); toast("تم مسح الصور المصغرة المؤقتة"); screen.dismiss(); settingsMenu();
         });
         group=settingsGroup(host,"الأمان والخصوصية");
+        settingsRow(group,R.drawable.ic_shield,"الخزنة المشفرة","بصمة أو قفل الجهاز",()->{screen.dismiss();startActivity(new Intent(this,VaultActivity.class));});
         settingsRow(group,R.drawable.ic_shield,"الخصوصية","الملفات على جهازك فقط",()->settingsInfo("الخصوصية","التطبيق يحفظ الملفات محليًا ولا يرفعها إلى خادم. الوصول إلى الحالات يتطلب إذن المجلد. احفظ فقط الحالات التي لديك إذن بحفظها."));
         group=settingsGroup(host,"التطبيق والدعم");
         settingsRow(group,R.drawable.ic_share,"مشاركة التطبيق","رابط Google Play بعد النشر",()->{
             Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusKeeper — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,"مشاركة التطبيق"));
         });
-        settingsRow(group,R.drawable.ic_info,"عن التطبيق","StatusKeeper V1.7 · نسخة تجريبية",()->settingsInfo("StatusKeeper V1.7","حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."));
+        settingsRow(group,R.drawable.ic_info,"عن التطبيق","StatusKeeper V1.8 · نسخة تجريبية",()->settingsInfo("StatusKeeper V1.8","حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();
@@ -797,7 +808,7 @@ public final class MainActivity extends Activity {
                 applyFilter();
                 if(error==null && foreground){
                     int fresh=0;for(StatusFile file:result)if(seenStatuses.add(file.fingerprint()))fresh++;
-                    if(fresh>0 && prefs.getBoolean("status_alerts",false))toast("حالات متاحة: "+fresh);
+                    if(fresh>0 && prefs.getBoolean("status_alerts",false))notifyNewStatuses(fresh);
                     if(prefs.getBoolean("auto_save",false) && !batchRunning && saving.isEmpty()){
                         ArrayList<StatusFile> pending=new ArrayList<>();for(StatusFile file:result)if(!wasSaved(file))pending.add(file);
                         if(!pending.isEmpty())saveBatch(pending);
@@ -834,6 +845,19 @@ public final class MainActivity extends Activity {
                 else new android.app.AlertDialog.Builder(this).setTitle("نقل إلى السلة؟").setMessage(Build.VERSION.SDK_INT>=30?"يمكن استعادة الملف من السلة قبل انتهاء مدة نظام أندرويد.":"على Android 10 تُخفى الحالة من مكتبة التطبيق فقط، وتظل في المعرض.")
                     .setPositiveButton("نقل",(a,b)->{try{library.trash(file.uri,true);loadLibrary();}catch(Exception ex){toast("تعذر النقل");}}).setNegativeButton("إلغاء",null).show();
             }).show();
+    }
+    private void notifyNewStatuses(int count){
+        toast("حالات متاحة: "+count);
+        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
+        android.app.NotificationManager manager=getSystemService(android.app.NotificationManager.class);
+        if(manager==null||!manager.areNotificationsEnabled())return;
+        manager.createNotificationChannel(new android.app.NotificationChannel("statuses","الحالات الجديدة",android.app.NotificationManager.IMPORTANCE_DEFAULT));
+        android.app.PendingIntent pending=android.app.PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),android.app.PendingIntent.FLAG_IMMUTABLE|android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+        manager.notify(10,new android.app.Notification.Builder(this,"statuses").setSmallIcon(R.drawable.ic_gallery)
+            .setContentTitle("حالات جديدة").setContentText(count+" حالة متاحة للحفظ").setAutoCancel(true).setContentIntent(pending).build());
+    }
+    private void saveHaptic(){
+        if(prefs.getBoolean("save_haptic",true))findViewById(R.id.root).performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM);
     }
     private void fileInfo(StatusFile file){
         io.execute(()->{
@@ -900,6 +924,7 @@ public final class MainActivity extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 saving.remove(file.fingerprint());
                 applyFilter();
+                if(finalProblem==null)saveHaptic();
                 toast(finalProblem == null ? "اتحفظت في المعرض ✓" : finalProblem);
             });
         });
@@ -941,6 +966,7 @@ public final class MainActivity extends Activity {
                 selected.clear();
                 progressBar.setVisibility(View.GONE);
                 applyFilter();
+                if(ok>0)saveHaptic();
                 toast("تم حفظ " + ok + " • موجودة قبل كده " + old + " • فشلت " + bad);
             });
         });
@@ -1142,6 +1168,12 @@ public final class MainActivity extends Activity {
                 : convert;
             StatusFile file = visibleFiles.get(position);
             ImageView image = view.findViewById(R.id.thumbnail);
+            int shape=prefs.getInt("gallery_shape",0);
+            View thumbFrame=(View)image.getParent();
+            ViewGroup.LayoutParams thumbParams=thumbFrame.getLayoutParams();
+            int cols=Math.max(2,Math.min(4,prefs.getInt("grid_columns",3)));
+            thumbParams.height=shape==2?settingsDp(210):shape==1?settingsDp(165):Math.max(settingsDp(70),(grid.getWidth()-settingsDp(8)*(cols-1))/cols);
+            thumbFrame.setLayoutParams(thumbParams);
             TextView badge = view.findViewById(R.id.videoBadge);
             TextView name = view.findViewById(R.id.statusName);
             Button save = view.findViewById(R.id.itemSaveButton);

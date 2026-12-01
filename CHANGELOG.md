@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8 preview
+- Optional system notifications on foreground refresh, haptic feedback, square/portrait/list galleries.
+- Separate private vault: authenticated Android Keystore AES-256-GCM encrypted copies, per-file 16 MB limit, explicit unencrypted export, no deletion of originals, no backup or screen capture. Requires secure device lock; needs real-device validation.
+- No ad network, payment integration or full translations yet.
+
+
 ## 1.7 preview
 - Video trim/split/resize compression and audio extraction through Media3; local image rotation, square crop, resize and frame extraction; text status cards; QR generation and image decoding.
 - Uses explicit document picker for tool inputs, no broad storage permission. Output is local MediaStore; media support depends on device codecs. No commercial integrations yet.

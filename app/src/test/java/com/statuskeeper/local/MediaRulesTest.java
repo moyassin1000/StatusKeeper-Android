@@ -5,4 +5,9 @@ public class MediaRulesTest {
  @Test public void hexHandlesUnsignedBytes(){assertEquals("00ff1080",MediaRules.hex(new byte[]{0,-1,16,-128}));}
  @Test public void convertsSeconds(){assertEquals(30000000L,MediaRules.secondsToUs(30));}
  @Test(expected=IllegalArgumentException.class) public void rejectsNegative(){MediaRules.secondsToUs(-1);}
+ @Test public void personalFolder(){assertTrue(MediaRules.matchesDocumentId("primary:Android/media/com.whatsapp/WhatsApp/Media",false));}
+ @Test public void businessFolder(){assertTrue(MediaRules.matchesDocumentId("primary:Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses",true));}
+ @Test public void rejectOtherSource(){assertFalse(MediaRules.matchesDocumentId("primary:Android/media/com.whatsapp.w4b/WhatsApp Business/Media",false));}
+ @Test public void rejectBroadFolders(){assertFalse(MediaRules.matchesDocumentId("primary:Android/media",false));assertFalse(MediaRules.matchesDocumentId("primary:",false));}
+ @Test public void legacyPath(){assertTrue(MediaRules.matchesDocumentId("primary:WhatsApp/Media/.Statuses/",false));}
 }

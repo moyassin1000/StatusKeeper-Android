@@ -2,7 +2,24 @@ plugins {
     id 'com.android.application'
 }
 
+// Upload signing is opt-in, using environment variables only. No signing keys in Git.
+def uploadEnv = ['SK_UPLOAD_KEYSTORE','SK_UPLOAD_STORE_PASSWORD','SK_UPLOAD_KEY_ALIAS','SK_UPLOAD_KEY_PASSWORD']
+def uploadReady = uploadEnv.every { System.getenv(it) }
+if ((uploadEnv.any { System.getenv(it) } || providers.gradleProperty('requireSignedRelease').orNull == 'true') && !uploadReady) {
+    throw new GradleException('All four upload signing environment variables are required.')
+}
 android {
+    if (uploadReady) {
+        signingConfigs {
+            upload {
+                storeFile file(System.getenv('SK_UPLOAD_KEYSTORE'))
+                storePassword System.getenv('SK_UPLOAD_STORE_PASSWORD')
+                keyAlias System.getenv('SK_UPLOAD_KEY_ALIAS')
+                keyPassword System.getenv('SK_UPLOAD_KEY_PASSWORD')
+            }
+        }
+        buildTypes { release { signingConfig signingConfigs.upload } }
+    }
     namespace 'com.statuskeeper.local'
     compileSdk 36
 
@@ -10,7 +27,8 @@ android {
         applicationId 'com.statuskeeper.local'
         minSdk 29
         targetSdk 36
-        versionCode 11
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        versionCode 12
         versionName '2.0'
     }
     compileOptions {
@@ -28,3 +46,8 @@ dependencies {
 }
 
 dependencies { implementation 'androidx.work:work-runtime:2.10.5' }
+
+dependencies {
+ androidTestImplementation 'androidx.test:runner:1.6.2'
+ androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}

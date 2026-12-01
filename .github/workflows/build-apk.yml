@@ -32,7 +32,7 @@ jobs:
         with:
           gradle-version: '8.13'
       - name: Build and check
-        run: gradle --no-daemon :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:bundleRelease
+        run: gradle --no-daemon :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:bundleRelease :app:assembleDebugAndroidTest
       - uses: actions/upload-artifact@v4
         with:
           name: statuskeeper-preview

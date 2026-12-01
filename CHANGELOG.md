@@ -1,5 +1,11 @@
 # Changelog
 
+### 2.0 preview build 12
+- Add guarded environment-based upload signing for local release builds, no embedded credentials.
+- Compile instrumentation smoke tests for locale resources and SQLite; add five unit tests for folder allowlist.
+- Document commercial configuration and required purchase verification; no live billing or ad SDK in preview.
+
+
 ## 2.0 preview
 - Arabic, English, French and Spanish UI resources and in-app language selector; locale-aware layouts. Translation and device testing still required.
 - Commercial release remains gated on store configuration, upload signing and verified billing/consent integrations.

@@ -645,16 +645,7 @@ public final class MainActivity extends Activity {
         try {
             if (!DocumentsContract.isTreeUri(uri)) return false;
             String docId = DocumentsContract.getTreeDocumentId(uri);
-            int colon = docId.indexOf(':');
-            if (colon < 0) return false;
-            String path = docId.substring(colon+1).replaceAll("/+$","").toLowerCase(Locale.ROOT);
-            String modern = modernMedia(business).toLowerCase(Locale.ROOT);
-            String legacy = legacyMedia(business).toLowerCase(Locale.ROOT);
-            return path.equals(modern) || path.equals(modern+"/.statuses")
-                || path.equals(legacy) || path.equals(legacy+"/.statuses")
-                || path.equals(modern.substring(0,modern.lastIndexOf('/')))
-                || path.equals(legacy.substring(0,legacy.lastIndexOf('/')))
-                || path.equals("android/media/"+sourcePackage(business));
+            return MediaRules.matchesDocumentId(docId,business);
         } catch (Exception ignored) { return false; }
     }
     private Uri storedTree() {

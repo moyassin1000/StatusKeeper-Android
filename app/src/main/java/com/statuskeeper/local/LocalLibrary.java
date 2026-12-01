@@ -12,11 +12,17 @@ import java.util.*;
 /** Private, persistent index of media created by StatusKeeper. Media remains in the user's gallery. */
 final class LocalLibrary extends SQLiteOpenHelper {
     private final ContentResolver resolver;
-    LocalLibrary(Context context) { super(context, "library.db", null, 1); resolver=context.getContentResolver(); }
+    LocalLibrary(Context context) { super(context, "library.db", null, 2); resolver=context.getContentResolver(); }
     @Override public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE media (fingerprint TEXT PRIMARY KEY, uri TEXT UNIQUE NOT NULL, name TEXT NOT NULL, mime TEXT NOT NULL, date INTEGER NOT NULL, size INTEGER NOT NULL, favorite INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE TABLE aliases (fingerprint TEXT PRIMARY KEY, uri TEXT NOT NULL)");
+        db.execSQL("CREATE TABLE media (fingerprint TEXT PRIMARY KEY, uri TEXT UNIQUE NOT NULL, name TEXT NOT NULL, mime TEXT NOT NULL, date INTEGER NOT NULL, size INTEGER NOT NULL, favorite INTEGER NOT NULL DEFAULT 0, album TEXT NOT NULL DEFAULT '', trashed INTEGER NOT NULL DEFAULT 0, digest TEXT NOT NULL DEFAULT '')");
     }
-    @Override public void onUpgrade(SQLiteDatabase db,int oldVersion,int newVersion) { throw new IllegalStateException("Unsupported migration"); }
+    @Override public void onUpgrade(SQLiteDatabase db,int oldVersion,int newVersion) { if(oldVersion<2){
+        db.execSQL("ALTER TABLE media ADD COLUMN album TEXT NOT NULL DEFAULT ''");
+        db.execSQL("ALTER TABLE media ADD COLUMN trashed INTEGER NOT NULL DEFAULT 0");
+        db.execSQL("ALTER TABLE media ADD COLUMN digest TEXT NOT NULL DEFAULT ''");
+        db.execSQL("CREATE TABLE aliases (fingerprint TEXT PRIMARY KEY, uri TEXT NOT NULL)");
+    } }
     static final class Entry {
         final Uri uri; final String name,mime; final long date,size;
         Entry(Uri uri,String name,String mime,long date,long size){this.uri=uri;this.name=name;this.mime=mime;this.date=date;this.size=size;}
@@ -27,7 +33,10 @@ final class LocalLibrary extends SQLiteOpenHelper {
     }
     synchronized boolean contains(String key) {
         try(Cursor c=getReadableDatabase().query("media",new String[]{"uri"},"fingerprint=?",new String[]{key},null,null,null)){
-            return c.moveToFirst() && accessible(Uri.parse(c.getString(0)));
+            if(c.moveToFirst() && accessible(Uri.parse(c.getString(0)))) return true;
+            try(Cursor a=getReadableDatabase().query("aliases",new String[]{"uri"},"fingerprint=?",new String[]{key},null,null,null)){
+                return a.moveToFirst() && accessible(Uri.parse(a.getString(0)));
+            }
         }
     }
     synchronized void record(String key,Uri uri,String name,String mime,long size){
@@ -36,10 +45,38 @@ final class LocalLibrary extends SQLiteOpenHelper {
     }
     synchronized ArrayList<Entry> entries(boolean favorites) {
         ArrayList<Entry> rows=new ArrayList<>();
-        try(Cursor c=getReadableDatabase().query("media",new String[]{"uri","name","mime","date","size"},favorites?"favorite=1":null,null,null,null,"date DESC")){
+        try(Cursor c=getReadableDatabase().query("media",new String[]{"uri","name","mime","date","size"},favorites?"favorite=1 AND trashed=0":"trashed=0",null,null,null,"date DESC")){
             while(c.moveToNext()){Uri u=Uri.parse(c.getString(0));if(accessible(u))rows.add(new Entry(u,c.getString(1),c.getString(2),c.getLong(3),c.getLong(4)));}
         }return rows;
     }
+    synchronized String album(Uri uri) {
+        try(Cursor c=getReadableDatabase().query("media",new String[]{"album"},"uri=?",new String[]{uri.toString()},null,null,null)){return c.moveToFirst()?c.getString(0):"";}
+    }
+    synchronized void setAlbum(Uri uri,String name){ContentValues v=new ContentValues();v.put("album",name.trim());getWritableDatabase().update("media",v,"uri=?",new String[]{uri.toString()});}
+    synchronized ArrayList<String> albums(){
+        ArrayList<String> out=new ArrayList<>();try(Cursor c=getReadableDatabase().rawQuery("SELECT DISTINCT album FROM media WHERE album!='' AND trashed=0 ORDER BY album",null)){while(c.moveToNext())out.add(c.getString(0));}return out;
+    }
+    synchronized void trash(Uri uri,boolean value)throws IOException {
+        if(android.os.Build.VERSION.SDK_INT>=30){
+            ContentValues media=new ContentValues();media.put(MediaStore.MediaColumns.IS_TRASHED,value?1:0);
+            if(resolver.update(uri,media,null,null)<1)throw new IOException("Trash update failed");
+        }
+        ContentValues v=new ContentValues();v.put("trashed",value?System.currentTimeMillis():0L);
+        getWritableDatabase().update("media",v,"uri=?",new String[]{uri.toString()});
+    }
+    synchronized ArrayList<Entry> trashed(){
+        ArrayList<Entry> rows=new ArrayList<>();
+        try(Cursor c=getReadableDatabase().query("media",new String[]{"uri","name","mime","date","size"},"trashed>0",null,null,null,"trashed DESC")){
+            while(c.moveToNext())rows.add(new Entry(Uri.parse(c.getString(0)),c.getString(1),c.getString(2),c.getLong(3),c.getLong(4)));
+        }return rows;
+    }
+    synchronized boolean linkDuplicate(String key,String digest) {
+        try(Cursor c=getReadableDatabase().query("media",new String[]{"uri"},"digest=? AND trashed=0",new String[]{digest},null,null,null)){
+            while(c.moveToNext()){String u=c.getString(0);if(!accessible(Uri.parse(u)))continue;
+                ContentValues a=new ContentValues();a.put("fingerprint",key);a.put("uri",u);getWritableDatabase().insertWithOnConflict("aliases",null,a,SQLiteDatabase.CONFLICT_REPLACE);return true;}
+        }return false;
+    }
+    synchronized void setDigest(Uri uri,String digest){ContentValues v=new ContentValues();v.put("digest",digest);getWritableDatabase().update("media",v,"uri=?",new String[]{uri.toString()});}
     synchronized void favorite(Uri uri){getWritableDatabase().execSQL("UPDATE media SET favorite=1-favorite WHERE uri=?",new Object[]{uri.toString()});}
     synchronized void rename(Uri uri,String name)throws IOException {
         name=name.trim(); if(name.isEmpty()||name.contains("/")||name.contains("\\"))throw new IOException("Invalid name");
@@ -49,6 +86,7 @@ final class LocalLibrary extends SQLiteOpenHelper {
     }
     synchronized void delete(Uri uri)throws IOException {
         if(resolver.delete(uri,null,null)<1&&accessible(uri))throw new IOException("Delete failed");
+        getWritableDatabase().delete("aliases","uri=?",new String[]{uri.toString()});
         getWritableDatabase().delete("media","uri=?",new String[]{uri.toString()});
     }
     Uri saveBitmap(Bitmap bitmap)throws IOException {

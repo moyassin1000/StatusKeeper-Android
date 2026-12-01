@@ -93,6 +93,10 @@ public final class MainActivity extends Activity {
     private boolean dark;
     private LocalLibrary library;
     private boolean unsavedOnly;
+    private String searchQuery="", albumFilter="";
+    private int sortMode;
+    private boolean foreground;
+    private final Set<String> seenStatuses = new HashSet<>();
     private final Set<String> saving = new HashSet<>();
     private static final Object SAVE_LOCK = new Object();
     private Button unsavedButton;
@@ -234,12 +238,30 @@ public final class MainActivity extends Activity {
             applyFilter();
         });
         saveAllButton.setOnClickListener(v -> saveVisible());
+        findViewById(R.id.searchButton).setOnClickListener(v->searchMenu());
+        findViewById(R.id.sortButton).setOnClickListener(v->sortMenu());
+        findViewById(R.id.albumsButton).setOnClickListener(v->albumsMenu());
+        final float[] down={0,0};
+        grid.setOnTouchListener((v,event)->{
+            if(event.getAction()==android.view.MotionEvent.ACTION_DOWN){down[0]=event.getX();down[1]=event.getY();}
+            if(event.getAction()==android.view.MotionEvent.ACTION_UP && event.getY()-down[1]>settingsDp(100)
+                && Math.abs(event.getX()-down[0])<settingsDp(60) && grid.getFirstVisiblePosition()==0 && grid.getChildCount()>0 && grid.getChildAt(0).getTop()>=0){
+                if(!batchRunning && saving.isEmpty())loadStatuses();return true;
+            }return false;
+        });
         updateButtons();
         loadStatuses();
+        if(!prefs.getBoolean("onboarding_done",false)) showOnboarding();
     }
 
+    private void showOnboarding(){
+        new android.app.AlertDialog.Builder(this).setTitle("مرحبًا بك في StatusKeeper")
+            .setMessage("١. افتح واتساب وشاهد الحالة.\n٢. اضغط ربط واتساب واسمح بمجلد Media.\n٣. ارجع للتطبيق واحفظ ما تريد بإذن صاحبه.\n\nملفاتك تظل على هاتفك.")
+            .setPositiveButton("فهمت",(d,w)->prefs.edit().putBoolean("onboarding_done",true).apply()).show();
+    }
+    @Override protected void onPause(){foreground=false;super.onPause();}
     @Override protected void onResume() {
-        super.onResume();
+        super.onResume(); foreground=true;
         if (initialResume) { initialResume = false; return; }
         if (prefs != null && !batchRunning && saving.isEmpty()) {
             boolean previousSource = isBusiness;
@@ -251,12 +273,36 @@ public final class MainActivity extends Activity {
     }
     private void setPage(int next) {
         if (batchRunning || !saving.isEmpty()) { toast("انتظر انتهاء الحفظ"); return; }
-        page = next; selected.clear(); unsavedOnly = false;
+        page = next; selected.clear(); unsavedOnly = false; albumFilter=""; searchQuery="";
         findViewById(R.id.sourceControls).setVisibility(page == 0 ? View.VISIBLE : View.GONE);
         findViewById(R.id.connectControls).setVisibility(page == 0 ? View.VISIBLE : View.GONE);
         unsavedButton.setVisibility(page == 0 ? View.VISIBLE : View.GONE);
         saveAllButton.setVisibility(page == 0 ? View.VISIBLE : View.GONE);
         updateButtons(); loadStatuses();
+    }
+    private void searchMenu(){
+        android.widget.EditText input=new android.widget.EditText(this);input.setSingleLine(true);input.setHint("اسم الملف");input.setText(searchQuery);
+        new android.app.AlertDialog.Builder(this).setTitle("بحث").setView(input).setPositiveButton("بحث",(d,w)->{searchQuery=input.getText().toString().trim();applyFilter();})
+            .setNeutralButton("مسح",(d,w)->{searchQuery="";applyFilter();}).setNegativeButton("إلغاء",null).show();
+    }
+    private void sortMenu(){
+        new android.app.AlertDialog.Builder(this).setTitle("ترتيب الحالات").setSingleChoiceItems(new String[]{"الأحدث","الأقدم","الأكبر حجمًا","الاسم"},sortMode,(d,w)->{sortMode=w;d.dismiss();applyFilter();}).setNegativeButton("إلغاء",null).show();
+    }
+    private void albumsMenu(){
+        ArrayList<String> names=library.albums();names.add(0,"كل الألبومات");
+        new android.app.AlertDialog.Builder(this).setTitle("الألبومات").setItems(names.toArray(new String[0]),(d,w)->{albumFilter=w==0?"":names.get(w);applyFilter();}).show();
+    }
+    private void trashMenu(){
+        ArrayList<LocalLibrary.Entry> rows=library.trashed();
+        if(rows.isEmpty()){toast("سلة المحذوفات فارغة");return;}
+        String[] names=new String[rows.size()];for(int i=0;i<rows.size();i++)names[i]=rows.get(i).name;
+        new android.app.AlertDialog.Builder(this).setTitle("سلة المحذوفات").setItems(names,(d,w)->{
+            LocalLibrary.Entry e=rows.get(w);
+            new android.app.AlertDialog.Builder(this).setTitle(e.name).setItems(new String[]{"استعادة","حذف نهائي"},(a,b)->{
+                if(b==0){try{library.trash(e.uri,false);toast("تمت الاستعادة");loadStatuses();}catch(Exception ex){toast("تعذرت الاستعادة");}}
+                else new android.app.AlertDialog.Builder(this).setTitle("حذف نهائي؟").setPositiveButton("حذف",(x,y)->{try{library.delete(e.uri);toast("تم الحذف");}catch(Exception ex){toast("تعذر الحذف");}}).setNegativeButton("إلغاء",null).show();
+            }).show();
+        }).show();
     }
     private void toggleSelection(StatusFile file) {
         String k = file.uri.toString();
@@ -409,6 +455,19 @@ public final class MainActivity extends Activity {
         int cols=Math.max(2,Math.min(4,prefs.getInt("grid_columns",3)));
         settingsRow(group,R.drawable.ic_tools,"عدد الأعمدة",cols+" أعمدة",()->settingsChoice(screen,"عرض الحالات",new String[]{"عمودان","3 أعمدة","4 أعمدة"},cols-2,"grid_columns",2));
         group=settingsGroup(host,"الحفظ والتخزين");
+        boolean autoSave=prefs.getBoolean("auto_save",false);
+        settingsRow(group,R.drawable.ic_folder,"الحفظ التلقائي",autoSave?"مفعّل أثناء فتح التطبيق":"متوقف",()->{
+            if(autoSave){prefs.edit().putBoolean("auto_save",false).apply();screen.dismiss();settingsMenu();}
+            else new android.app.AlertDialog.Builder(this).setTitle("تفعيل الحفظ التلقائي؟")
+                .setMessage("سيحفظ الحالات المتاحة عند تحديث التطبيق. تأكد من إذن أصحاب الحالات. لا يعمل في الخلفية المغلقة.")
+                .setPositiveButton("تفعيل",(d,w)->{prefs.edit().putBoolean("auto_save",true).apply();screen.dismiss();loadStatuses();})
+                .setNegativeButton("إلغاء",null).show();
+        });
+        boolean alerts=prefs.getBoolean("status_alerts",false);
+        settingsRow(group,R.drawable.ic_info,"تنبيهات الحالات الجديدة",alerts?"مفعّل أثناء الاستخدام":"متوقف",()->{prefs.edit().putBoolean("status_alerts",!alerts).apply();screen.dismiss();settingsMenu();});
+        settingsRow(group,R.drawable.ic_storage,"سلة المحذوفات","استعادة أو حذف نهائي",()->{screen.dismiss();trashMenu();});
+        settingsRow(group,R.drawable.ic_gallery,"إحصائيات المكتبة","عدد الملفات والمساحة",()->{long bytes=0;ArrayList<LocalLibrary.Entry> rows=library.entries(false);for(LocalLibrary.Entry e:rows)bytes+=e.size;settingsInfo("المكتبة",rows.size()+" ملف • "+String.format(Locale.US,"%.2f MB",bytes/1048576.0));});
+        settingsRow(group,R.drawable.ic_info,"شرح الربط","طريقة الاستخدام",()->{screen.dismiss();showOnboarding();});
         settingsRow(group,R.drawable.ic_folder,"مكان الحفظ","Pictures/StatusKeeper · Movies/StatusKeeper",()->settingsInfo("مكان الحفظ","تظهر الصور والفيديوهات المحفوظة في معرض الهاتف داخل مجلد StatusKeeper."));
         boolean auto=prefs.getBoolean("auto_refresh",true);
         settingsRow(group,R.drawable.ic_refresh,"التحديث عند العودة",auto?"مفعّل":"متوقف",()->{
@@ -423,7 +482,7 @@ public final class MainActivity extends Activity {
         settingsRow(group,R.drawable.ic_share,"مشاركة التطبيق","رابط Google Play بعد النشر",()->{
             Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusKeeper — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,"مشاركة التطبيق"));
         });
-        settingsRow(group,R.drawable.ic_info,"عن التطبيق","StatusKeeper V1.5 · نسخة تجريبية",()->settingsInfo("StatusKeeper V1.5","حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."));
+        settingsRow(group,R.drawable.ic_info,"عن التطبيق","StatusKeeper V1.6 · نسخة تجريبية",()->settingsInfo("StatusKeeper V1.6","حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();
@@ -467,6 +526,10 @@ public final class MainActivity extends Activity {
         paint(openButton, false);
         paint(findViewById(R.id.refreshButton), false);
         paint(selectionButton, false);
+        paint(findViewById(R.id.searchButton), !searchQuery.isEmpty());
+        paint(findViewById(R.id.sortButton), sortMode!=0);
+        paint(findViewById(R.id.albumsButton), !albumFilter.isEmpty());
+        findViewById(R.id.albumsButton).setVisibility(page==0?View.GONE:View.VISIBLE);
         paint(findViewById(R.id.emptyAction), true);
         paint(findViewById(R.id.homeTab), page == 0);
         paint(findViewById(R.id.savedTab), page == 1);
@@ -684,6 +747,14 @@ public final class MainActivity extends Activity {
                 updateButtons();
                 emptyText.setText(error != null ? error : "مفيش حالات ظاهرة حالياً.\nافتح صورة أو فيديو في استوري واتساب واضغط تحديث.");
                 applyFilter();
+                if(error==null && foreground){
+                    int fresh=0;for(StatusFile file:result)if(seenStatuses.add(file.fingerprint()))fresh++;
+                    if(fresh>0 && prefs.getBoolean("status_alerts",false))toast("حالات متاحة: "+fresh);
+                    if(prefs.getBoolean("auto_save",false) && !batchRunning && saving.isEmpty()){
+                        ArrayList<StatusFile> pending=new ArrayList<>();for(StatusFile file:result)if(!wasSaved(file))pending.add(file);
+                        if(!pending.isEmpty())saveBatch(pending);
+                    }
+                }
             });
         });
     }
@@ -704,25 +775,38 @@ public final class MainActivity extends Activity {
     }
     private void manageSaved(StatusFile file) {
         new android.app.AlertDialog.Builder(this).setTitle(file.name)
-            .setItems(new String[]{"المفضلة / إلغاء المفضلة", "إعادة التسمية", "حذف من المعرض"}, (d,w) -> {
-                if (w==0) { library.favorite(file.uri); loadLibrary(); }
-                else if(w==1) {
-                    android.widget.EditText name=new android.widget.EditText(this); name.setText((selected.contains(file.uri.toString()) ? "✓ " : "") + file.name);
-                    new android.app.AlertDialog.Builder(this).setTitle("اسم الملف").setView(name)
-                        .setPositiveButton("حفظ",(a,b)-> {
-                            try { library.rename(file.uri,name.getText().toString()); loadLibrary(); }
-                            catch(Exception ex){toast("تعذرت إعادة التسمية");}
-                        }).setNegativeButton("إلغاء",null).show();
-                } else new android.app.AlertDialog.Builder(this).setTitle("حذف الملف نهائيًا؟")
-                    .setPositiveButton("حذف",(a,b)->{try{library.delete(file.uri);loadLibrary();}catch(Exception ex){toast("تعذر الحذف");}})
-                    .setNegativeButton("إلغاء",null).show();
+            .setItems(new String[]{"المفضلة / إلغاء المفضلة","إعادة التسمية","اختيار ألبوم","معلومات الملف","إعادة المشاركة عبر واتساب","نقل إلى سلة المحذوفات"},(d,w)->{
+                if(w==0){library.favorite(file.uri);loadLibrary();}
+                else if(w==1){android.widget.EditText name=new android.widget.EditText(this);name.setText(file.name);
+                    new android.app.AlertDialog.Builder(this).setTitle("اسم الملف").setView(name).setPositiveButton("حفظ",(a,b)->{try{library.rename(file.uri,name.getText().toString());loadLibrary();}catch(Exception ex){toast("تعذرت إعادة التسمية");}}).setNegativeButton("إلغاء",null).show();}
+                else if(w==2){android.widget.EditText name=new android.widget.EditText(this);name.setHint("اسم الألبوم");name.setText(library.album(file.uri));
+                    new android.app.AlertDialog.Builder(this).setTitle("الألبوم").setView(name).setPositiveButton("حفظ",(a,b)->{library.setAlbum(file.uri,name.getText().toString());applyFilter();}).setNegativeButton("إلغاء",null).show();}
+                else if(w==3)fileInfo(file);
+                else if(w==4)shareToWhatsApp(file);
+                else new android.app.AlertDialog.Builder(this).setTitle("نقل إلى السلة؟").setMessage(Build.VERSION.SDK_INT>=30?"يمكن استعادة الملف من السلة قبل انتهاء مدة نظام أندرويد.":"على Android 10 تُخفى الحالة من مكتبة التطبيق فقط، وتظل في المعرض.")
+                    .setPositiveButton("نقل",(a,b)->{try{library.trash(file.uri,true);loadLibrary();}catch(Exception ex){toast("تعذر النقل");}}).setNegativeButton("إلغاء",null).show();
             }).show();
+    }
+    private void fileInfo(StatusFile file){
+        io.execute(()->{
+            String details=file.name+"\n"+String.format(Locale.US,"%.2f MB",file.size/1048576.0)+"\n"+new SimpleDateFormat("yyyy-MM-dd HH:mm",Locale.US).format(new Date(file.modified));
+            try{if(file.video){MediaMetadataRetriever r=new MediaMetadataRetriever();try{r.setDataSource(this,file.uri);details+="\n"+r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)+" × "+r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)+"\n"+Long.parseLong(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION))/1000+" s";}finally{r.release();}}else{try(InputStream in=getContentResolver().openInputStream(file.uri)){BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeStream(in,null,o);details+="\n"+o.outWidth+" × "+o.outHeight;}}}catch(Exception ignored){}
+            String result=details;ui.post(()->{if(!isDestroyed())settingsInfo("معلومات الملف",result);});
+        });
+    }
+    private void shareToWhatsApp(StatusFile file){
+        Intent send=new Intent(Intent.ACTION_SEND).setType(mediaType(file,extension(file))).setPackage(sourcePackage(isBusiness));
+        send.putExtra(Intent.EXTRA_STREAM,file.uri);send.setClipData(ClipData.newRawUri(file.name,file.uri));send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try{startActivity(send);}catch(Exception e){shareStatus(file);}
     }
     private void applyFilter() {
         visibleFiles.clear();
         for (StatusFile f : allFiles) {
-            if ((!unsavedOnly || !wasSaved(f)) && (filter == 0 || (filter == 1 && !f.video) || (filter == 2 && f.video))) visibleFiles.add(f);
+            if ((!unsavedOnly || !wasSaved(f)) && (filter == 0 || (filter == 1 && !f.video) || (filter == 2 && f.video))
+                && (searchQuery.isEmpty() || f.name.toLowerCase(Locale.ROOT).contains(searchQuery.toLowerCase(Locale.ROOT)))
+                && (page==0 || albumFilter.isEmpty() || albumFilter.equals(library.album(f.uri)))) visibleFiles.add(f);
         }
+        visibleFiles.sort((a,b)->sortMode==1?Long.compare(a.modified,b.modified):sortMode==2?Long.compare(b.size,a.size):sortMode==3?a.name.compareToIgnoreCase(b.name):Long.compare(b.modified,a.modified));
         if (adapter != null) adapter.notifyDataSetChanged();
         if (grid != null) grid.setVisibility(visibleFiles.isEmpty() ? View.INVISIBLE : View.VISIBLE);
         findViewById(R.id.emptyPanel).setVisibility(visibleFiles.isEmpty() ? View.VISIBLE : View.GONE);
@@ -854,19 +938,24 @@ public final class MainActivity extends Activity {
         Uri output = resolver.insert(collection, values);
         if (output == null) throw new IOException("MediaStore insert failed");
         boolean finished = false;
+        java.security.MessageDigest digest;
+        try {digest=java.security.MessageDigest.getInstance("SHA-256");}catch(java.security.NoSuchAlgorithmException e){throw new IOException(e);}
         try {
             try (InputStream input = resolver.openInputStream(file.uri);
                  OutputStream target = resolver.openOutputStream(output, "w")) {
                 if (input == null || target == null) throw new IOException("Cannot open source/destination");
                 byte[] bytes = new byte[64 * 1024];
                 int count;
-                while ((count = input.read(bytes)) != -1) target.write(bytes, 0, count);
+                while ((count = input.read(bytes)) != -1) {target.write(bytes, 0, count);digest.update(bytes,0,count);}
                 target.flush();
             }
+            String hash=MediaRules.hex(digest.digest());
+            if(library.linkDuplicate(file.fingerprint(),hash))return;
             ContentValues update = new ContentValues();
             update.put(MediaStore.MediaColumns.IS_PENDING, 0);
             if (resolver.update(output, update, null, null) <= 0) throw new IOException("Cannot publish item");
             library.record(file.fingerprint(),output,filename,mediaType(file,ext),file.size);
+            library.setDigest(output,hash);
             finished = true;
         } finally {
             if (!finished) try { resolver.delete(output, null, null); } catch (Exception ignored) { }
@@ -926,6 +1015,8 @@ public final class MainActivity extends Activity {
         Button share = dialog.findViewById(R.id.previewShare);
         save.setText(page == 0 ? "حفظ" : "إدارة");
         save.setOnClickListener(v -> saveOne(file));
+        title.setOnLongClickListener(v->{fileInfo(file);return true;});
+        share.setOnLongClickListener(v->{shareToWhatsApp(file);return true;});
         share.setOnClickListener(v -> shareStatus(file));
         close.setOnClickListener(v -> dialog.dismiss());
         dialog.show();

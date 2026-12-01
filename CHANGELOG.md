@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6 preview
+- Search, sorting, virtual albums, file details, WhatsApp share, onboarding, foreground opt-in auto-save and in-app alerts, library statistics, pull-down refresh.
+- Non-destructive SQLite v1 to v2 migration; content SHA-256 deduplication for newly saved items; system trash on Android 11+, app-only hiding on Android 10.
+- Unit tests for media helpers. No background notification service or paid entitlements yet.
+
+
 ## 1.5 preview (versionCode 6)
 - Remove external update check and share the future Play Store listing.
 - Detect official WhatsApp variants, automatically select the sole installed variant, and add direct launch.

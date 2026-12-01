@@ -26,16 +26,22 @@ public final class VaultActivity extends Activity {
     private CancellationSignal auth;
     private static final class Item {final File file;final String name,mime;final byte[] bytes;
         Item(File f,String n,String m,byte[] b){file=f;name=n;mime=m;bytes=b;}}
+    @Override protected void attachBaseContext(Context base){
+        String lang=base.getSharedPreferences("statuskeeper_settings",MODE_PRIVATE).getString("app_language","ar");
+        android.content.res.Configuration cfg=new android.content.res.Configuration(base.getResources().getConfiguration());
+        Locale locale=Locale.forLanguageTag(lang);cfg.setLocale(locale);cfg.setLayoutDirection(locale);
+        super.attachBaseContext(base.createConfigurationContext(cfg));
+    }
     @Override public void onCreate(Bundle state){super.onCreate(state);setTheme(R.style.AppThemeDark);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);root.setBackgroundColor(0xff0b101b);
+        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);root.setBackgroundColor(0xff0b101b);
         int pad=dp(16);root.setPadding(pad,pad,pad,pad);
         if(Build.VERSION.SDK_INT>=35)root.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets b=insets.getInsets(WindowInsets.Type.systemBars());v.setPadding(pad+b.left,pad+b.top,pad+b.right,pad+b.bottom);return insets;});
-        TextView title=text("الخزنة الخاصة",24);root.addView(title);
-        TextView note=text("نسخ مشفرة داخل التطبيق. الأصل يبقى في مكانه. الحد 16 MB لكل ملف.",14);root.addView(note);
-        Button unlock=new Button(this);unlock.setText("فتح بالبصمة أو قفل الجهاز");unlock.setOnClickListener(v->authenticate(this::refresh));root.addView(unlock);
-        Button add=new Button(this);add.setText("إضافة صورة أو فيديو");add.setOnClickListener(v->{
-            Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/*","video/*"});i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);try{startActivityForResult(i,PICK);}catch(Exception e){message("تعذر اختيار الملف");}
+        TextView title=text(getString(R.string.ui_221),24);root.addView(title);
+        TextView note=text(getString(R.string.ui_222),14);root.addView(note);
+        Button unlock=new Button(this);unlock.setText(getString(R.string.ui_223));unlock.setOnClickListener(v->authenticate(this::refresh));root.addView(unlock);
+        Button add=new Button(this);add.setText(getString(R.string.ui_224));add.setOnClickListener(v->{
+            Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/*","video/*"});i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);try{startActivityForResult(i,PICK);}catch(Exception e){message(getString(R.string.ui_225));}
         });root.addView(add);
         ScrollView scroll=new ScrollView(this);list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);scroll.addView(list);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);root.requestApplyInsets();
     }
@@ -59,11 +65,11 @@ public final class VaultActivity extends Activity {
     private void authenticate(Runnable action){
         if(busy)return;
         KeyguardManager guard=getSystemService(KeyguardManager.class);
-        if(guard==null||!guard.isDeviceSecure()){message("فعّل رمز قفل الهاتف أولًا");return;}
+        if(guard==null||!guard.isDeviceSecure()){message(getString(R.string.ui_226));return;}
         try{
             // Create the auth-bound key before requesting authentication.
             key();
-            BiometricPrompt.Builder builder=new BiometricPrompt.Builder(this).setTitle("فتح الخزنة الخاصة").setSubtitle("أكد هويتك");
+            BiometricPrompt.Builder builder=new BiometricPrompt.Builder(this).setTitle(getString(R.string.ui_227)).setSubtitle(getString(R.string.ui_228));
             if(Build.VERSION.SDK_INT>=30)builder.setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG|android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL);
             else builder.setDeviceCredentialAllowed(true);
             auth=new CancellationSignal();
@@ -71,7 +77,7 @@ public final class VaultActivity extends Activity {
                 @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result){if(isFinishing()||isDestroyed())return;unlocked=true;action.run();}
                 @Override public void onAuthenticationError(int code,CharSequence error){unlocked=false;clearList();message(error.toString());}
             });
-        }catch(Exception e){message("تعذر تهيئة الخزنة الآمنة على هذا الجهاز");}
+        }catch(Exception e){message(getString(R.string.ui_229));}
     }
     private byte[] bounded(InputStream in,int max)throws IOException{
         ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[65536];int n,total=0;
@@ -99,13 +105,13 @@ public final class VaultActivity extends Activity {
     private void clearList(){items.clear();if(list!=null)list.removeAllViews();}
     private void refresh(){
         if(!unlocked||busy)return;busy=true;io.execute(()->{ArrayList<Item> result=new ArrayList<>();try{File[] files=directory().listFiles((d,n)->n.endsWith(".vault"));if(files!=null)for(File f:files){Item item=read(f);Arrays.fill(item.bytes,(byte)0);result.add(new Item(f,item.name,item.mime,new byte[0]));}
-            runOnUiThread(()->{busy=false;if(!unlocked||isDestroyed())return;clearList();items.addAll(result);for(Item i:items){Button b=new Button(this);b.setText(i.name);b.setOnClickListener(v->options(i));list.addView(b);}if(items.isEmpty())list.addView(text("الخزنة فارغة",16));});
-        }catch(Exception e){runOnUiThread(()->{busy=false;unlocked=false;clearList();message("انتهى إذن الفتح أو تعذرت القراءة. أعد المصادقة.");});}});
+            runOnUiThread(()->{busy=false;if(!unlocked||isDestroyed())return;clearList();items.addAll(result);for(Item i:items){Button b=new Button(this);b.setText(i.name);b.setOnClickListener(v->options(i));list.addView(b);}if(items.isEmpty())list.addView(text(getString(R.string.ui_230),16));});
+        }catch(Exception e){runOnUiThread(()->{busy=false;unlocked=false;clearList();message(getString(R.string.ui_231));});}});
     }
     private void options(Item item){
-        new AlertDialog.Builder(this).setTitle(item.name).setItems(new String[]{"تصدير نسخة إلى المعرض","حذف من الخزنة"},(d,w)->{
-            if(w==0)new AlertDialog.Builder(this).setTitle("تصدير نسخة غير مشفرة؟").setMessage("ستظهر النسخة في معرض الهاتف. تظل النسخة المشفرة في الخزنة.").setPositiveButton("تصدير",(a,b)->authenticate(()->runJob(()->export(item.file),"تم التصدير"))).setNegativeButton("إلغاء",null).show();
-            else new AlertDialog.Builder(this).setTitle("حذف نهائي؟").setPositiveButton("حذف",(a,b)->authenticate(()->runJob(()->{if(!item.file.delete())throw new IOException("Delete");},"تم الحذف"))).setNegativeButton("إلغاء",null).show();
+        new AlertDialog.Builder(this).setTitle(item.name).setItems(new String[]{getString(R.string.ui_232),getString(R.string.ui_233)},(d,w)->{
+            if(w==0)new AlertDialog.Builder(this).setTitle(getString(R.string.ui_234)).setMessage(getString(R.string.ui_235)).setPositiveButton(getString(R.string.ui_236),(a,b)->authenticate(()->runJob(()->export(item.file),getString(R.string.ui_237)))).setNegativeButton(getString(R.string.ui_007),null).show();
+            else new AlertDialog.Builder(this).setTitle(getString(R.string.ui_021)).setPositiveButton(getString(R.string.ui_022),(a,b)->authenticate(()->runJob(()->{if(!item.file.delete())throw new IOException("Delete");},getString(R.string.ui_023)))).setNegativeButton(getString(R.string.ui_007),null).show();
         }).show();
     }
     private void export(File f)throws Exception{
@@ -114,8 +120,8 @@ public final class VaultActivity extends Activity {
         boolean ok=false;try{if(dest==null)throw new IOException("Insert");try(OutputStream out=r.openOutputStream(dest)){if(out==null)throw new IOException("Output");out.write(i.bytes);}v.clear();v.put(MediaStore.MediaColumns.IS_PENDING,0);if(r.update(dest,v,null,null)<1)throw new IOException("Publish");ok=true;}finally{Arrays.fill(i.bytes,(byte)0);if(!ok&&dest!=null)r.delete(dest,null,null);}
     }
     private interface Job{void run()throws Exception;}
-    private void runJob(Job job,String success){if(busy)return;busy=true;io.execute(()->{try{job.run();runOnUiThread(()->{busy=false;message(success);refresh();});}catch(Exception e){runOnUiThread(()->{busy=false;message("تعذر التنفيذ. تأكد من الإذن والمساحة وحجم الملف.");});}});}
-    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==PICK&&result==RESULT_OK&&data!=null&&data.getData()!=null){Uri uri=data.getData();authenticate(()->runJob(()->importFile(uri),"تم إنشاء نسخة مشفرة"));}}
+    private void runJob(Job job,String success){if(busy)return;busy=true;io.execute(()->{try{job.run();runOnUiThread(()->{busy=false;message(success);refresh();});}catch(Exception e){runOnUiThread(()->{busy=false;message(getString(R.string.ui_238));});}});}
+    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==PICK&&result==RESULT_OK&&data!=null&&data.getData()!=null){Uri uri=data.getData();authenticate(()->runJob(()->importFile(uri),getString(R.string.ui_239)));}}
     @Override protected void onStop(){super.onStop();unlocked=false;clearList();}
     @Override protected void onDestroy(){if(auth!=null)auth.cancel();io.shutdown();super.onDestroy();}
 }

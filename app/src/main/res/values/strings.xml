@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_000" formatted="false">"مرحبًا بك في StatusKeeper"</string>
+    <string name="ui_001" formatted="false">"١. افتح واتساب وشاهد الحالة.\n٢. اضغط ربط واتساب واسمح بمجلد Media.\n٣. ارجع للتطبيق واحفظ ما تريد بإذن صاحبه.\n\nملفاتك تظل على هاتفك."</string>
+    <string name="ui_002" formatted="false">"فهمت"</string>
+    <string name="ui_003" formatted="false">"انتظر انتهاء الحفظ"</string>
+    <string name="ui_004" formatted="false">"اسم الملف"</string>
+    <string name="ui_005" formatted="false">"بحث"</string>
+    <string name="ui_006" formatted="false">"مسح"</string>
+    <string name="ui_007" formatted="false">"إلغاء"</string>
+    <string name="ui_008" formatted="false">"ترتيب الحالات"</string>
+    <string name="ui_009" formatted="false">"الأحدث"</string>
+    <string name="ui_010" formatted="false">"الأقدم"</string>
+    <string name="ui_011" formatted="false">"الأكبر حجمًا"</string>
+    <string name="ui_012" formatted="false">"الاسم"</string>
+    <string name="ui_013" formatted="false">"كل الألبومات"</string>
+    <string name="ui_014" formatted="false">"الألبومات"</string>
+    <string name="ui_015" formatted="false">"سلة المحذوفات فارغة"</string>
+    <string name="ui_016" formatted="false">"سلة المحذوفات"</string>
+    <string name="ui_017" formatted="false">"استعادة"</string>
+    <string name="ui_018" formatted="false">"حذف نهائي"</string>
+    <string name="ui_019" formatted="false">"تمت الاستعادة"</string>
+    <string name="ui_020" formatted="false">"تعذرت الاستعادة"</string>
+    <string name="ui_021" formatted="false">"حذف نهائي؟"</string>
+    <string name="ui_022" formatted="false">"حذف"</string>
+    <string name="ui_023" formatted="false">"تم الحذف"</string>
+    <string name="ui_024" formatted="false">"تعذر الحذف"</string>
+    <string name="ui_025" formatted="false">"تحديد الحالات"</string>
+    <string name="ui_026" formatted="false">"تحديد الكل"</string>
+    <string name="ui_027" formatted="false">"إلغاء التحديد"</string>
+    <string name="ui_028" formatted="false">"حفظ المحدد"</string>
+    <string name="ui_029" formatted="false">"مشاركة المحدد"</string>
+    <string name="ui_030" formatted="false">"حدد الملفات أولًا"</string>
+    <string name="ui_031" formatted="false">"مشاركة الحالات"</string>
+    <string name="ui_032" formatted="false">"تعذرت المشاركة"</string>
+    <string name="ui_033" formatted="false">"مراسلة مباشرة"</string>
+    <string name="ui_034" formatted="false">"استخراج لقطة من فيديو"</string>
+    <string name="ui_035" formatted="false">"تدوير صورة"</string>
+    <string name="ui_036" formatted="false">"قص صورة مربعة"</string>
+    <string name="ui_037" formatted="false">"تغيير مقاس الصورة"</string>
+    <string name="ui_038" formatted="false">"قص الفيديو"</string>
+    <string name="ui_039" formatted="false">"تقسيم الفيديو"</string>
+    <string name="ui_040" formatted="false">"ضغط الفيديو"</string>
+    <string name="ui_041" formatted="false">"استخراج الصوت"</string>
+    <string name="ui_042" formatted="false">"إنشاء حالة نصية"</string>
+    <string name="ui_043" formatted="false">"إنشاء QR"</string>
+    <string name="ui_044" formatted="false">"قراءة QR من صورة"</string>
+    <string name="ui_045" formatted="false">"أدوات StatusKeeper"</string>
+    <string name="ui_046" formatted="false">"تعذر فتح منتقي الملفات"</string>
+    <string name="ui_047" formatted="false">"الرابط أو النص"</string>
+    <string name="ui_048" formatted="false">"اكتب الحالة"</string>
+    <string name="ui_049" formatted="false">"إنشاء"</string>
+    <string name="ui_050" formatted="false">"اكتب نصًا أولًا"</string>
+    <string name="ui_051" formatted="false">"تم الحفظ في المعرض"</string>
+    <string name="ui_052" formatted="false">"تعذر إنشاء الصورة"</string>
+    <string name="ui_053" formatted="false">"بداية بالثواني"</string>
+    <string name="ui_054" formatted="false">"نهاية بالثواني"</string>
+    <string name="ui_055" formatted="false">"حفظ"</string>
+    <string name="ui_056" formatted="false">"حدد وقت بداية ونهاية صحيحين"</string>
+    <string name="ui_057" formatted="false">"مدة كل جزء"</string>
+    <string name="ui_058" formatted="false">"15 ثانية"</string>
+    <string name="ui_059" formatted="false">"30 ثانية"</string>
+    <string name="ui_060" formatted="false">"60 ثانية"</string>
+    <string name="ui_061" formatted="false">"جودة الضغط"</string>
+    <string name="ui_062" formatted="false">"وقت اللقطة بالثواني"</string>
+    <string name="ui_063" formatted="false">"استخراج"</string>
+    <string name="ui_064" formatted="false">"وقت غير صحيح"</string>
+    <string name="ui_065" formatted="false">"أقصى طول للصورة"</string>
+    <string name="ui_066" formatted="false">"محتوى QR"</string>
+    <string name="ui_067" formatted="false">"نسخ"</string>
+    <string name="ui_068" formatted="false">"إغلاق"</string>
+    <string name="ui_069" formatted="false">"تم حفظ الصورة الجديدة"</string>
+    <string name="ui_070" formatted="false">"لم يتم العثور على QR واضح"</string>
+    <string name="ui_071" formatted="false">"تعذر تعديل الصورة"</string>
+    <string name="ui_072" formatted="false">"انتظر انتهاء المعالجة"</string>
+    <string name="ui_073" formatted="false">"رقم دولي مع مفتاح الدولة"</string>
+    <string name="ui_074" formatted="false">"رسالة اختيارية"</string>
+    <string name="ui_075" formatted="false">"فتح واتساب"</string>
+    <string name="ui_076" formatted="false">"اكتب الرقم الدولي الصحيح"</string>
+    <string name="ui_077" formatted="false">"لا يوجد تطبيق لفتح الرابط"</string>
+    <string name="ui_078" formatted="false">"تم حفظ الصورة الناتجة"</string>
+    <string name="ui_079" formatted="false">"تعذر تعديل الملف"</string>
+    <string name="ui_080" formatted="false">"بنفسجي Midnight"</string>
+    <string name="ui_081" formatted="false">"أخضر Emerald"</string>
+    <string name="ui_082" formatted="false">"أزرق Ocean"</string>
+    <string name="ui_083" formatted="false">"ذهبي"</string>
+    <string name="ui_084" formatted="false">"وردي"</string>
+    <string name="ui_085" formatted="false">"حسنًا"</string>
+    <string name="ui_086" formatted="false">"الإعدادات"</string>
+    <string name="ui_087" formatted="false">"رجوع"</string>
+    <string name="ui_088" formatted="false">"داكن Midnight"</string>
+    <string name="ui_089" formatted="false">"فاتح"</string>
+    <string name="ui_090" formatted="false">"حسب النظام"</string>
+    <string name="ui_091" formatted="false">"المظهر والتخصيص"</string>
+    <string name="ui_092" formatted="false">"لون التطبيق"</string>
+    <string name="ui_093" formatted="false">"المظهر"</string>
+    <string name="ui_094" formatted="false">"مربعات"</string>
+    <string name="ui_095" formatted="false">"مستطيلات"</string>
+    <string name="ui_096" formatted="false">"قائمة"</string>
+    <string name="ui_097" formatted="false">"شكل المعرض"</string>
+    <string name="ui_098" formatted="false">"عدد الأعمدة"</string>
+    <string name="ui_099" formatted="false">" أعمدة"</string>
+    <string name="ui_100" formatted="false">"عرض الحالات"</string>
+    <string name="ui_101" formatted="false">"عمودان"</string>
+    <string name="ui_102" formatted="false">"3 أعمدة"</string>
+    <string name="ui_103" formatted="false">"4 أعمدة"</string>
+    <string name="ui_104" formatted="false">"الحفظ والتخزين"</string>
+    <string name="ui_105" formatted="false">"فحص الحالات في الخلفية"</string>
+    <string name="ui_106" formatted="false">"مفعّل • حسب نظام أندرويد"</string>
+    <string name="ui_107" formatted="false">"متوقف"</string>
+    <string name="ui_108" formatted="false">"تفعيل الفحص في الخلفية؟"</string>
+    <string name="ui_109" formatted="false">"يفحص المجلدات المصرح بها دوريًا حتى عند إغلاق الواجهة. أندرويد قد يؤخر الفحص. الحفظ والإشعارات حسب اختياراتك، ولا يقرأ المحادثات."</string>
+    <string name="ui_110" formatted="false">"تفعيل"</string>
+    <string name="ui_111" formatted="false">"الحفظ التلقائي"</string>
+    <string name="ui_112" formatted="false">"مفعّل عند الفحص"</string>
+    <string name="ui_113" formatted="false">"تفعيل الحفظ التلقائي؟"</string>
+    <string name="ui_114" formatted="false">"سيحفظ الحالات المتاحة عند التحديث، وفي الخلفية إذا فعّلت الفحص الدوري. تأكد من إذن أصحاب الحالات."</string>
+    <string name="ui_115" formatted="false">"اهتزاز عند الحفظ"</string>
+    <string name="ui_116" formatted="false">"مفعّل"</string>
+    <string name="ui_117" formatted="false">"تنبيهات الحالات الجديدة"</string>
+    <string name="ui_118" formatted="false">"مفعّل عند التحديث"</string>
+    <string name="ui_119" formatted="false">"استعادة أو حذف نهائي"</string>
+    <string name="ui_120" formatted="false">"إحصائيات المكتبة"</string>
+    <string name="ui_121" formatted="false">"عدد الملفات والمساحة"</string>
+    <string name="ui_122" formatted="false">"المكتبة"</string>
+    <string name="ui_123" formatted="false">" ملف • "</string>
+    <string name="ui_124" formatted="false">"شرح الربط"</string>
+    <string name="ui_125" formatted="false">"طريقة الاستخدام"</string>
+    <string name="ui_126" formatted="false">"مكان الحفظ"</string>
+    <string name="ui_127" formatted="false">"تظهر الصور والفيديوهات المحفوظة في معرض الهاتف داخل مجلد StatusKeeper."</string>
+    <string name="ui_128" formatted="false">"التحديث عند العودة"</string>
+    <string name="ui_129" formatted="false">"الذاكرة المؤقتة"</string>
+    <string name="ui_130" formatted="false">"تم مسح الصور المصغرة المؤقتة"</string>
+    <string name="ui_131" formatted="false">"الأمان والخصوصية"</string>
+    <string name="ui_132" formatted="false">"الخزنة المشفرة"</string>
+    <string name="ui_133" formatted="false">"بصمة أو قفل الجهاز"</string>
+    <string name="ui_134" formatted="false">"الخصوصية"</string>
+    <string name="ui_135" formatted="false">"الملفات على جهازك فقط"</string>
+    <string name="ui_136" formatted="false">"التطبيق يحفظ الملفات محليًا ولا يرفعها إلى خادم. الوصول إلى الحالات يتطلب إذن المجلد. احفظ فقط الحالات التي لديك إذن بحفظها."</string>
+    <string name="ui_137" formatted="false">"التطبيق والدعم"</string>
+    <string name="ui_138" formatted="false">"مشاركة التطبيق"</string>
+    <string name="ui_139" formatted="false">"رابط Google Play بعد النشر"</string>
+    <string name="ui_140" formatted="false">"عن التطبيق"</string>
+    <string name="ui_141" formatted="false">"StatusKeeper V2.0 · نسخة تجريبية"</string>
+    <string name="ui_142" formatted="false">"حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."</string>
+    <string name="ui_143" formatted="false">"ربط واتساب"</string>
+    <string name="ui_144" formatted="false">"إعادة الربط"</string>
+    <string name="ui_145" formatted="false">"حافظ الحالات"</string>
+    <string name="ui_146" formatted="false">"المحفوظات"</string>
+    <string name="ui_147" formatted="false">"المفضلة"</string>
+    <string name="ui_148" formatted="false">"واتساب بيزنس"</string>
+    <string name="ui_149" formatted="false">"واتساب"</string>
+    <string name="ui_150" formatted="false">"نسخة "</string>
+    <string name="ui_151" formatted="false">" غير متاحة على هذا الهاتف"</string>
+    <string name="ui_152" formatted="false">"تعذر فتح "</string>
+    <string name="ui_153" formatted="false">"اختر مجلد Media واضغط استخدام هذا المجلد ثم سماح"</string>
+    <string name="ui_154" formatted="false">"منتقي الملفات غير متاح على الجهاز ده"</string>
+    <string name="ui_155" formatted="false">"اختار مجلد واتساب الصحيح"</string>
+    <string name="ui_156" formatted="false">"اختار مجلد Media أو .Statuses الخاص بالنسخة المطلوبة.\n\n"</string>
+    <string name="ui_157" formatted="false">"\n\nللأجهزة القديمة: "</string>
+    <string name="ui_158" formatted="false">"اختيار مرة أخرى"</string>
+    <string name="ui_159" formatted="false">"تم الربط بنجاح"</string>
+    <string name="ui_160" formatted="false">"تعذّر حفظ إذن المجلد. اختاره من جديد."</string>
+    <string name="ui_161" formatted="false">" موجود • يحتاج الربط"</string>
+    <string name="ui_162" formatted="false">"لم يتم اكتشاف "</string>
+    <string name="ui_163" formatted="false">"اضغط ربط واتساب، ثم استخدام هذا المجلد وسماح. افتح حالة داخل واتساب أولاً إذا لم يظهر المجلد."</string>
+    <string name="ui_164" formatted="false">"ثبّت واتساب أو اختر مجلد الحالات الموجود على هاتفك."</string>
+    <string name="ui_165" formatted="false">"⏳ جاري قراءة حالات "</string>
+    <string name="ui_166" formatted="false">"واتساب العادي"</string>
+    <string name="ui_167" formatted="false">"بنبحث عن الحالات المحفوظة مؤقتًا…"</string>
+    <string name="ui_168" formatted="false">"مش لاقيين مجلد .Statuses. افتح استوري جديدة في واتساب، أو اختار مجلد Media الصحيح."</string>
+    <string name="ui_169" formatted="false">"انتهى إذن الوصول للمجلد. اضغط «اختيار المجلد» واسمح بالوصول مرة ثانية."</string>
+    <string name="ui_170" formatted="false">"تعذرت قراءة الحالات على هذا الجهاز. جرّب اختيار مجلد Media مباشرة."</string>
+    <string name="ui_171" formatted="false">"⚠ يحتاج مراجعة الربط"</string>
+    <string name="ui_172" formatted="false">" متصل"</string>
+    <string name="ui_173" formatted="false">"مفيش حالات ظاهرة حالياً.\nافتح صورة أو فيديو في استوري واتساب واضغط تحديث."</string>
+    <string name="ui_174" formatted="false">"الحالات المحفوظة"</string>
+    <string name="ui_175" formatted="false">"لا توجد ملفات هنا بعد"</string>
+    <string name="ui_176" formatted="false">"المفضلة / إلغاء المفضلة"</string>
+    <string name="ui_177" formatted="false">"إعادة التسمية"</string>
+    <string name="ui_178" formatted="false">"اختيار ألبوم"</string>
+    <string name="ui_179" formatted="false">"معلومات الملف"</string>
+    <string name="ui_180" formatted="false">"إعادة المشاركة عبر واتساب"</string>
+    <string name="ui_181" formatted="false">"نقل إلى سلة المحذوفات"</string>
+    <string name="ui_182" formatted="false">"تعذرت إعادة التسمية"</string>
+    <string name="ui_183" formatted="false">"اسم الألبوم"</string>
+    <string name="ui_184" formatted="false">"الألبوم"</string>
+    <string name="ui_185" formatted="false">"نقل إلى السلة؟"</string>
+    <string name="ui_186" formatted="false">"يمكن استعادة الملف من السلة قبل انتهاء مدة نظام أندرويد."</string>
+    <string name="ui_187" formatted="false">"على Android 10 تُخفى الحالة من مكتبة التطبيق فقط، وتظل في المعرض."</string>
+    <string name="ui_188" formatted="false">"نقل"</string>
+    <string name="ui_189" formatted="false">"تعذر النقل"</string>
+    <string name="ui_190" formatted="false">"حالات متاحة: "</string>
+    <string name="ui_191" formatted="false">"الحالات الجديدة"</string>
+    <string name="ui_192" formatted="false">"حالات جديدة"</string>
+    <string name="ui_193" formatted="false">" حالة متاحة للحفظ"</string>
+    <string name="ui_194" formatted="false">"مكتبتك فارغة"</string>
+    <string name="ui_195" formatted="false">"لا توجد مفضلات"</string>
+    <string name="ui_196" formatted="false">"لا توجد حالات بعد"</string>
+    <string name="ui_197" formatted="false">"فتح "</string>
+    <string name="ui_198" formatted="false">"تحديث الحالات"</string>
+    <string name="ui_199" formatted="false">" حالة"</string>
+    <string name="ui_200" formatted="false">"تحديد"</string>
+    <string name="ui_201" formatted="false">"تحديد ("</string>
+    <string name="ui_202" formatted="false">"لا توجد حالات مطابقة للفلتر الحالي."</string>
+    <string name="ui_203" formatted="false">"في عملية حفظ جماعي شغالة حالياً"</string>
+    <string name="ui_204" formatted="false">"الحالة محفوظة بالفعل"</string>
+    <string name="ui_205" formatted="false">"فشل حفظ الحالة. تأكد من مساحة الهاتف وإذن المجلد."</string>
+    <string name="ui_206" formatted="false">"اتحفظت في المعرض ✓"</string>
+    <string name="ui_207" formatted="false">"تم حفظ "</string>
+    <string name="ui_208" formatted="false">" • موجودة قبل كده "</string>
+    <string name="ui_209" formatted="false">" • فشلت "</string>
+    <string name="ui_210" formatted="false">"إدارة"</string>
+    <string name="ui_211" formatted="false">" ثانية"</string>
+    <string name="ui_212" formatted="false">"سرعة التشغيل"</string>
+    <string name="ui_213" formatted="false">"السرعة غير مدعومة"</string>
+    <string name="ui_214" formatted="false">"مش قادر أشغّل الفيديو على الجهاز ده"</string>
+    <string name="ui_215" formatted="false">"تعذرت معاينة الصورة"</string>
+    <string name="ui_216" formatted="false">"مشاركة الحالة"</string>
+    <string name="ui_217" formatted="false">"تعذرت مشاركة الحالة. تأكد من إذن المجلد."</string>
+    <string name="ui_218" formatted="false">"✓ محفوظ"</string>
+    <string name="ui_219" formatted="false">"جاري الحفظ…"</string>
+    <string name="ui_220" formatted="false">"↓ حفظ"</string>
+    <string name="ui_221" formatted="false">"الخزنة الخاصة"</string>
+    <string name="ui_222" formatted="false">"نسخ مشفرة داخل التطبيق. الأصل يبقى في مكانه. الحد 16 MB لكل ملف."</string>
+    <string name="ui_223" formatted="false">"فتح بالبصمة أو قفل الجهاز"</string>
+    <string name="ui_224" formatted="false">"إضافة صورة أو فيديو"</string>
+    <string name="ui_225" formatted="false">"تعذر اختيار الملف"</string>
+    <string name="ui_226" formatted="false">"فعّل رمز قفل الهاتف أولًا"</string>
+    <string name="ui_227" formatted="false">"فتح الخزنة الخاصة"</string>
+    <string name="ui_228" formatted="false">"أكد هويتك"</string>
+    <string name="ui_229" formatted="false">"تعذر تهيئة الخزنة الآمنة على هذا الجهاز"</string>
+    <string name="ui_230" formatted="false">"الخزنة فارغة"</string>
+    <string name="ui_231" formatted="false">"انتهى إذن الفتح أو تعذرت القراءة. أعد المصادقة."</string>
+    <string name="ui_232" formatted="false">"تصدير نسخة إلى المعرض"</string>
+    <string name="ui_233" formatted="false">"حذف من الخزنة"</string>
+    <string name="ui_234" formatted="false">"تصدير نسخة غير مشفرة؟"</string>
+    <string name="ui_235" formatted="false">"ستظهر النسخة في معرض الهاتف. تظل النسخة المشفرة في الخزنة."</string>
+    <string name="ui_236" formatted="false">"تصدير"</string>
+    <string name="ui_237" formatted="false">"تم التصدير"</string>
+    <string name="ui_238" formatted="false">"تعذر التنفيذ. تأكد من الإذن والمساحة وحجم الملف."</string>
+    <string name="ui_239" formatted="false">"تم إنشاء نسخة مشفرة"</string>
+    <string name="ui_240" formatted="false">"معالجة الوسائط"</string>
+    <string name="ui_241" formatted="false">"جاري تجهيز الملف…"</string>
+    <string name="ui_242" formatted="false">"الوقت خارج مدة الفيديو"</string>
+    <string name="ui_243" formatted="false">"الفيديو طويل جدًا للتقسيم مرة واحدة"</string>
+    <string name="ui_244" formatted="false">"تعذر قراءة مدة الفيديو"</string>
+    <string name="ui_245" formatted="false">" جزء"</string>
+    <string name="ui_246" formatted="false">"تعذر حفظ الناتج"</string>
+    <string name="ui_247" formatted="false">"تعذر المعالجة على هذا الجهاز"</string>
+    <string name="ui_248" formatted="false">"تعذر بدء المعالجة"</string>
+    <string name="ui_249" formatted="false">" ملف"</string>
+    <string name="ui_250" formatted="false">" حالة جديدة متاحة"</string>
+    <string name="ui_251" formatted="false">"تحديث"</string>
+    <string name="ui_252" formatted="false">"اربط مجلد الحالات"</string>
+    <string name="ui_253" formatted="false">"0 حالة"</string>
+    <string name="ui_254" formatted="false">"حفظ الكل"</string>
+    <string name="ui_255" formatted="false">"إيقاف"</string>
+    <string name="ui_256" formatted="false">"الكل"</string>
+    <string name="ui_257" formatted="false">"صور"</string>
+    <string name="ui_258" formatted="false">"فيديو"</string>
+    <string name="ui_259" formatted="false">"غير محفوظ"</string>
+    <string name="ui_260" formatted="false">"ترتيب"</string>
+    <string name="ui_261" formatted="false">"شاهد حالة في واتساب ثم اربط المجلد."</string>
+    <string name="ui_262" formatted="false">"الرئيسية"</string>
+    <string name="ui_263" formatted="false">"الأدوات"</string>
+    <string name="ui_264" formatted="false">"معاينة الحالة"</string>
+    <string name="ui_265" formatted="false">"الحالة"</string>
+    <string name="ui_266" formatted="false">"مشاركة"</string>
+    <string name="ui_267" formatted="false">"إغلاق ✕"</string>
+    <string name="ui_language" formatted="false">"اللغة"</string>
+</resources>

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:layoutDirection="rtl" android:orientation="vertical"
+    android:layoutDirection="locale" android:orientation="vertical"
     android:background="#0B101B" android:padding="12dp">
     <TextView android:id="@+id/previewTitle" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="17sp"
         android:singleLine="true" android:ellipsize="middle" android:padding="10dp"
-        android:text="معاينة الحالة" />
+        android:text="@string/ui_264" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1">
         <ImageView android:id="@+id/previewImage" android:layout_width="match_parent"
@@ -17,10 +17,10 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:paddingTop="8dp">
         <Button style="@style/FlatButton" android:id="@+id/previewSave" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="48dp" android:layout_margin="3dp" android:text="حفظ" android:textAllCaps="false"/>
+            android:layout_height="48dp" android:layout_margin="3dp" android:text="@string/ui_055" android:textAllCaps="false"/>
         <Button style="@style/FlatButton" android:id="@+id/previewShare" android:layout_width="wrap_content"
-            android:layout_height="48dp" android:layout_margin="3dp" android:text="مشاركة" android:textAllCaps="false"/>
+            android:layout_height="48dp" android:layout_margin="3dp" android:text="@string/ui_266" android:textAllCaps="false"/>
         <Button style="@style/FlatButton" android:id="@+id/previewClose" android:layout_width="wrap_content"
-            android:layout_height="48dp" android:layout_margin="3dp" android:text="إغلاق ✕" android:textAllCaps="false"/>
+            android:layout_height="48dp" android:layout_margin="3dp" android:text="@string/ui_267" android:textAllCaps="false"/>
     </LinearLayout>
 </LinearLayout>

@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_000" formatted="false">"Bienvenido a StatusKeeper"</string>
+    <string name="ui_001" formatted="false">"1. Ve un estado de WhatsApp.\n2. Vincula WhatsApp y permite Media.\n3. Guarda con permiso.\n\nLos archivos permanecen en tu teléfono."</string>
+    <string name="ui_002" formatted="false">"Entendido"</string>
+    <string name="ui_003" formatted="false">"Espera a que termine el guardado"</string>
+    <string name="ui_004" formatted="false">"Nombre de archivo"</string>
+    <string name="ui_005" formatted="false">"Buscar"</string>
+    <string name="ui_006" formatted="false">"Borrar"</string>
+    <string name="ui_007" formatted="false">"Cancelar"</string>
+    <string name="ui_008" formatted="false">"Ordenar estados"</string>
+    <string name="ui_009" formatted="false">"Más recientes"</string>
+    <string name="ui_010" formatted="false">"Más antiguos"</string>
+    <string name="ui_011" formatted="false">"Mayor tamaño"</string>
+    <string name="ui_012" formatted="false">"Nombre"</string>
+    <string name="ui_013" formatted="false">"Todos los álbumes"</string>
+    <string name="ui_014" formatted="false">"Álbumes"</string>
+    <string name="ui_015" formatted="false">"Papelera vacía"</string>
+    <string name="ui_016" formatted="false">"Papelera"</string>
+    <string name="ui_017" formatted="false">"Restaurar"</string>
+    <string name="ui_018" formatted="false">"Eliminar definitivamente"</string>
+    <string name="ui_019" formatted="false">"Restaurado"</string>
+    <string name="ui_020" formatted="false">"No se pudo restaurar"</string>
+    <string name="ui_021" formatted="false">"¿Eliminar definitivamente?"</string>
+    <string name="ui_022" formatted="false">"Eliminar"</string>
+    <string name="ui_023" formatted="false">"Eliminado"</string>
+    <string name="ui_024" formatted="false">"No se pudo eliminar"</string>
+    <string name="ui_025" formatted="false">"Seleccionar estados"</string>
+    <string name="ui_026" formatted="false">"Seleccionar todo"</string>
+    <string name="ui_027" formatted="false">"Deseleccionar"</string>
+    <string name="ui_028" formatted="false">"Guardar selección"</string>
+    <string name="ui_029" formatted="false">"Compartir selección"</string>
+    <string name="ui_030" formatted="false">"Selecciona archivos primero"</string>
+    <string name="ui_031" formatted="false">"Compartir estados"</string>
+    <string name="ui_032" formatted="false">"No se pudo compartir"</string>
+    <string name="ui_033" formatted="false">"Mensaje directo"</string>
+    <string name="ui_034" formatted="false">"Extraer fotograma"</string>
+    <string name="ui_035" formatted="false">"Girar imagen"</string>
+    <string name="ui_036" formatted="false">"Recorte cuadrado"</string>
+    <string name="ui_037" formatted="false">"Cambiar tamaño"</string>
+    <string name="ui_038" formatted="false">"Recortar vídeo"</string>
+    <string name="ui_039" formatted="false">"Dividir vídeo"</string>
+    <string name="ui_040" formatted="false">"Comprimir vídeo"</string>
+    <string name="ui_041" formatted="false">"Extraer audio"</string>
+    <string name="ui_042" formatted="false">"Crear estado de texto"</string>
+    <string name="ui_043" formatted="false">"Crear QR"</string>
+    <string name="ui_044" formatted="false">"Leer QR de imagen"</string>
+    <string name="ui_045" formatted="false">"Herramientas StatusKeeper"</string>
+    <string name="ui_046" formatted="false">"Selector no disponible"</string>
+    <string name="ui_047" formatted="false">"Enlace o texto"</string>
+    <string name="ui_048" formatted="false">"Escribe tu estado"</string>
+    <string name="ui_049" formatted="false">"Crear"</string>
+    <string name="ui_050" formatted="false">"Escribe texto primero"</string>
+    <string name="ui_051" formatted="false">"Guardado en galería"</string>
+    <string name="ui_052" formatted="false">"No se pudo crear la imagen"</string>
+    <string name="ui_053" formatted="false">"Inicio en segundos"</string>
+    <string name="ui_054" formatted="false">"Fin en segundos"</string>
+    <string name="ui_055" formatted="false">"Guardar"</string>
+    <string name="ui_056" formatted="false">"Introduce tiempos válidos"</string>
+    <string name="ui_057" formatted="false">"Duración de cada parte"</string>
+    <string name="ui_058" formatted="false">"15 segundos"</string>
+    <string name="ui_059" formatted="false">"30 segundos"</string>
+    <string name="ui_060" formatted="false">"60 segundos"</string>
+    <string name="ui_061" formatted="false">"Calidad de compresión"</string>
+    <string name="ui_062" formatted="false">"Tiempo del fotograma en segundos"</string>
+    <string name="ui_063" formatted="false">"Extraer"</string>
+    <string name="ui_064" formatted="false">"Tiempo no válido"</string>
+    <string name="ui_065" formatted="false">"Dimensión máxima"</string>
+    <string name="ui_066" formatted="false">"Contenido QR"</string>
+    <string name="ui_067" formatted="false">"Copiar"</string>
+    <string name="ui_068" formatted="false">"Cerrar"</string>
+    <string name="ui_069" formatted="false">"Nueva imagen guardada"</string>
+    <string name="ui_070" formatted="false">"No se encontró un QR legible"</string>
+    <string name="ui_071" formatted="false">"No se pudo editar la imagen"</string>
+    <string name="ui_072" formatted="false">"Espera a que termine el proceso"</string>
+    <string name="ui_073" formatted="false">"Número internacional con prefijo"</string>
+    <string name="ui_074" formatted="false">"Mensaje opcional"</string>
+    <string name="ui_075" formatted="false">"Abrir WhatsApp"</string>
+    <string name="ui_076" formatted="false">"Introduce un número válido"</string>
+    <string name="ui_077" formatted="false">"Ninguna aplicación abre el enlace"</string>
+    <string name="ui_078" formatted="false">"Imagen editada guardada"</string>
+    <string name="ui_079" formatted="false">"No se pudo editar el archivo"</string>
+    <string name="ui_080" formatted="false">"Morado Midnight"</string>
+    <string name="ui_081" formatted="false">"Verde esmeralda"</string>
+    <string name="ui_082" formatted="false">"Azul océano"</string>
+    <string name="ui_083" formatted="false">"Dorado"</string>
+    <string name="ui_084" formatted="false">"Rosa"</string>
+    <string name="ui_085" formatted="false">"Aceptar"</string>
+    <string name="ui_086" formatted="false">"Ajustes"</string>
+    <string name="ui_087" formatted="false">"Atrás"</string>
+    <string name="ui_088" formatted="false">"Midnight oscuro"</string>
+    <string name="ui_089" formatted="false">"Claro"</string>
+    <string name="ui_090" formatted="false">"Según el sistema"</string>
+    <string name="ui_091" formatted="false">"Apariencia y personalización"</string>
+    <string name="ui_092" formatted="false">"Color de acento"</string>
+    <string name="ui_093" formatted="false">"Apariencia"</string>
+    <string name="ui_094" formatted="false">"Cuadrados"</string>
+    <string name="ui_095" formatted="false">"Retratos"</string>
+    <string name="ui_096" formatted="false">"Lista"</string>
+    <string name="ui_097" formatted="false">"Diseño de galería"</string>
+    <string name="ui_098" formatted="false">"Columnas"</string>
+    <string name="ui_099" formatted="false">" columnas"</string>
+    <string name="ui_100" formatted="false">"Vista de estados"</string>
+    <string name="ui_101" formatted="false">"2 columnas"</string>
+    <string name="ui_102" formatted="false">"3 columnas"</string>
+    <string name="ui_103" formatted="false">"4 columnas"</string>
+    <string name="ui_104" formatted="false">"Guardado y almacenamiento"</string>
+    <string name="ui_105" formatted="false">"Escaneo en segundo plano"</string>
+    <string name="ui_106" formatted="false">"Activado · según Android"</string>
+    <string name="ui_107" formatted="false">"Desactivado"</string>
+    <string name="ui_108" formatted="false">"¿Activar escaneo en segundo plano?"</string>
+    <string name="ui_109" formatted="false">"Escanea carpetas autorizadas incluso con la aplicación cerrada. Android puede retrasarlo. Guarda y avisa según tus preferencias. No lee chats."</string>
+    <string name="ui_110" formatted="false">"Activar"</string>
+    <string name="ui_111" formatted="false">"Guardado automático"</string>
+    <string name="ui_112" formatted="false">"Activado durante escaneos"</string>
+    <string name="ui_113" formatted="false">"¿Activar guardado automático?"</string>
+    <string name="ui_114" formatted="false">"Guarda estados al actualizar y en segundo plano si está activado. Asegúrate de tener permiso."</string>
+    <string name="ui_115" formatted="false">"Respuesta háptica"</string>
+    <string name="ui_116" formatted="false">"Activado"</string>
+    <string name="ui_117" formatted="false">"Avisos de nuevos estados"</string>
+    <string name="ui_118" formatted="false">"Activado al actualizar"</string>
+    <string name="ui_119" formatted="false">"Restaurar o eliminar"</string>
+    <string name="ui_120" formatted="false">"Estadísticas de biblioteca"</string>
+    <string name="ui_121" formatted="false">"Archivos y espacio"</string>
+    <string name="ui_122" formatted="false">"Biblioteca"</string>
+    <string name="ui_123" formatted="false">" archivos · "</string>
+    <string name="ui_124" formatted="false">"Guía de vinculación"</string>
+    <string name="ui_125" formatted="false">"Cómo usar"</string>
+    <string name="ui_126" formatted="false">"Ubicación de guardado"</string>
+    <string name="ui_127" formatted="false">"Las fotos y vídeos guardados aparecen en la carpeta StatusKeeper de la galería."</string>
+    <string name="ui_128" formatted="false">"Actualizar al volver"</string>
+    <string name="ui_129" formatted="false">"Caché"</string>
+    <string name="ui_130" formatted="false">"Caché de miniaturas borrada"</string>
+    <string name="ui_131" formatted="false">"Seguridad y privacidad"</string>
+    <string name="ui_132" formatted="false">"Bóveda cifrada"</string>
+    <string name="ui_133" formatted="false">"Huella o bloqueo del dispositivo"</string>
+    <string name="ui_134" formatted="false">"Privacidad"</string>
+    <string name="ui_135" formatted="false">"Archivos en tu dispositivo"</string>
+    <string name="ui_136" formatted="false">"Los archivos se guardan localmente. Se requiere permiso de carpeta. Guarda solo estados autorizados."</string>
+    <string name="ui_137" formatted="false">"Aplicación y ayuda"</string>
+    <string name="ui_138" formatted="false">"Compartir aplicación"</string>
+    <string name="ui_139" formatted="false">"Enlace de Google Play tras publicar"</string>
+    <string name="ui_140" formatted="false">"Acerca de"</string>
+    <string name="ui_141" formatted="false">"StatusKeeper V2.0 · Vista previa"</string>
+    <string name="ui_142" formatted="false">"Gestor local independiente, no afiliado a WhatsApp. Versión de prueba."</string>
+    <string name="ui_143" formatted="false">"Vincular WhatsApp"</string>
+    <string name="ui_144" formatted="false">"Volver a vincular"</string>
+    <string name="ui_145" formatted="false">"StatusKeeper"</string>
+    <string name="ui_146" formatted="false">"Guardados"</string>
+    <string name="ui_147" formatted="false">"Favoritos"</string>
+    <string name="ui_148" formatted="false">"WhatsApp Business"</string>
+    <string name="ui_149" formatted="false">"WhatsApp"</string>
+    <string name="ui_150" formatted="false">"Versión "</string>
+    <string name="ui_151" formatted="false">" no disponible en este teléfono"</string>
+    <string name="ui_152" formatted="false">"No se pudo abrir "</string>
+    <string name="ui_153" formatted="false">"Elige Media, Usar esta carpeta y Permitir"</string>
+    <string name="ui_154" formatted="false">"Selector de archivos no disponible"</string>
+    <string name="ui_155" formatted="false">"Elige la carpeta correcta de WhatsApp"</string>
+    <string name="ui_156" formatted="false">"Elige Media o .Statuses de esta versión.\n\n"</string>
+    <string name="ui_157" formatted="false">"\n\nDispositivos antiguos: "</string>
+    <string name="ui_158" formatted="false">"Elegir de nuevo"</string>
+    <string name="ui_159" formatted="false">"Vinculación correcta"</string>
+    <string name="ui_160" formatted="false">"No se guardó el permiso. Elige de nuevo."</string>
+    <string name="ui_161" formatted="false">" detectado · vinculación necesaria"</string>
+    <string name="ui_162" formatted="false">"No detectado: "</string>
+    <string name="ui_163" formatted="false">"Pulsa Vincular WhatsApp, Usar esta carpeta y Permitir. Ve un estado primero si falta la carpeta."</string>
+    <string name="ui_164" formatted="false">"Instala WhatsApp o elige una carpeta de estados."</string>
+    <string name="ui_165" formatted="false">"⏳ Leyendo estados: "</string>
+    <string name="ui_166" formatted="false">"WhatsApp"</string>
+    <string name="ui_167" formatted="false">"Buscando estados en caché…"</string>
+    <string name="ui_168" formatted="false">"No se encontró .Statuses. Ve un estado o elige la carpeta Media correcta."</string>
+    <string name="ui_169" formatted="false">"Acceso vencido. Vincula y concede permiso de nuevo."</string>
+    <string name="ui_170" formatted="false">"No se pudieron leer los estados. Elige Media directamente."</string>
+    <string name="ui_171" formatted="false">"⚠ Revisa la vinculación"</string>
+    <string name="ui_172" formatted="false">" vinculado"</string>
+    <string name="ui_173" formatted="false">"No hay estados disponibles.\nVe un estado en WhatsApp y actualiza."</string>
+    <string name="ui_174" formatted="false">"Estados guardados"</string>
+    <string name="ui_175" formatted="false">"No hay archivos"</string>
+    <string name="ui_176" formatted="false">"Marcar/quitar favorito"</string>
+    <string name="ui_177" formatted="false">"Renombrar"</string>
+    <string name="ui_178" formatted="false">"Elegir álbum"</string>
+    <string name="ui_179" formatted="false">"Información del archivo"</string>
+    <string name="ui_180" formatted="false">"Compartir por WhatsApp"</string>
+    <string name="ui_181" formatted="false">"Mover a papelera"</string>
+    <string name="ui_182" formatted="false">"No se pudo renombrar"</string>
+    <string name="ui_183" formatted="false">"Nombre del álbum"</string>
+    <string name="ui_184" formatted="false">"Álbum"</string>
+    <string name="ui_185" formatted="false">"¿Mover a papelera?"</string>
+    <string name="ui_186" formatted="false">"Restaura antes de que venza el plazo de Android."</string>
+    <string name="ui_187" formatted="false">"En Android 10 solo se oculta en la aplicación y permanece en la galería."</string>
+    <string name="ui_188" formatted="false">"Mover"</string>
+    <string name="ui_189" formatted="false">"No se pudo mover"</string>
+    <string name="ui_190" formatted="false">"Estados disponibles: "</string>
+    <string name="ui_191" formatted="false">"Nuevos estados"</string>
+    <string name="ui_192" formatted="false">"Nuevos estados"</string>
+    <string name="ui_193" formatted="false">" estados disponibles para guardar"</string>
+    <string name="ui_194" formatted="false">"Tu biblioteca está vacía"</string>
+    <string name="ui_195" formatted="false">"No hay favoritos"</string>
+    <string name="ui_196" formatted="false">"No hay estados"</string>
+    <string name="ui_197" formatted="false">"Abrir "</string>
+    <string name="ui_198" formatted="false">"Actualizar estados"</string>
+    <string name="ui_199" formatted="false">" estados"</string>
+    <string name="ui_200" formatted="false">"Seleccionar"</string>
+    <string name="ui_201" formatted="false">"Seleccionados ("</string>
+    <string name="ui_202" formatted="false">"Ningún estado coincide con el filtro."</string>
+    <string name="ui_203" formatted="false">"Guardado por lotes en curso"</string>
+    <string name="ui_204" formatted="false">"Ya guardado"</string>
+    <string name="ui_205" formatted="false">"Error al guardar. Revisa espacio y permiso."</string>
+    <string name="ui_206" formatted="false">"Guardado en galería ✓"</string>
+    <string name="ui_207" formatted="false">"Guardado: "</string>
+    <string name="ui_208" formatted="false">" · ya guardado: "</string>
+    <string name="ui_209" formatted="false">" · errores: "</string>
+    <string name="ui_210" formatted="false">"Gestionar"</string>
+    <string name="ui_211" formatted="false">" segundos"</string>
+    <string name="ui_212" formatted="false">"Velocidad de reproducción"</string>
+    <string name="ui_213" formatted="false">"Velocidad no compatible"</string>
+    <string name="ui_214" formatted="false">"No se puede reproducir el vídeo"</string>
+    <string name="ui_215" formatted="false">"No se pudo previsualizar"</string>
+    <string name="ui_216" formatted="false">"Compartir estado"</string>
+    <string name="ui_217" formatted="false">"Error al compartir. Revisa el permiso."</string>
+    <string name="ui_218" formatted="false">"✓ Guardado"</string>
+    <string name="ui_219" formatted="false">"Guardando…"</string>
+    <string name="ui_220" formatted="false">"↓ Guardar"</string>
+    <string name="ui_221" formatted="false">"Bóveda privada"</string>
+    <string name="ui_222" formatted="false">"Copias cifradas. Se conservan originales. Límite: 16 MB por archivo."</string>
+    <string name="ui_223" formatted="false">"Abrir con huella o bloqueo"</string>
+    <string name="ui_224" formatted="false">"Añadir foto o vídeo"</string>
+    <string name="ui_225" formatted="false">"No se pudo elegir archivo"</string>
+    <string name="ui_226" formatted="false">"Activa primero el bloqueo"</string>
+    <string name="ui_227" formatted="false">"Abrir bóveda privada"</string>
+    <string name="ui_228" formatted="false">"Confirma tu identidad"</string>
+    <string name="ui_229" formatted="false">"No se pudo iniciar la bóveda"</string>
+    <string name="ui_230" formatted="false">"Bóveda vacía"</string>
+    <string name="ui_231" formatted="false">"Acceso vencido o error de lectura. Autentícate de nuevo."</string>
+    <string name="ui_232" formatted="false">"Exportar copia a galería"</string>
+    <string name="ui_233" formatted="false">"Eliminar de bóveda"</string>
+    <string name="ui_234" formatted="false">"¿Exportar copia sin cifrar?"</string>
+    <string name="ui_235" formatted="false">"La copia aparece en galería. La copia cifrada sigue en la bóveda."</string>
+    <string name="ui_236" formatted="false">"Exportar"</string>
+    <string name="ui_237" formatted="false">"Exportado"</string>
+    <string name="ui_238" formatted="false">"Error. Revisa permiso, espacio y tamaño."</string>
+    <string name="ui_239" formatted="false">"Copia cifrada creada"</string>
+    <string name="ui_240" formatted="false">"Procesando medios"</string>
+    <string name="ui_241" formatted="false">"Preparando archivo…"</string>
+    <string name="ui_242" formatted="false">"Tiempo fuera de la duración"</string>
+    <string name="ui_243" formatted="false">"Vídeo demasiado largo"</string>
+    <string name="ui_244" formatted="false">"No se pudo leer la duración"</string>
+    <string name="ui_245" formatted="false">" partes"</string>
+    <string name="ui_246" formatted="false">"No se pudo guardar el resultado"</string>
+    <string name="ui_247" formatted="false">"Error de procesamiento en este dispositivo"</string>
+    <string name="ui_248" formatted="false">"No se pudo iniciar el proceso"</string>
+    <string name="ui_249" formatted="false">" archivos"</string>
+    <string name="ui_250" formatted="false">" nuevos estados disponibles"</string>
+    <string name="ui_251" formatted="false">"Actualizar"</string>
+    <string name="ui_252" formatted="false">"Vincular carpeta de estados"</string>
+    <string name="ui_253" formatted="false">"0 estados"</string>
+    <string name="ui_254" formatted="false">"Guardar todo"</string>
+    <string name="ui_255" formatted="false">"Detener"</string>
+    <string name="ui_256" formatted="false">"Todos"</string>
+    <string name="ui_257" formatted="false">"Fotos"</string>
+    <string name="ui_258" formatted="false">"Vídeo"</string>
+    <string name="ui_259" formatted="false">"Sin guardar"</string>
+    <string name="ui_260" formatted="false">"Ordenar"</string>
+    <string name="ui_261" formatted="false">"Ve un estado y vincula la carpeta."</string>
+    <string name="ui_262" formatted="false">"Inicio"</string>
+    <string name="ui_263" formatted="false">"Herramientas"</string>
+    <string name="ui_264" formatted="false">"Vista previa"</string>
+    <string name="ui_265" formatted="false">"Estado"</string>
+    <string name="ui_266" formatted="false">"Compartir"</string>
+    <string name="ui_267" formatted="false">"Cerrar ✕"</string>
+    <string name="ui_language" formatted="false">"Idioma"</string>
+</resources>

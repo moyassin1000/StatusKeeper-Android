@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_000" formatted="false">"Welcome to StatusKeeper"</string>
+    <string name="ui_001" formatted="false">"1. View a WhatsApp status.\n2. Link WhatsApp and allow Media access.\n3. Save with the owner\'s permission.\n\nFiles stay on your phone."</string>
+    <string name="ui_002" formatted="false">"Got it"</string>
+    <string name="ui_003" formatted="false">"Wait until saving finishes"</string>
+    <string name="ui_004" formatted="false">"File name"</string>
+    <string name="ui_005" formatted="false">"Search"</string>
+    <string name="ui_006" formatted="false">"Clear"</string>
+    <string name="ui_007" formatted="false">"Cancel"</string>
+    <string name="ui_008" formatted="false">"Sort statuses"</string>
+    <string name="ui_009" formatted="false">"Newest"</string>
+    <string name="ui_010" formatted="false">"Oldest"</string>
+    <string name="ui_011" formatted="false">"Largest"</string>
+    <string name="ui_012" formatted="false">"Name"</string>
+    <string name="ui_013" formatted="false">"All albums"</string>
+    <string name="ui_014" formatted="false">"Albums"</string>
+    <string name="ui_015" formatted="false">"Trash is empty"</string>
+    <string name="ui_016" formatted="false">"Trash"</string>
+    <string name="ui_017" formatted="false">"Restore"</string>
+    <string name="ui_018" formatted="false">"Delete permanently"</string>
+    <string name="ui_019" formatted="false">"Restored"</string>
+    <string name="ui_020" formatted="false">"Could not restore"</string>
+    <string name="ui_021" formatted="false">"Delete permanently?"</string>
+    <string name="ui_022" formatted="false">"Delete"</string>
+    <string name="ui_023" formatted="false">"Deleted"</string>
+    <string name="ui_024" formatted="false">"Could not delete"</string>
+    <string name="ui_025" formatted="false">"Select statuses"</string>
+    <string name="ui_026" formatted="false">"Select all"</string>
+    <string name="ui_027" formatted="false">"Clear selection"</string>
+    <string name="ui_028" formatted="false">"Save selected"</string>
+    <string name="ui_029" formatted="false">"Share selected"</string>
+    <string name="ui_030" formatted="false">"Select files first"</string>
+    <string name="ui_031" formatted="false">"Share statuses"</string>
+    <string name="ui_032" formatted="false">"Could not share"</string>
+    <string name="ui_033" formatted="false">"Direct message"</string>
+    <string name="ui_034" formatted="false">"Extract video frame"</string>
+    <string name="ui_035" formatted="false">"Rotate image"</string>
+    <string name="ui_036" formatted="false">"Square crop"</string>
+    <string name="ui_037" formatted="false">"Resize image"</string>
+    <string name="ui_038" formatted="false">"Trim video"</string>
+    <string name="ui_039" formatted="false">"Split video"</string>
+    <string name="ui_040" formatted="false">"Compress video"</string>
+    <string name="ui_041" formatted="false">"Extract audio"</string>
+    <string name="ui_042" formatted="false">"Create text status"</string>
+    <string name="ui_043" formatted="false">"Create QR"</string>
+    <string name="ui_044" formatted="false">"Read QR from image"</string>
+    <string name="ui_045" formatted="false">"StatusKeeper tools"</string>
+    <string name="ui_046" formatted="false">"Could not open file picker"</string>
+    <string name="ui_047" formatted="false">"Link or text"</string>
+    <string name="ui_048" formatted="false">"Type your status"</string>
+    <string name="ui_049" formatted="false">"Create"</string>
+    <string name="ui_050" formatted="false">"Enter text first"</string>
+    <string name="ui_051" formatted="false">"Saved to gallery"</string>
+    <string name="ui_052" formatted="false">"Could not create image"</string>
+    <string name="ui_053" formatted="false">"Start in seconds"</string>
+    <string name="ui_054" formatted="false">"End in seconds"</string>
+    <string name="ui_055" formatted="false">"Save"</string>
+    <string name="ui_056" formatted="false">"Enter valid start and end times"</string>
+    <string name="ui_057" formatted="false">"Part duration"</string>
+    <string name="ui_058" formatted="false">"15 seconds"</string>
+    <string name="ui_059" formatted="false">"30 seconds"</string>
+    <string name="ui_060" formatted="false">"60 seconds"</string>
+    <string name="ui_061" formatted="false">"Compression quality"</string>
+    <string name="ui_062" formatted="false">"Frame time in seconds"</string>
+    <string name="ui_063" formatted="false">"Extract"</string>
+    <string name="ui_064" formatted="false">"Invalid time"</string>
+    <string name="ui_065" formatted="false">"Maximum image dimension"</string>
+    <string name="ui_066" formatted="false">"QR content"</string>
+    <string name="ui_067" formatted="false">"Copy"</string>
+    <string name="ui_068" formatted="false">"Close"</string>
+    <string name="ui_069" formatted="false">"New image saved"</string>
+    <string name="ui_070" formatted="false">"No readable QR found"</string>
+    <string name="ui_071" formatted="false">"Could not edit image"</string>
+    <string name="ui_072" formatted="false">"Wait for processing to finish"</string>
+    <string name="ui_073" formatted="false">"International number with country code"</string>
+    <string name="ui_074" formatted="false">"Optional message"</string>
+    <string name="ui_075" formatted="false">"Open WhatsApp"</string>
+    <string name="ui_076" formatted="false">"Enter a valid international number"</string>
+    <string name="ui_077" formatted="false">"No app can open this link"</string>
+    <string name="ui_078" formatted="false">"Edited image saved"</string>
+    <string name="ui_079" formatted="false">"Could not edit file"</string>
+    <string name="ui_080" formatted="false">"Midnight purple"</string>
+    <string name="ui_081" formatted="false">"Emerald green"</string>
+    <string name="ui_082" formatted="false">"Ocean blue"</string>
+    <string name="ui_083" formatted="false">"Gold"</string>
+    <string name="ui_084" formatted="false">"Pink"</string>
+    <string name="ui_085" formatted="false">"OK"</string>
+    <string name="ui_086" formatted="false">"Settings"</string>
+    <string name="ui_087" formatted="false">"Back"</string>
+    <string name="ui_088" formatted="false">"Midnight dark"</string>
+    <string name="ui_089" formatted="false">"Light"</string>
+    <string name="ui_090" formatted="false">"System default"</string>
+    <string name="ui_091" formatted="false">"Appearance and customization"</string>
+    <string name="ui_092" formatted="false">"Accent color"</string>
+    <string name="ui_093" formatted="false">"Appearance"</string>
+    <string name="ui_094" formatted="false">"Squares"</string>
+    <string name="ui_095" formatted="false">"Portrait"</string>
+    <string name="ui_096" formatted="false">"List"</string>
+    <string name="ui_097" formatted="false">"Gallery layout"</string>
+    <string name="ui_098" formatted="false">"Columns"</string>
+    <string name="ui_099" formatted="false">" columns"</string>
+    <string name="ui_100" formatted="false">"Status layout"</string>
+    <string name="ui_101" formatted="false">"2 columns"</string>
+    <string name="ui_102" formatted="false">"3 columns"</string>
+    <string name="ui_103" formatted="false">"4 columns"</string>
+    <string name="ui_104" formatted="false">"Saving and storage"</string>
+    <string name="ui_105" formatted="false">"Background scan"</string>
+    <string name="ui_106" formatted="false">"On · Android scheduling"</string>
+    <string name="ui_107" formatted="false">"Off"</string>
+    <string name="ui_108" formatted="false">"Enable background scan?"</string>
+    <string name="ui_109" formatted="false">"Periodically scans authorized folders even when the app is closed. Android may delay scans. Saving and alerts follow your choices. Chats are not read."</string>
+    <string name="ui_110" formatted="false">"Enable"</string>
+    <string name="ui_111" formatted="false">"Auto-save"</string>
+    <string name="ui_112" formatted="false">"On during scans"</string>
+    <string name="ui_113" formatted="false">"Enable auto-save?"</string>
+    <string name="ui_114" formatted="false">"Saves available statuses during refresh and background scans if enabled. Ensure you have permission."</string>
+    <string name="ui_115" formatted="false">"Haptic feedback"</string>
+    <string name="ui_116" formatted="false">"On"</string>
+    <string name="ui_117" formatted="false">"New status alerts"</string>
+    <string name="ui_118" formatted="false">"On during refresh"</string>
+    <string name="ui_119" formatted="false">"Restore or permanently delete"</string>
+    <string name="ui_120" formatted="false">"Library statistics"</string>
+    <string name="ui_121" formatted="false">"File count and storage"</string>
+    <string name="ui_122" formatted="false">"Library"</string>
+    <string name="ui_123" formatted="false">" files · "</string>
+    <string name="ui_124" formatted="false">"Linking guide"</string>
+    <string name="ui_125" formatted="false">"How to use"</string>
+    <string name="ui_126" formatted="false">"Save location"</string>
+    <string name="ui_127" formatted="false">"Saved photos and videos appear in your gallery in the StatusKeeper folder."</string>
+    <string name="ui_128" formatted="false">"Refresh on return"</string>
+    <string name="ui_129" formatted="false">"Cache"</string>
+    <string name="ui_130" formatted="false">"Thumbnail cache cleared"</string>
+    <string name="ui_131" formatted="false">"Security and privacy"</string>
+    <string name="ui_132" formatted="false">"Encrypted vault"</string>
+    <string name="ui_133" formatted="false">"Fingerprint or device lock"</string>
+    <string name="ui_134" formatted="false">"Privacy"</string>
+    <string name="ui_135" formatted="false">"Files stay on your device"</string>
+    <string name="ui_136" formatted="false">"Files are saved locally and not uploaded. Folder permission is required. Save only statuses you are permitted to save."</string>
+    <string name="ui_137" formatted="false">"App and support"</string>
+    <string name="ui_138" formatted="false">"Share app"</string>
+    <string name="ui_139" formatted="false">"Google Play link after publication"</string>
+    <string name="ui_140" formatted="false">"About"</string>
+    <string name="ui_141" formatted="false">"StatusKeeper V2.0 · Preview"</string>
+    <string name="ui_142" formatted="false">"Independent local status manager, not affiliated with WhatsApp. This is a preview."</string>
+    <string name="ui_143" formatted="false">"Link WhatsApp"</string>
+    <string name="ui_144" formatted="false">"Relink"</string>
+    <string name="ui_145" formatted="false">"StatusKeeper"</string>
+    <string name="ui_146" formatted="false">"Saved"</string>
+    <string name="ui_147" formatted="false">"Favorites"</string>
+    <string name="ui_148" formatted="false">"WhatsApp Business"</string>
+    <string name="ui_149" formatted="false">"WhatsApp"</string>
+    <string name="ui_150" formatted="false">"Version "</string>
+    <string name="ui_151" formatted="false">" is unavailable on this phone"</string>
+    <string name="ui_152" formatted="false">"Could not open "</string>
+    <string name="ui_153" formatted="false">"Select Media, then Use this folder and Allow"</string>
+    <string name="ui_154" formatted="false">"File picker unavailable"</string>
+    <string name="ui_155" formatted="false">"Choose the correct WhatsApp folder"</string>
+    <string name="ui_156" formatted="false">"Choose the Media or .Statuses folder for this version.\n\n"</string>
+    <string name="ui_157" formatted="false">"\n\nOlder devices: "</string>
+    <string name="ui_158" formatted="false">"Choose again"</string>
+    <string name="ui_159" formatted="false">"Linked successfully"</string>
+    <string name="ui_160" formatted="false">"Folder permission could not be saved. Choose again."</string>
+    <string name="ui_161" formatted="false">" detected · link required"</string>
+    <string name="ui_162" formatted="false">"Not detected: "</string>
+    <string name="ui_163" formatted="false">"Tap Link WhatsApp, then Use this folder and Allow. View a WhatsApp status first if the folder is missing."</string>
+    <string name="ui_164" formatted="false">"Install WhatsApp or select an existing status folder."</string>
+    <string name="ui_165" formatted="false">"⏳ Reading statuses: "</string>
+    <string name="ui_166" formatted="false">"WhatsApp"</string>
+    <string name="ui_167" formatted="false">"Looking for cached statuses…"</string>
+    <string name="ui_168" formatted="false">".Statuses not found. View a new status or choose the correct Media folder."</string>
+    <string name="ui_169" formatted="false">"Folder access expired. Relink and grant access again."</string>
+    <string name="ui_170" formatted="false">"Could not read statuses. Try selecting Media directly."</string>
+    <string name="ui_171" formatted="false">"⚠ Check folder link"</string>
+    <string name="ui_172" formatted="false">" linked"</string>
+    <string name="ui_173" formatted="false">"No statuses available.\nView a photo or video in WhatsApp and refresh."</string>
+    <string name="ui_174" formatted="false">"Saved statuses"</string>
+    <string name="ui_175" formatted="false">"No files yet"</string>
+    <string name="ui_176" formatted="false">"Toggle favorite"</string>
+    <string name="ui_177" formatted="false">"Rename"</string>
+    <string name="ui_178" formatted="false">"Choose album"</string>
+    <string name="ui_179" formatted="false">"File info"</string>
+    <string name="ui_180" formatted="false">"Share via WhatsApp"</string>
+    <string name="ui_181" formatted="false">"Move to trash"</string>
+    <string name="ui_182" formatted="false">"Could not rename"</string>
+    <string name="ui_183" formatted="false">"Album name"</string>
+    <string name="ui_184" formatted="false">"Album"</string>
+    <string name="ui_185" formatted="false">"Move to trash?"</string>
+    <string name="ui_186" formatted="false">"Restore before Android\'s trash retention period expires."</string>
+    <string name="ui_187" formatted="false">"On Android 10 the item is hidden only in this app and remains in the gallery."</string>
+    <string name="ui_188" formatted="false">"Move"</string>
+    <string name="ui_189" formatted="false">"Could not move"</string>
+    <string name="ui_190" formatted="false">"Available statuses: "</string>
+    <string name="ui_191" formatted="false">"New statuses"</string>
+    <string name="ui_192" formatted="false">"New statuses"</string>
+    <string name="ui_193" formatted="false">" statuses available to save"</string>
+    <string name="ui_194" formatted="false">"Your library is empty"</string>
+    <string name="ui_195" formatted="false">"No favorites"</string>
+    <string name="ui_196" formatted="false">"No statuses yet"</string>
+    <string name="ui_197" formatted="false">"Open "</string>
+    <string name="ui_198" formatted="false">"Refresh statuses"</string>
+    <string name="ui_199" formatted="false">" statuses"</string>
+    <string name="ui_200" formatted="false">"Select"</string>
+    <string name="ui_201" formatted="false">"Selected ("</string>
+    <string name="ui_202" formatted="false">"No statuses match this filter."</string>
+    <string name="ui_203" formatted="false">"Batch saving is in progress"</string>
+    <string name="ui_204" formatted="false">"Already saved"</string>
+    <string name="ui_205" formatted="false">"Saving failed. Check storage and folder permission."</string>
+    <string name="ui_206" formatted="false">"Saved to gallery ✓"</string>
+    <string name="ui_207" formatted="false">"Saved "</string>
+    <string name="ui_208" formatted="false">" · already saved "</string>
+    <string name="ui_209" formatted="false">" · failed "</string>
+    <string name="ui_210" formatted="false">"Manage"</string>
+    <string name="ui_211" formatted="false">" seconds"</string>
+    <string name="ui_212" formatted="false">"Playback speed"</string>
+    <string name="ui_213" formatted="false">"Speed not supported"</string>
+    <string name="ui_214" formatted="false">"Cannot play video on this device"</string>
+    <string name="ui_215" formatted="false">"Could not preview image"</string>
+    <string name="ui_216" formatted="false">"Share status"</string>
+    <string name="ui_217" formatted="false">"Sharing failed. Check folder permission."</string>
+    <string name="ui_218" formatted="false">"✓ Saved"</string>
+    <string name="ui_219" formatted="false">"Saving…"</string>
+    <string name="ui_220" formatted="false">"↓ Save"</string>
+    <string name="ui_221" formatted="false">"Private vault"</string>
+    <string name="ui_222" formatted="false">"Encrypted copies inside the app. Originals remain. Limit: 16 MB per file."</string>
+    <string name="ui_223" formatted="false">"Unlock with fingerprint or device lock"</string>
+    <string name="ui_224" formatted="false">"Add photo or video"</string>
+    <string name="ui_225" formatted="false">"Could not select file"</string>
+    <string name="ui_226" formatted="false">"Set a device screen lock first"</string>
+    <string name="ui_227" formatted="false">"Unlock private vault"</string>
+    <string name="ui_228" formatted="false">"Confirm your identity"</string>
+    <string name="ui_229" formatted="false">"Could not initialize the secure vault"</string>
+    <string name="ui_230" formatted="false">"Vault is empty"</string>
+    <string name="ui_231" formatted="false">"Access expired or read failed. Authenticate again."</string>
+    <string name="ui_232" formatted="false">"Export copy to gallery"</string>
+    <string name="ui_233" formatted="false">"Delete from vault"</string>
+    <string name="ui_234" formatted="false">"Export an unencrypted copy?"</string>
+    <string name="ui_235" formatted="false">"The copy appears in your gallery. The encrypted copy remains in the vault."</string>
+    <string name="ui_236" formatted="false">"Export"</string>
+    <string name="ui_237" formatted="false">"Exported"</string>
+    <string name="ui_238" formatted="false">"Operation failed. Check permission, storage and file size."</string>
+    <string name="ui_239" formatted="false">"Encrypted copy created"</string>
+    <string name="ui_240" formatted="false">"Media processing"</string>
+    <string name="ui_241" formatted="false">"Preparing file…"</string>
+    <string name="ui_242" formatted="false">"Time outside video duration"</string>
+    <string name="ui_243" formatted="false">"Video too long to split at once"</string>
+    <string name="ui_244" formatted="false">"Could not read video duration"</string>
+    <string name="ui_245" formatted="false">" parts"</string>
+    <string name="ui_246" formatted="false">"Could not save output"</string>
+    <string name="ui_247" formatted="false">"Processing failed on this device"</string>
+    <string name="ui_248" formatted="false">"Could not start processing"</string>
+    <string name="ui_249" formatted="false">" files"</string>
+    <string name="ui_250" formatted="false">" new statuses available"</string>
+    <string name="ui_251" formatted="false">"Refresh"</string>
+    <string name="ui_252" formatted="false">"Link status folder"</string>
+    <string name="ui_253" formatted="false">"0 statuses"</string>
+    <string name="ui_254" formatted="false">"Save all"</string>
+    <string name="ui_255" formatted="false">"Stop"</string>
+    <string name="ui_256" formatted="false">"All"</string>
+    <string name="ui_257" formatted="false">"Photos"</string>
+    <string name="ui_258" formatted="false">"Video"</string>
+    <string name="ui_259" formatted="false">"Unsaved"</string>
+    <string name="ui_260" formatted="false">"Sort"</string>
+    <string name="ui_261" formatted="false">"View a WhatsApp status, then link the folder."</string>
+    <string name="ui_262" formatted="false">"Home"</string>
+    <string name="ui_263" formatted="false">"Tools"</string>
+    <string name="ui_264" formatted="false">"Status preview"</string>
+    <string name="ui_265" formatted="false">"Status"</string>
+    <string name="ui_266" formatted="false">"Share"</string>
+    <string name="ui_267" formatted="false">"Close ✕"</string>
+    <string name="ui_language" formatted="false">"Language"</string>
+</resources>

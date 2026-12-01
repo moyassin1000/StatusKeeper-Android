@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0 preview
+- Arabic, English, French and Spanish UI resources and in-app language selector; locale-aware layouts. Translation and device testing still required.
+- Commercial release remains gated on store configuration, upload signing and verified billing/consent integrations.
+
+
 ## 1.9 preview
 - Opt-in periodic background scans using WorkManager; only previously granted WhatsApp folders, battery/storage constraints, shared duplicate-safe save path, persisted new-status detection, no continuous service.
 - Background scheduling is best effort (15-minute minimum interval); force-stop and device power settings can prevent execution.

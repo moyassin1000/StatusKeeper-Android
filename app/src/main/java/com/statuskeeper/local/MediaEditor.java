@@ -61,10 +61,10 @@ final class MediaEditor {
     }
     void export(Uri uri,int tool,long start,long end,int param,Runnable finished){
         this.uri=uri;this.tool=tool;this.start=start;this.end=end;this.param=param;this.finished=finished;
-        dialog=new AlertDialog.Builder(context).setTitle("معالجة الوسائط").setMessage("جاري تجهيز الملف…").setCancelable(false).setNegativeButton("إلغاء",(d,w)->cancel()).create();dialog.show();
+        dialog=new AlertDialog.Builder(context).setTitle(context.getString(R.string.ui_240)).setMessage(context.getString(R.string.ui_241)).setCancelable(false).setNegativeButton(context.getString(R.string.ui_007),(d,w)->cancel()).create();dialog.show();
         new Thread(()->{try{MediaMetadataRetriever r=new MediaMetadataRetriever();try{r.setDataSource(context,uri);duration=Long.parseLong(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));}finally{r.release();}
-            context.runOnUiThread(()->{if(!cancelled){if(tool==5&&(start>=duration||end>duration+1000)){fail("الوقت خارج مدة الفيديو");return;}if(tool==6&&(duration/(param*1000L)>100)){fail("الفيديو طويل جدًا للتقسيم مرة واحدة");return;}next();}});
-        }catch(Exception e){context.runOnUiThread(()->{if(!cancelled)fail("تعذر قراءة مدة الفيديو");});}}).start();
+            context.runOnUiThread(()->{if(!cancelled){if(tool==5&&(start>=duration||end>duration+1000)){fail(context.getString(R.string.ui_242));return;}if(tool==6&&(duration/(param*1000L)>100)){fail(context.getString(R.string.ui_243));return;}next();}});
+        }catch(Exception e){context.runOnUiThread(()->{if(!cancelled)fail(context.getString(R.string.ui_244));});}}).start();
     }
     private void next(){
         if(cancelled)return;
@@ -83,12 +83,12 @@ final class MediaEditor {
             transformer=builder.addListener(new Transformer.Listener(){
                 @Override public void onCompleted(Composition composition,ExportResult result){
                     File file=output;transformer=null;
-                    new Thread(()->{try{if(cancelled){file.delete();return;}publish(file,tool==8);file.delete();context.runOnUiThread(()->{if(cancelled)return;done++;if(tool==6){dialog.setMessage("تم حفظ "+done+" جزء");next();}else complete();});}catch(Exception ex){file.delete();context.runOnUiThread(()->{if(!cancelled)fail("تعذر حفظ الناتج");});}}).start();
+                    new Thread(()->{try{if(cancelled){file.delete();return;}publish(file,tool==8);file.delete();context.runOnUiThread(()->{if(cancelled)return;done++;if(tool==6){dialog.setMessage(context.getString(R.string.ui_207)+done+context.getString(R.string.ui_245));next();}else complete();});}catch(Exception ex){file.delete();context.runOnUiThread(()->{if(!cancelled)fail(context.getString(R.string.ui_246));});}}).start();
                 }
-                @Override public void onError(Composition composition,ExportResult result,ExportException exception){fail("تعذر المعالجة على هذا الجهاز");}
+                @Override public void onError(Composition composition,ExportResult result,ExportException exception){fail(context.getString(R.string.ui_247));}
             }).build();
             transformer.start(edited.build(),output.getAbsolutePath());
-        }catch(Exception e1){fail("تعذر بدء المعالجة");}
+        }catch(Exception e1){fail(context.getString(R.string.ui_248));}
     }
     private void publish(File file,boolean audio)throws IOException{
         ContentResolver resolver=context.getContentResolver();String name="statuskeeper_"+System.currentTimeMillis()+(audio?".m4a":".mp4");
@@ -102,7 +102,7 @@ final class MediaEditor {
         }finally{if(!ok)resolver.delete(dest,null,null);}
     }
     void cancel(){if(cancelled)return;cancelled=true;if(transformer!=null)transformer.cancel();if(output!=null)output.delete();close();}
-    private void complete(){Toast.makeText(context,"تم حفظ "+done+" ملف",Toast.LENGTH_LONG).show();close();}
+    private void complete(){Toast.makeText(context,context.getString(R.string.ui_207)+done+context.getString(R.string.ui_249),Toast.LENGTH_LONG).show();close();}
     private void fail(String message){if(cancelled)return;cancelled=true;if(transformer!=null)transformer.cancel();if(output!=null)output.delete();Toast.makeText(context,message,Toast.LENGTH_LONG).show();close();}
     private void close(){if(dialog!=null&&dialog.isShowing())dialog.dismiss();if(finished!=null){Runnable callback=finished;finished=null;callback.run();}}
 }

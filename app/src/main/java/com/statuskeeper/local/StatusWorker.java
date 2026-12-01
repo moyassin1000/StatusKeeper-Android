@@ -122,10 +122,11 @@ public final class StatusWorker extends Worker {
         return Result.success();
     }
     private static void notify(Context c,int count){
+        android.content.res.Configuration cfg=new android.content.res.Configuration(c.getResources().getConfiguration());cfg.setLocale(Locale.forLanguageTag(c.getSharedPreferences(PREF,Context.MODE_PRIVATE).getString("app_language","ar")));Context localized=c.createConfigurationContext(cfg);
         if(Build.VERSION.SDK_INT>=33&&c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
         NotificationManager m=c.getSystemService(NotificationManager.class);if(m==null||!m.areNotificationsEnabled())return;
-        m.createNotificationChannel(new NotificationChannel("statuses","الحالات الجديدة",NotificationManager.IMPORTANCE_DEFAULT));
+        m.createNotificationChannel(new NotificationChannel("statuses",localized.getString(R.string.ui_191),NotificationManager.IMPORTANCE_DEFAULT));
         PendingIntent open=PendingIntent.getActivity(c,0,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
-        m.notify(10,new Notification.Builder(c,"statuses").setSmallIcon(R.drawable.ic_gallery).setContentTitle("StatusKeeper").setContentText(count+" حالة جديدة متاحة").setContentIntent(open).setAutoCancel(true).build());
+        m.notify(10,new Notification.Builder(c,"statuses").setSmallIcon(R.drawable.ic_gallery).setContentTitle("StatusKeeper").setContentText(count+localized.getString(R.string.ui_250)).setContentIntent(open).setAutoCancel(true).build());
     }
 }

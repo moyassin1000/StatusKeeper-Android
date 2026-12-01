@@ -98,7 +98,7 @@ public final class MainActivity extends Activity {
     private boolean foreground;
     private final Set<String> seenStatuses = new HashSet<>();
     private final Set<String> saving = new HashSet<>();
-    private static final Object SAVE_LOCK = new Object();
+    private static final Object SAVE_LOCK = StatusWorker.SAVE_LOCK;
     private Button unsavedButton;
     private int filter = 0; // 0 all, 1 images, 2 videos
     private TextView folderInfo, counterText, emptyText;
@@ -252,6 +252,7 @@ public final class MainActivity extends Activity {
         });
         updateButtons();
         loadStatuses();
+        StatusWorker.schedule(this);
         if(!prefs.getBoolean("onboarding_done",false)) showOnboarding();
     }
 
@@ -505,11 +506,19 @@ public final class MainActivity extends Activity {
         int cols=Math.max(2,Math.min(4,prefs.getInt("grid_columns",3)));
         settingsRow(group,R.drawable.ic_tools,"عدد الأعمدة",cols+" أعمدة",()->settingsChoice(screen,"عرض الحالات",new String[]{"عمودان","3 أعمدة","4 أعمدة"},cols-2,"grid_columns",2));
         group=settingsGroup(host,"الحفظ والتخزين");
+        boolean background=prefs.getBoolean("background_scan",false);
+        settingsRow(group,R.drawable.ic_refresh,"فحص الحالات في الخلفية",background?"مفعّل • حسب نظام أندرويد":"متوقف",()->{
+            if(background){prefs.edit().putBoolean("background_scan",false).apply();StatusWorker.schedule(this);screen.dismiss();settingsMenu();}
+            else new android.app.AlertDialog.Builder(this).setTitle("تفعيل الفحص في الخلفية؟")
+                .setMessage("يفحص المجلدات المصرح بها دوريًا حتى عند إغلاق الواجهة. أندرويد قد يؤخر الفحص. الحفظ والإشعارات حسب اختياراتك، ولا يقرأ المحادثات.")
+                .setPositiveButton("تفعيل",(d,w)->{prefs.edit().putBoolean("background_scan",true).apply();StatusWorker.schedule(this);screen.dismiss();settingsMenu();})
+                .setNegativeButton("إلغاء",null).show();
+        });
         boolean autoSave=prefs.getBoolean("auto_save",false);
-        settingsRow(group,R.drawable.ic_folder,"الحفظ التلقائي",autoSave?"مفعّل أثناء فتح التطبيق":"متوقف",()->{
+        settingsRow(group,R.drawable.ic_folder,"الحفظ التلقائي",autoSave?"مفعّل عند الفحص":"متوقف",()->{
             if(autoSave){prefs.edit().putBoolean("auto_save",false).apply();screen.dismiss();settingsMenu();}
             else new android.app.AlertDialog.Builder(this).setTitle("تفعيل الحفظ التلقائي؟")
-                .setMessage("سيحفظ الحالات المتاحة عند تحديث التطبيق. تأكد من إذن أصحاب الحالات. لا يعمل في الخلفية المغلقة.")
+                .setMessage("سيحفظ الحالات المتاحة عند التحديث، وفي الخلفية إذا فعّلت الفحص الدوري. تأكد من إذن أصحاب الحالات.")
                 .setPositiveButton("تفعيل",(d,w)->{prefs.edit().putBoolean("auto_save",true).apply();screen.dismiss();loadStatuses();})
                 .setNegativeButton("إلغاء",null).show();
         });
@@ -540,7 +549,7 @@ public final class MainActivity extends Activity {
         settingsRow(group,R.drawable.ic_share,"مشاركة التطبيق","رابط Google Play بعد النشر",()->{
             Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusKeeper — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,"مشاركة التطبيق"));
         });
-        settingsRow(group,R.drawable.ic_info,"عن التطبيق","StatusKeeper V1.8 · نسخة تجريبية",()->settingsInfo("StatusKeeper V1.8","حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."));
+        settingsRow(group,R.drawable.ic_info,"عن التطبيق","StatusKeeper V1.9 · نسخة تجريبية",()->settingsInfo("StatusKeeper V1.9","حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();
@@ -626,7 +635,7 @@ public final class MainActivity extends Activity {
     }
     private static String legacyMedia(boolean business) { return (business ? "WhatsApp Business" : "WhatsApp") + "/Media"; }
     // Only accept the requested source's folders; never scan a generic storage root.
-    private static boolean matchesSourceTree(Uri uri, boolean business) {
+    static boolean matchesSourceTree(Uri uri, boolean business) {
         try {
             if (!DocumentsContract.isTreeUri(uri)) return false;
             String docId = DocumentsContract.getTreeDocumentId(uri);
@@ -807,7 +816,8 @@ public final class MainActivity extends Activity {
                 emptyText.setText(error != null ? error : "مفيش حالات ظاهرة حالياً.\nافتح صورة أو فيديو في استوري واتساب واضغط تحديث.");
                 applyFilter();
                 if(error==null && foreground){
-                    int fresh=0;for(StatusFile file:result)if(seenStatuses.add(file.fingerprint()))fresh++;
+                    ArrayList<String> fingerprints=new ArrayList<>();for(StatusFile file:result)fingerprints.add(file.fingerprint());
+                    int fresh=StatusWorker.newCount(prefs,sourceBusiness,fingerprints);
                     if(fresh>0 && prefs.getBoolean("status_alerts",false))notifyNewStatuses(fresh);
                     if(prefs.getBoolean("auto_save",false) && !batchRunning && saving.isEmpty()){
                         ArrayList<StatusFile> pending=new ArrayList<>();for(StatusFile file:result)if(!wasSaved(file))pending.add(file);
@@ -997,43 +1007,7 @@ public final class MainActivity extends Activity {
     }
 
     private void saveToGallery(StatusFile file) throws IOException {
-        ContentResolver resolver = getContentResolver();
-        String ext = extension(file);
-        String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date());
-        String filename = "status_" + stamp + "_" + Integer.toHexString(file.uri.toString().hashCode()) + "." + ext;
-        Uri collection = file.video
-            ? MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-            : MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
-        ContentValues values = new ContentValues();
-        values.put(MediaStore.MediaColumns.DISPLAY_NAME, filename);
-        values.put(MediaStore.MediaColumns.MIME_TYPE, mediaType(file, ext));
-        values.put(MediaStore.MediaColumns.RELATIVE_PATH, (file.video ? "Movies" : "Pictures") + "/StatusKeeper");
-        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-        Uri output = resolver.insert(collection, values);
-        if (output == null) throw new IOException("MediaStore insert failed");
-        boolean finished = false;
-        java.security.MessageDigest digest;
-        try {digest=java.security.MessageDigest.getInstance("SHA-256");}catch(java.security.NoSuchAlgorithmException e){throw new IOException(e);}
-        try {
-            try (InputStream input = resolver.openInputStream(file.uri);
-                 OutputStream target = resolver.openOutputStream(output, "w")) {
-                if (input == null || target == null) throw new IOException("Cannot open source/destination");
-                byte[] bytes = new byte[64 * 1024];
-                int count;
-                while ((count = input.read(bytes)) != -1) {target.write(bytes, 0, count);digest.update(bytes,0,count);}
-                target.flush();
-            }
-            String hash=MediaRules.hex(digest.digest());
-            if(library.linkDuplicate(file.fingerprint(),hash))return;
-            ContentValues update = new ContentValues();
-            update.put(MediaStore.MediaColumns.IS_PENDING, 0);
-            if (resolver.update(output, update, null, null) <= 0) throw new IOException("Cannot publish item");
-            library.record(file.fingerprint(),output,filename,mediaType(file,ext),file.size);
-            library.setDigest(output,hash);
-            finished = true;
-        } finally {
-            if (!finished) try { resolver.delete(output, null, null); } catch (Exception ignored) { }
-        }
+        StatusWorker.save(this,library,file.uri,file.fingerprint(),mediaType(file,extension(file)),extension(file),file.video,file.size,()->false);
     }
 
     /** SAF providers may not implement thumbnail generation. Decode a safe local fallback. */

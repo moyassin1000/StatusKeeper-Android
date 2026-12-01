@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9 preview
+- Opt-in periodic background scans using WorkManager; only previously granted WhatsApp folders, battery/storage constraints, shared duplicate-safe save path, persisted new-status detection, no continuous service.
+- Background scheduling is best effort (15-minute minimum interval); force-stop and device power settings can prevent execution.
+- Media export cancellation visibility fix.
+
+
 ## 1.8 preview
 - Optional system notifications on foreground refresh, haptic feedback, square/portrait/list galleries.
 - Separate private vault: authenticated Android Keystore AES-256-GCM encrypted copies, per-file 16 MB limit, explicit unencrypted export, no deletion of originals, no backup or screen capture. Requires secure device lock; needs real-device validation.

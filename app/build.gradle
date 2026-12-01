@@ -10,8 +10,8 @@ android {
         applicationId 'com.statuskeeper.local'
         minSdk 29
         targetSdk 36
-        versionCode 9
-        versionName '1.8'
+        versionCode 10
+        versionName '1.9'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -26,3 +26,5 @@ dependencies {
  implementation 'androidx.media3:media3-effect:1.5.1'
  implementation 'com.google.zxing:core:3.5.3'
 }
+
+dependencies { implementation 'androidx.work:work-runtime:2.10.5' }

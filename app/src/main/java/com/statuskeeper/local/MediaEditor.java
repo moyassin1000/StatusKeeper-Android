@@ -25,7 +25,7 @@ final class MediaEditor {
     private Transformer transformer;
     private File output;
     private AlertDialog dialog;
-    private boolean cancelled;
+    private volatile boolean cancelled;
     private int done, tool, param;
     private long duration,start,end;
     private Uri uri;

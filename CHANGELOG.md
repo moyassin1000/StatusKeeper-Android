@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5 preview (versionCode 6)
+- Remove external update check and share the future Play Store listing.
+- Detect official WhatsApp variants, automatically select the sole installed variant, and add direct launch.
+- Open the correct media folder in the system picker, validate the folder and persist read permission independently.
+- Refresh on return from WhatsApp. User approval is required; some devices require manual navigation.
+
+
 ## 1.4 preview (versionCode 5)
 - Midnight Premium navy/violet default; light and system appearance, five accent choices, adjustable 2–4 gallery columns.
 - Dedicated scrollable settings screen with local preferences, cache size, auto-refresh toggle, privacy, sharing and release links.

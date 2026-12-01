@@ -83,6 +83,7 @@ public final class MainActivity extends Activity {
 
     private SharedPreferences prefs;
     private boolean isBusiness;
+    private boolean pendingFolderBusiness, personalInstalled, businessInstalled, refreshAfterWhatsApp;
     private boolean batchRunning;
     private volatile boolean cancelBatch;
     private int page = 0; // 0 statuses, 1 saved, 2 favorites
@@ -154,7 +155,11 @@ public final class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         library = new LocalLibrary(this);
         isBusiness = prefs.getBoolean(PREF_SOURCE, false);
+        detectInstalledSources();
+        pendingFolderBusiness = isBusiness;
         if (savedInstanceState != null) {
+            pendingFolderBusiness = savedInstanceState.getBoolean("pending_folder_business",isBusiness);
+            refreshAfterWhatsApp = savedInstanceState.getBoolean("refresh_after_whatsapp",false);
             filter = savedInstanceState.getInt("filter", 0);
             unsavedOnly = savedInstanceState.getBoolean("unsaved", false);
         }
@@ -211,8 +216,14 @@ public final class MainActivity extends Activity {
         personalButton.setOnClickListener(v -> switchSource(false));
         businessButton.setOnClickListener(v -> switchSource(true));
         findViewById(R.id.connectButton).setOnClickListener(v -> chooseFolder());
+        findViewById(R.id.openWhatsAppButton).setOnClickListener(v -> openWhatsApp());
         findViewById(R.id.refreshButton).setOnClickListener(v -> loadStatuses());
-        findViewById(R.id.emptyAction).setOnClickListener(v -> { if (page == 0 && storedTree() == null) chooseFolder(); else loadStatuses(); });
+        findViewById(R.id.emptyAction).setOnClickListener(v -> {
+            if (page != 0) return;
+            if (storedTree() == null) chooseFolder();
+            else if (allFiles.isEmpty() && sourceInstalled()) openWhatsApp();
+            else loadStatuses();
+        });
         allFilter.setOnClickListener(v -> switchFilter(0));
         imagesFilter.setOnClickListener(v -> switchFilter(1));
         videosFilter.setOnClickListener(v -> switchFilter(2));
@@ -230,7 +241,13 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (initialResume) { initialResume = false; return; }
-        if (prefs != null && prefs.getBoolean("auto_refresh",true) && !batchRunning && saving.isEmpty()) loadStatuses();
+        if (prefs != null && !batchRunning && saving.isEmpty()) {
+            boolean previousSource = isBusiness;
+            detectInstalledSources(); updateButtons();
+            if (refreshAfterWhatsApp || previousSource != isBusiness || prefs.getBoolean("auto_refresh",true)) {
+                refreshAfterWhatsApp = false; loadStatuses();
+            }
+        }
     }
     private void setPage(int next) {
         if (batchRunning || !saving.isEmpty()) { toast("انتظر انتهاء الحفظ"); return; }
@@ -403,13 +420,10 @@ public final class MainActivity extends Activity {
         group=settingsGroup(host,"الأمان والخصوصية");
         settingsRow(group,R.drawable.ic_shield,"الخصوصية","الملفات على جهازك فقط",()->settingsInfo("الخصوصية","التطبيق يحفظ الملفات محليًا ولا يرفعها إلى خادم. الوصول إلى الحالات يتطلب إذن المجلد. احفظ فقط الحالات التي لديك إذن بحفظها."));
         group=settingsGroup(host,"التطبيق والدعم");
-        settingsRow(group,R.drawable.ic_share,"مشاركة التطبيق","رابط الإصدارات العام",()->{
-            Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusKeeper — https://github.com/moyassin1000/StatusKeeper-Android/releases"); startActivity(Intent.createChooser(share,"مشاركة التطبيق"));
+        settingsRow(group,R.drawable.ic_share,"مشاركة التطبيق","رابط Google Play بعد النشر",()->{
+            Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusKeeper — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,"مشاركة التطبيق"));
         });
-        settingsRow(group,R.drawable.ic_refresh,"التحقق من التحديثات","GitHub Releases",()->{
-            try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/moyassin1000/StatusKeeper-Android/releases"))); } catch(Exception e){toast("لا يوجد متصفح متاح");}
-        });
-        settingsRow(group,R.drawable.ic_info,"عن التطبيق","StatusKeeper V1.4 · نسخة تجريبية",()->settingsInfo("StatusKeeper V1.4","حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."));
+        settingsRow(group,R.drawable.ic_info,"عن التطبيق","StatusKeeper V1.5 · نسخة تجريبية",()->settingsInfo("StatusKeeper V1.5","حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();
@@ -436,6 +450,8 @@ public final class MainActivity extends Activity {
     }
 
     private void updateButtons() {
+        personalButton.setVisibility(businessInstalled && !personalInstalled ? View.GONE : View.VISIBLE);
+        businessButton.setVisibility(personalInstalled && !businessInstalled ? View.GONE : View.VISIBLE);
         paint(personalButton, !isBusiness);
         paint(businessButton, isBusiness);
         paint(allFilter, filter == 0);
@@ -443,7 +459,12 @@ public final class MainActivity extends Activity {
         paint(videosFilter, filter == 2);
         paint(unsavedButton, unsavedOnly);
         paint(saveAllButton, true);
-        paint(findViewById(R.id.connectButton), false);
+        Button connect = findViewById(R.id.connectButton);
+        paint(connect, page == 0 && storedTree() == null);
+        connect.setText(storedTree() == null ? "ربط واتساب" : "إعادة الربط");
+        Button openButton = findViewById(R.id.openWhatsAppButton);
+        openButton.setVisibility(page == 0 && sourceInstalled() ? View.VISIBLE : View.GONE);
+        paint(openButton, false);
         paint(findViewById(R.id.refreshButton), false);
         paint(selectionButton, false);
         paint(findViewById(R.id.emptyAction), true);
@@ -455,32 +476,80 @@ public final class MainActivity extends Activity {
         ((TextView)findViewById(R.id.pageTitle)).setText(page == 0 ? "حافظ الحالات" : page == 1 ? "المحفوظات" : "المفضلة");
     }
 
-    private String currentKey() { return isBusiness ? KEY_BUSINESS : KEY_PERSONAL; }
-
+    private static String sourcePackage(boolean business) { return business ? "com.whatsapp.w4b" : "com.whatsapp"; }
+    private String sourceLabel() { return isBusiness ? "واتساب بيزنس" : "واتساب"; }
+    private boolean packageInstalled(String packageName) {
+        try { getPackageManager().getPackageInfo(packageName, 0); return true; }
+        catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; }
+    }
+    private boolean sourceInstalled() { return isBusiness ? businessInstalled : personalInstalled; }
+    private void detectInstalledSources() {
+        personalInstalled = packageInstalled(sourcePackage(false));
+        businessInstalled = packageInstalled(sourcePackage(true));
+        if (personalInstalled != businessInstalled && isBusiness != businessInstalled) {
+            isBusiness = businessInstalled;
+            prefs.edit().putBoolean(PREF_SOURCE, isBusiness).apply();
+        }
+    }
+    private void openWhatsApp() {
+        try {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(sourcePackage(isBusiness));
+            if (launch == null) { toast("نسخة "+sourceLabel()+" غير متاحة على هذا الهاتف"); return; }
+            refreshAfterWhatsApp = true; startActivity(launch);
+        } catch (Exception e) { refreshAfterWhatsApp = false; toast("تعذر فتح "+sourceLabel()); }
+    }
+    private String currentKey() { return folderKey(isBusiness); }
+    private static String folderKey(boolean business) { return business ? KEY_BUSINESS : KEY_PERSONAL; }
+    private static String modernMedia(boolean business) {
+        return "Android/media/" + sourcePackage(business) + "/" + (business ? "WhatsApp Business" : "WhatsApp") + "/Media";
+    }
+    private static String legacyMedia(boolean business) { return (business ? "WhatsApp Business" : "WhatsApp") + "/Media"; }
+    // Only accept the requested source's folders; never scan a generic storage root.
+    private static boolean matchesSourceTree(Uri uri, boolean business) {
+        try {
+            if (!DocumentsContract.isTreeUri(uri)) return false;
+            String docId = DocumentsContract.getTreeDocumentId(uri);
+            int colon = docId.indexOf(':');
+            if (colon < 0) return false;
+            String path = docId.substring(colon+1).replaceAll("/+$","").toLowerCase(Locale.ROOT);
+            String modern = modernMedia(business).toLowerCase(Locale.ROOT);
+            String legacy = legacyMedia(business).toLowerCase(Locale.ROOT);
+            return path.equals(modern) || path.equals(modern+"/.statuses")
+                || path.equals(legacy) || path.equals(legacy+"/.statuses")
+                || path.equals(modern.substring(0,modern.lastIndexOf('/')))
+                || path.equals(legacy.substring(0,legacy.lastIndexOf('/')))
+                || path.equals("android/media/"+sourcePackage(business));
+        } catch (Exception ignored) { return false; }
+    }
     private Uri storedTree() {
         String stored = prefs.getString(currentKey(), "");
         try {
             if (stored.isEmpty()) return null;
             Uri uri = Uri.parse(stored);
-            for (UriPermission permission : getContentResolver().getPersistedUriPermissions()) {
-                if (permission.isReadPermission() && uri.equals(permission.getUri())) return uri;
+            if (matchesSourceTree(uri,isBusiness)) {
+                for (UriPermission permission : getContentResolver().getPersistedUriPermissions()) {
+                    if (permission.isReadPermission() && uri.equals(permission.getUri())) return uri;
+                }
             }
             prefs.edit().remove(currentKey()).apply();
             return null;
-        }
-        catch (Exception ignored) { return null; }
+        } catch (Exception ignored) { return null; }
     }
 
     private void chooseFolder() {
+        if (batchRunning || !saving.isEmpty()) { toast("انتظر انتهاء الحفظ"); return; }
+        pendingFolderBusiness = isBusiness;
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-        String path = isBusiness
-            ? "primary:Android/media/com.whatsapp.w4b/WhatsApp Business/Media"
-            : "primary:Android/media/com.whatsapp/WhatsApp/Media";
+        String path = "primary:" + (Build.VERSION.SDK_INT >= 30 ? modernMedia(isBusiness) : legacyMedia(isBusiness));
         try {
-            Uri initial = DocumentsContract.buildTreeDocumentUri("com.android.externalstorage.documents", path);
+            Uri existing = storedTree();
+            Uri initial = existing != null
+                ? DocumentsContract.buildDocumentUriUsingTree(existing,DocumentsContract.getTreeDocumentId(existing))
+                : DocumentsContract.buildDocumentUri("com.android.externalstorage.documents",path);
             intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, initial);
         } catch (Exception ignored) { }
+        toast("اختر مجلد Media واضغط استخدام هذا المجلد ثم سماح");
         try { startActivityForResult(intent, REQUEST_FOLDER); }
         catch (Exception ex) { toast("منتقي الملفات غير متاح على الجهاز ده"); }
     }
@@ -489,14 +558,19 @@ public final class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != REQUEST_FOLDER || resultCode != RESULT_OK || data == null || data.getData() == null) return;
         Uri picked = data.getData();
+        boolean business = pendingFolderBusiness;
+        if (!matchesSourceTree(picked,business)) {
+            new android.app.AlertDialog.Builder(this).setTitle("اختار مجلد واتساب الصحيح")
+                .setMessage("اختار مجلد Media أو .Statuses الخاص بالنسخة المطلوبة.\n\n"+modernMedia(business)+"\n\nللأجهزة القديمة: "+legacyMedia(business))
+                .setPositiveButton("اختيار مرة أخرى",(d,w)->{ isBusiness=business; prefs.edit().putBoolean(PREF_SOURCE,business).apply(); updateButtons(); chooseFolder(); })
+                .setNegativeButton("إلغاء",null).show();
+            return;
+        }
         try {
             getContentResolver().takePersistableUriPermission(picked, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            prefs.edit().putString(currentKey(), picked.toString()).apply();
-            toast("تم السماح بالوصول للمجلد. بنبحث عن الحالات…");
-            loadStatuses();
-        } catch (Exception e) {
-            toast("تعذّر حفظ إذن المجلد. اختاره من جديد.");
-        }
+            prefs.edit().putString(folderKey(business), picked.toString()).apply();
+            toast("تم الربط بنجاح"); updateButtons(); loadStatuses();
+        } catch (Exception e) { toast("تعذّر حفظ إذن المجلد. اختاره من جديد."); }
     }
 
     private List<DocRow> listChildren(Uri tree, String parentId) throws Exception {
@@ -570,8 +644,9 @@ public final class MainActivity extends Activity {
         selected.clear();
         applyFilter();
         if (tree == null) {
-            folderInfo.setText("اربط مجلد Media أو .Statuses");
-            emptyText.setText("شاهد حالة في واتساب أولاً، ثم اربط مجلد الحالات.");
+            folderInfo.setText(sourceInstalled() ? sourceLabel()+" موجود • يحتاج الربط" : "لم يتم اكتشاف "+sourceLabel());
+            emptyText.setText(sourceInstalled() ? "اضغط ربط واتساب، ثم استخدام هذا المجلد وسماح. افتح حالة داخل واتساب أولاً إذا لم يظهر المجلد." : "ثبّت واتساب أو اختر مجلد الحالات الموجود على هاتفك.");
+            updateButtons();
             return;
         }
         folderInfo.setText("⏳ جاري قراءة حالات " + (sourceBusiness ? "واتساب بيزنس" : "واتساب العادي") + "…");
@@ -605,9 +680,8 @@ public final class MainActivity extends Activity {
             ui.post(() -> {
                 if (currentGeneration != scanGeneration.get() || sourceBusiness != isBusiness || isFinishing() || isDestroyed()) return;
                 allFiles.clear(); allFiles.addAll(result);
-                folderInfo.setText(error != null ? "⚠ " + error
-                    : "✓ متصل بمجلد " + (isBusiness ? "واتساب بيزنس" : "واتساب العادي")
-                    + " — " + result.size() + " حالة متاحة");
+                folderInfo.setText(error != null ? "⚠ يحتاج مراجعة الربط" : "✓ "+sourceLabel()+" متصل");
+                updateButtons();
                 emptyText.setText(error != null ? error : "مفيش حالات ظاهرة حالياً.\nافتح صورة أو فيديو في استوري واتساب واضغط تحديث.");
                 applyFilter();
             });
@@ -655,7 +729,8 @@ public final class MainActivity extends Activity {
         ((TextView)findViewById(R.id.emptyHeading)).setText(page == 1 ? "مكتبتك فارغة" : page == 2 ? "لا توجد مفضلات" : "لا توجد حالات بعد");
         Button emptyAction = findViewById(R.id.emptyAction);
         emptyAction.setVisibility(page == 0 ? View.VISIBLE : View.GONE);
-        emptyAction.setText(page == 0 && storedTree() == null ? "ربط المجلد" : "تحديث الحالات");
+        emptyAction.setText(page == 0 && storedTree() == null ? "ربط واتساب" :
+                page == 0 && allFiles.isEmpty() && sourceInstalled() ? "فتح "+sourceLabel() : "تحديث الحالات");
         if (counterText != null) counterText.setText(visibleFiles.size() + " حالة");
         if(selectionButton != null) selectionButton.setText(selected.isEmpty() ? "تحديد" : "تحديد ("+selected.size()+")");
         if (saveAllButton != null) {
@@ -910,6 +985,8 @@ public final class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle outState) {
         outState.putInt("filter", filter);
         outState.putBoolean("unsaved", unsavedOnly);
+        outState.putBoolean("pending_folder_business",pendingFolderBusiness);
+        outState.putBoolean("refresh_after_whatsapp",refreshAfterWhatsApp);
         super.onSaveInstanceState(outState);
     }
 

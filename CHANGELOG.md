@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7 preview
+- Video trim/split/resize compression and audio extraction through Media3; local image rotation, square crop, resize and frame extraction; text status cards; QR generation and image decoding.
+- Uses explicit document picker for tool inputs, no broad storage permission. Output is local MediaStore; media support depends on device codecs. No commercial integrations yet.
+
+
 ## 1.6 preview
 - Search, sorting, virtual albums, file details, WhatsApp share, onboarding, foreground opt-in auto-save and in-app alerts, library statistics, pull-down refresh.
 - Non-destructive SQLite v1 to v2 migration; content SHA-256 deduplication for newly saved items; system trash on Android 11+, app-only hiding on Android 10.

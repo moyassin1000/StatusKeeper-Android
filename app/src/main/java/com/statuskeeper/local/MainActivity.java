@@ -164,6 +164,7 @@ public final class MainActivity extends Activity {
         if (savedInstanceState != null) {
             pendingFolderBusiness = savedInstanceState.getBoolean("pending_folder_business",isBusiness);
             refreshAfterWhatsApp = savedInstanceState.getBoolean("refresh_after_whatsapp",false);
+            pendingTool=savedInstanceState.getInt("pending_tool",-1);
             filter = savedInstanceState.getInt("filter", 0);
             unsavedOnly = savedInstanceState.getBoolean("unsaved", false);
         }
@@ -335,18 +336,64 @@ public final class MainActivity extends Activity {
         try { startActivity(Intent.createChooser(intent, "مشاركة الحالات")); }
         catch (Exception ex) { toast("تعذرت المشاركة"); }
     }
+    private static final int REQUEST_TOOL_MEDIA=1002;
+    private int pendingTool=-1;
+    private MediaEditor editor;
     private void toolsMenu() {
-        new android.app.AlertDialog.Builder(this).setTitle("الأدوات")
-            .setItems(new String[]{"مراسلة رقم بدون حفظه", "استخراج صورة من فيديو", "تدوير صورة"}, (d, which) -> {
-                if (which == 0) directMessage();
-                else {
-                    ArrayList<StatusFile> files = selection();
-                    if (files.size() != 1 || files.get(0).video != (which == 1)) {
-                        toast("حدد ملفًا واحدًا مناسبًا بالضغط المطول"); return;
-                    }
-                    editImage(files.get(0), which == 1);
-                }
-            }).show();
+        String[] tools={"مراسلة مباشرة","استخراج لقطة من فيديو","تدوير صورة","قص صورة مربعة","تغيير مقاس الصورة","قص الفيديو","تقسيم الفيديو","ضغط الفيديو","استخراج الصوت","إنشاء حالة نصية","إنشاء QR","قراءة QR من صورة"};
+        new android.app.AlertDialog.Builder(this).setTitle("أدوات StatusKeeper").setItems(tools,(d,w)->{
+            if(w==0){directMessage();return;}
+            if(w==9){textStatus(false);return;}
+            if(w==10){textStatus(true);return;}
+            ArrayList<StatusFile> chosen=selection();
+            boolean video=w==1||(w>=5&&w<=8);
+            if(chosen.size()==1 && chosen.get(0).video==video){runTool(w,chosen.get(0).uri);return;}
+            pendingTool=w;
+            Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType(video?"video/*":"image/*").addCategory(Intent.CATEGORY_OPENABLE);
+            pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            try{startActivityForResult(pick,REQUEST_TOOL_MEDIA);}catch(Exception e){toast("تعذر فتح منتقي الملفات");}
+        }).show();
+    }
+    private void textStatus(boolean qr){
+        android.widget.EditText input=new android.widget.EditText(this);input.setHint(qr?"الرابط أو النص":"اكتب الحالة");input.setMaxLines(8);
+        new android.app.AlertDialog.Builder(this).setTitle(qr?"إنشاء QR":"إنشاء حالة نصية").setView(input).setPositiveButton("إنشاء",(d,w)->{
+            String value=input.getText().toString().trim();if(value.isEmpty()){toast("اكتب نصًا أولًا");return;}
+            int accent=accentColor();io.execute(()->{try{Bitmap image=qr?MediaEditor.qr(value):MediaEditor.textCard(value,accent);library.saveBitmap(image);image.recycle();ui.post(()->{toast("تم الحفظ في المعرض");if(page!=0)loadStatuses();});}catch(Exception e){ui.post(()->toast("تعذر إنشاء الصورة"));}});
+        }).setNegativeButton("إلغاء",null).show();
+    }
+    private void runTool(int tool,Uri uri){
+        if(tool==5){LinearLayout inputs=new LinearLayout(this);inputs.setOrientation(LinearLayout.VERTICAL);
+            android.widget.EditText start=new android.widget.EditText(this),end=new android.widget.EditText(this);
+            start.setHint("بداية بالثواني");end.setHint("نهاية بالثواني");start.setInputType(2);end.setInputType(2);start.setText("0");inputs.addView(start);inputs.addView(end);
+            new android.app.AlertDialog.Builder(this).setTitle("قص الفيديو").setView(inputs).setPositiveButton("حفظ",(d,w)->{try{long s=Long.parseLong(start.getText().toString()),e=Long.parseLong(end.getText().toString());if(s<0||e<=s||e>86400)throw new Exception();startVideo(uri,5,s*1000,e*1000,0);}catch(Exception ex){toast("حدد وقت بداية ونهاية صحيحين");}}).setNegativeButton("إلغاء",null).show();return;}
+        if(tool==6){new android.app.AlertDialog.Builder(this).setTitle("مدة كل جزء").setItems(new String[]{"15 ثانية","30 ثانية","60 ثانية"},(d,w)->startVideo(uri,6,0,0,new int[]{15,30,60}[w])).show();return;}
+        if(tool==7){new android.app.AlertDialog.Builder(this).setTitle("جودة الضغط").setItems(new String[]{"360p","480p","720p"},(d,w)->startVideo(uri,7,0,0,new int[]{360,480,720}[w])).show();return;}
+        if(tool==8){startVideo(uri,8,0,0,0);return;}
+        if(tool==1){android.widget.EditText time=new android.widget.EditText(this);time.setInputType(2);time.setText("0");
+            new android.app.AlertDialog.Builder(this).setTitle("وقت اللقطة بالثواني").setView(time).setPositiveButton("استخراج",(d,w)->{try{imageTool(uri,tool,Long.parseLong(time.getText().toString()));}catch(Exception e){toast("وقت غير صحيح");}}).setNegativeButton("إلغاء",null).show();return;}
+        if(tool==4){new android.app.AlertDialog.Builder(this).setTitle("أقصى طول للصورة").setItems(new String[]{"720 px","1080 px","1600 px"},(d,w)->imageTool(uri,tool,new int[]{720,1080,1600}[w])).show();return;}
+        imageTool(uri,tool,0);
+    }
+    private void imageTool(Uri uri,int tool,long value){
+        io.execute(()->{try{
+            Bitmap image;
+            if(tool==1){MediaMetadataRetriever r=new MediaMetadataRetriever();try{r.setDataSource(this,uri);image=r.getFrameAtTime(MediaRules.secondsToUs(value),MediaMetadataRetriever.OPTION_CLOSEST);}finally{r.release();}}
+            else image=MediaEditor.decode(this,uri);
+            if(image==null)throw new IOException("Decode failed");
+            if(tool==11){String result=MediaEditor.readQr(image);image.recycle();ui.post(()->{if(!isDestroyed())new android.app.AlertDialog.Builder(this).setTitle("محتوى QR").setMessage(result).setPositiveButton("نسخ",(d,w)->{android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);clipboard.setPrimaryClip(ClipData.newPlainText("QR",result));}).setNegativeButton("إغلاق",null).show();});return;}
+            Bitmap edited=image;
+            if(tool==2){android.graphics.Matrix m=new android.graphics.Matrix();m.postRotate(90);edited=Bitmap.createBitmap(image,0,0,image.getWidth(),image.getHeight(),m,true);}
+            else if(tool==3){int n=Math.min(image.getWidth(),image.getHeight());edited=Bitmap.createBitmap(image,(image.getWidth()-n)/2,(image.getHeight()-n)/2,n,n);}
+            else if(tool==4){float ratio=Math.min(1f,(float)value/Math.max(image.getWidth(),image.getHeight()));edited=Bitmap.createScaledBitmap(image,Math.max(1,Math.round(image.getWidth()*ratio)),Math.max(1,Math.round(image.getHeight()*ratio)),true);}
+            library.saveBitmap(edited);if(edited!=image)edited.recycle();image.recycle();
+            ui.post(()->{toast("تم حفظ الصورة الجديدة");if(page!=0)loadStatuses();});
+        }catch(Exception e){ui.post(()->toast(tool==11?"لم يتم العثور على QR واضح":"تعذر تعديل الصورة"));}});
+    }
+    private void startVideo(Uri uri,int tool,long start,long end,int param){
+        if(editor!=null){toast("انتظر انتهاء المعالجة");return;}
+        editor=new MediaEditor(this,library);
+        MediaEditor current=editor;
+        current.export(uri,tool,start,end,param,()->{editor=null;if(!isDestroyed()&&page!=0)loadStatuses();});
     }
     private void directMessage() {
         LinearLayout content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
@@ -482,7 +529,7 @@ public final class MainActivity extends Activity {
         settingsRow(group,R.drawable.ic_share,"مشاركة التطبيق","رابط Google Play بعد النشر",()->{
             Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusKeeper — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,"مشاركة التطبيق"));
         });
-        settingsRow(group,R.drawable.ic_info,"عن التطبيق","StatusKeeper V1.6 · نسخة تجريبية",()->settingsInfo("StatusKeeper V1.6","حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."));
+        settingsRow(group,R.drawable.ic_info,"عن التطبيق","StatusKeeper V1.7 · نسخة تجريبية",()->settingsInfo("StatusKeeper V1.7","حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();
@@ -619,6 +666,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if(requestCode==REQUEST_TOOL_MEDIA){int tool=pendingTool;pendingTool=-1;if(resultCode==RESULT_OK&&data!=null&&data.getData()!=null&&tool>=0)runTool(tool,data.getData());return;}
         if (requestCode != REQUEST_FOLDER || resultCode != RESULT_OK || data == null || data.getData() == null) return;
         Uri picked = data.getData();
         boolean business = pendingFolderBusiness;
@@ -1074,6 +1122,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onSaveInstanceState(Bundle outState) {
+        outState.putInt("pending_tool",pendingTool);
         outState.putInt("filter", filter);
         outState.putBoolean("unsaved", unsavedOnly);
         outState.putBoolean("pending_folder_business",pendingFolderBusiness);
@@ -1130,6 +1179,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         scanGeneration.incrementAndGet();
+        if(editor!=null)editor.cancel();
         io.shutdown();
         thumbs.shutdownNow();
         super.onDestroy();

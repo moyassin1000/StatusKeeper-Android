@@ -90,11 +90,11 @@ final class LocalLibrary extends SQLiteOpenHelper {
         getWritableDatabase().delete("media","uri=?",new String[]{uri.toString()});
     }
     Uri saveBitmap(Bitmap bitmap)throws IOException {
-        String name="statuskeeper_edit_"+System.currentTimeMillis()+".jpg";
+        String name="statuskeeper_edit_"+System.currentTimeMillis()+"_"+UUID.randomUUID().toString().substring(0,8)+".jpg";
         ContentValues v=new ContentValues();v.put(MediaStore.MediaColumns.DISPLAY_NAME,name);v.put(MediaStore.MediaColumns.MIME_TYPE,"image/jpeg");v.put(MediaStore.MediaColumns.RELATIVE_PATH,"Pictures/StatusKeeper");v.put(MediaStore.MediaColumns.IS_PENDING,1);
         Uri uri=resolver.insert(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),v);if(uri==null)throw new IOException("Insert failed");
         boolean success=false;try{try(OutputStream out=resolver.openOutputStream(uri,"w")){if(out==null||!bitmap.compress(Bitmap.CompressFormat.JPEG,95,out))throw new IOException("Encode failed");}
-            v.clear();v.put(MediaStore.MediaColumns.IS_PENDING,0);if(resolver.update(uri,v,null,null)<1)throw new IOException("Publish failed");record("edit_"+UUID.randomUUID(),uri,name,"image/jpeg",0);success=true;return uri;
+            v.clear();v.put(MediaStore.MediaColumns.IS_PENDING,0);if(resolver.update(uri,v,null,null)<1)throw new IOException("Publish failed");long size=0;try(Cursor c=resolver.query(uri,new String[]{MediaStore.MediaColumns.SIZE},null,null,null)){if(c!=null&&c.moveToFirst())size=c.getLong(0);}catch(Exception ignored){}record("edit_"+UUID.randomUUID(),uri,name,"image/jpeg",size);success=true;return uri;
         }finally{if(!success)try{resolver.delete(uri,null,null);}catch(Exception ignored){}}
     }
 }

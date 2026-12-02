@@ -357,7 +357,7 @@ public final class MainActivity extends Activity {
         editor=new MediaEditor(this,library);
         editor.export(uri,audio,start,end,()->{
             editor=null;
-            if(!isDestroyed()&&!isFinishing()&&page!=0)loadStatuses();
+            if(!isDestroyed()&&!isFinishing()&&!isChangingConfigurations()&&page!=0)loadStatuses();
         });
     }
 
@@ -427,7 +427,7 @@ public final class MainActivity extends Activity {
             boolean ready=working[0]!=null&&!loading[0]&&!savingCopy[0];
             rotate.setEnabled(ready);crop.setEnabled(ready);resize.setEnabled(ready);save.setEnabled(ready&&working[0]!=original[0]);reset.setEnabled(ready);
             if(working[0]!=null&&dialog.isShowing()){
-                image.setScaleX(1f);image.setScaleY(1f);image.setImageBitmap(working[0]);
+                image.setTag(Boolean.TRUE);image.setScaleX(1f);image.setScaleY(1f);image.setImageBitmap(working[0]);
             }
         };
         edit.setVisibility(View.VISIBLE);
@@ -1181,8 +1181,9 @@ public final class MainActivity extends Activity {
                 Bitmap bitmap = getThumbnail(file, 1200, 1600);
                 ui.post(() -> {
                     if (!dialog.isShowing() || isFinishing() || isDestroyed()) return;
-                    if (bitmap != null && dialog.findViewById(R.id.imageEditPanel).getVisibility()!=View.VISIBLE) image.setImageBitmap(bitmap);
-                    else toast(getString(R.string.ui_215));
+                    if(Boolean.TRUE.equals(image.getTag()))return;
+                    if(bitmap!=null)image.setImageBitmap(bitmap);
+                    else if(dialog.findViewById(R.id.imageEditPanel).getVisibility()!=View.VISIBLE)toast(getString(R.string.ui_215));
                 });
             });
         }

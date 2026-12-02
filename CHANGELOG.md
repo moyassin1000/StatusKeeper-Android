@@ -1,10 +1,11 @@
 # Changelog
 
-## 2.2 preview (build 14)
+## 2.2 preview (builds 14–15)
 - Remove standalone Tools tab, direct messages, QR, text cards, frame extraction, video split and compression.
 - Inline video preview: trim with start/end sliders and extract audio from the currently open video only (M4A).
 - Inline photo preview: rotate, square crop, resize, reset and save a separate copy; originals remain unchanged.
 - Remove ZXing dependency; retain four localized interfaces.
+- Build 15: prevent delayed thumbnail from replacing edited photo, correct light-mode trim labels, record edited image size, update documentation.
 
 
 ## 2.1 preview (build 13)

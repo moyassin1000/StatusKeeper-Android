@@ -1,15 +1,16 @@
-# StatusKeeper Android — v1.2 preview
+# StatusKeeper Android — v2.2 preview
 
-Local-only Android status saver for previously viewed WhatsApp and WhatsApp Business statuses, using user-selected Storage Access Framework folders. No account, network permission, scraping or broad storage permission. Not affiliated with WhatsApp or Meta.
+Local status saver for already viewed WhatsApp and WhatsApp Business statuses. Independent and not affiliated with WhatsApp or Meta. No account or broad storage permission.
 
-## Preview features
-- Separate personal/business sources; photo/video/unsaved filters, refreshed on resume.
-- Gallery saving with a persistent SQLite index, duplicate prevention for newly indexed files, saved library, favorites, rename and confirmed deletion.
-- Long-press selection, batch save with cancellation between files, Android share sheet, video controls and speed, pinch zoom.
-- Bottom navigation, partial dark theme, cache clearing, direct message link, image rotation and video frame extraction.
+## Features
+- Guided folder linking with explicit Android consent; personal and business sources.
+- Photo/video filters, selection, saving and sharing, search, sorting, albums, favorites, trash and duplicate detection.
+- Midnight theme, four languages, optional background scans, notifications and encrypted vault.
+- Contextual preview tools only: trim a video or extract its audio as M4A; rotate, square-crop or resize a photo. Edits save a separate copy; the original is untouched. Edited images are limited to a maximum 2400px dimension. Audio is stored in Music/StatusKeeper.
+- No standalone tools tab, direct messaging, QR, text cards, split or compression.
 
-## Build and install
-Android Studio or Gradle 8.13, JDK 17, Android SDK 36. Run `gradle :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:bundleRelease`. Debug APK for testing only; AAB is unsigned. CI publishes a pre-release APK if the build and lint pass. Production distribution needs a separate private signing setup. Debug APKs from different runner keys may require uninstalling the prior debug app.
+## Build
+Gradle 8.13, Java 17, Android SDK 36. Run `gradle :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:bundleRelease :app:assembleDebugAndroidTest`. CI publishes a debug-signed preview APK. See COMMERCIAL_SETUP.md for private production signing. Device testing and commercial configuration are still required.
 
-## Limits / pending work
-Full English translation and theme coverage, pull-to-refresh, notifications, Room migration, gallery migration of pre-1.2 saved items, stronger content-based deduplication, full image editor, video crop/transcode/splitting, vault/biometric, billing and advertising, device test and Google Play release are not complete. The app cannot access unviewed statuses or bypass Android file restrictions. Delete/re-save detection is available for files indexed by 1.2. Keep source code public only if you intend to share it; never commit signing keys or credentials.
+## Limits
+Android must grant access to the selected folder. Background work can be delayed. Codec support varies by device. No ads or billing are enabled. Never commit signing secrets. Save media only with permission.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2 preview (build 14)
+- Remove standalone Tools tab, direct messages, QR, text cards, frame extraction, video split and compression.
+- Inline video preview: trim with start/end sliders and extract audio from the currently open video only (M4A).
+- Inline photo preview: rotate, square crop, resize, reset and save a separate copy; originals remain unchanged.
+- Remove ZXing dependency; retain four localized interfaces.
+
+
 ## 2.1 preview (build 13)
 - Guided linking opens WhatsApp Media directly in the system folder picker after onboarding or selecting an unlinked installed source. Existing grants are retained.
 - On upgrade, show guided linking once if an installed source is unlinked. Cancellation does not reopen the picker automatically.

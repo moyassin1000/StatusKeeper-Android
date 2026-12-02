@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Share app"</string>
     <string name="ui_139" formatted="false">"Google Play link after publication"</string>
     <string name="ui_140" formatted="false">"About"</string>
-    <string name="ui_141" formatted="false">"StatusKeeper V2.1 · Preview"</string>
+    <string name="ui_141" formatted="false">"StatusKeeper V2.2 · Preview"</string>
     <string name="ui_142" formatted="false">"Independent local status manager, not affiliated with WhatsApp. This is a preview."</string>
     <string name="ui_143" formatted="false">"Link WhatsApp"</string>
     <string name="ui_144" formatted="false">"Relink"</string>
@@ -273,4 +273,17 @@
     <string name="link_later">Later</string>
     <string name="link_select_source">Choose WhatsApp to link</string>
     <string name="link_legacy">Legacy folder</string>
+    <string name="preview_edit">"Edit photo"</string>
+    <string name="preview_start">"Start"</string>
+    <string name="preview_end">"End"</string>
+    <string name="preview_duration">"Clip duration"</string>
+    <string name="preview_save_copy">"Save copy"</string>
+    <string name="preview_rotate">"Rotate"</string>
+    <string name="preview_crop">"Square crop"</string>
+    <string name="preview_resize">"Resize"</string>
+    <string name="preview_reset">"Reset"</string>
+    <string name="preview_audio_notice">"Extract audio from this video only as M4A in Music/StatusKeeper. The original video is unchanged."</string>
+    <string name="preview_no_audio">"This video has no audio"</string>
+    <string name="preview_audio_saved">"Audio saved in Music/StatusKeeper"</string>
+    <string name="preview_video_saved">"Trimmed video copy saved"</string>
 </resources>

@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"مشاركة التطبيق"</string>
     <string name="ui_139" formatted="false">"رابط Google Play بعد النشر"</string>
     <string name="ui_140" formatted="false">"عن التطبيق"</string>
-    <string name="ui_141" formatted="false">"StatusKeeper V2.1 · نسخة تجريبية"</string>
+    <string name="ui_141" formatted="false">"StatusKeeper V2.2 · نسخة تجريبية"</string>
     <string name="ui_142" formatted="false">"حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."</string>
     <string name="ui_143" formatted="false">"ربط واتساب"</string>
     <string name="ui_144" formatted="false">"إعادة الربط"</string>
@@ -273,4 +273,17 @@
     <string name="link_later">لاحقًا</string>
     <string name="link_select_source">اختر واتساب للربط</string>
     <string name="link_legacy">المجلد القديم</string>
+    <string name="preview_edit">"تعديل الصورة"</string>
+    <string name="preview_start">"البداية"</string>
+    <string name="preview_end">"النهاية"</string>
+    <string name="preview_duration">"مدة الجزء"</string>
+    <string name="preview_save_copy">"حفظ نسخة"</string>
+    <string name="preview_rotate">"تدوير"</string>
+    <string name="preview_crop">"قص مربع"</string>
+    <string name="preview_resize">"المقاس"</string>
+    <string name="preview_reset">"إعادة ضبط"</string>
+    <string name="preview_audio_notice">"سيتم حفظ صوت هذا الفيديو فقط بصيغة M4A في مجلد Music/StatusKeeper. لن يتغير الفيديو الأصلي."</string>
+    <string name="preview_no_audio">"هذا الفيديو لا يحتوي على صوت"</string>
+    <string name="preview_audio_saved">"تم حفظ الصوت في Music/StatusKeeper"</string>
+    <string name="preview_video_saved">"تم حفظ نسخة الفيديو المقصوصة"</string>
 </resources>

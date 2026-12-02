@@ -170,7 +170,6 @@ public final class MainActivity extends Activity {
             folderPickerOpen=savedInstanceState.getBoolean("folder_picker_open",false);
             attemptedLegacy=savedInstanceState.getBoolean("attempted_legacy",false);
             refreshAfterWhatsApp = savedInstanceState.getBoolean("refresh_after_whatsapp",false);
-            pendingTool=savedInstanceState.getInt("pending_tool",-1);
             filter = savedInstanceState.getInt("filter", 0);
             unsavedOnly = savedInstanceState.getBoolean("unsaved", false);
         }
@@ -215,7 +214,6 @@ public final class MainActivity extends Activity {
         findViewById(R.id.homeTab).setOnClickListener(v -> setPage(0));
         findViewById(R.id.savedTab).setOnClickListener(v -> setPage(1));
         findViewById(R.id.favoritesTab).setOnClickListener(v -> setPage(2));
-        findViewById(R.id.toolsTab).setOnClickListener(v -> toolsMenu());
         findViewById(R.id.settingsTab).setOnClickListener(v -> settingsMenu());
         root.setBackgroundColor(getColor(R.color.screen));
         int bars = dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
@@ -352,97 +350,142 @@ public final class MainActivity extends Activity {
         try { startActivity(Intent.createChooser(intent, getString(R.string.ui_031))); }
         catch (Exception ex) { toast(getString(R.string.ui_032)); }
     }
-    private static final int REQUEST_TOOL_MEDIA=1002;
-    private int pendingTool=-1;
     private MediaEditor editor;
-    private void toolsMenu() {
-        String[] tools={getString(R.string.ui_033),getString(R.string.ui_034),getString(R.string.ui_035),getString(R.string.ui_036),getString(R.string.ui_037),getString(R.string.ui_038),getString(R.string.ui_039),getString(R.string.ui_040),getString(R.string.ui_041),getString(R.string.ui_042),getString(R.string.ui_043),getString(R.string.ui_044)};
-        new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_045)).setItems(tools,(d,w)->{
-            if(w==0){directMessage();return;}
-            if(w==9){textStatus(false);return;}
-            if(w==10){textStatus(true);return;}
-            ArrayList<StatusFile> chosen=selection();
-            boolean video=w==1||(w>=5&&w<=8);
-            if(chosen.size()==1 && chosen.get(0).video==video){runTool(w,chosen.get(0).uri);return;}
-            pendingTool=w;
-            Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType(video?"video/*":"image/*").addCategory(Intent.CATEGORY_OPENABLE);
-            pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            try{startActivityForResult(pick,REQUEST_TOOL_MEDIA);}catch(Exception e){toast(getString(R.string.ui_046));}
-        }).show();
-    }
-    private void textStatus(boolean qr){
-        android.widget.EditText input=new android.widget.EditText(this);input.setHint(qr?getString(R.string.ui_047):getString(R.string.ui_048));input.setMaxLines(8);
-        new android.app.AlertDialog.Builder(this).setTitle(qr?getString(R.string.ui_043):getString(R.string.ui_042)).setView(input).setPositiveButton(getString(R.string.ui_049),(d,w)->{
-            String value=input.getText().toString().trim();if(value.isEmpty()){toast(getString(R.string.ui_050));return;}
-            int accent=accentColor();io.execute(()->{try{Bitmap image=qr?MediaEditor.qr(value):MediaEditor.textCard(value,accent);library.saveBitmap(image);image.recycle();ui.post(()->{toast(getString(R.string.ui_051));if(page!=0)loadStatuses();});}catch(Exception e){ui.post(()->toast(getString(R.string.ui_052)));}});
-        }).setNegativeButton(getString(R.string.ui_007),null).show();
-    }
-    private void runTool(int tool,Uri uri){
-        if(tool==5){LinearLayout inputs=new LinearLayout(this);inputs.setOrientation(LinearLayout.VERTICAL);
-            android.widget.EditText start=new android.widget.EditText(this),end=new android.widget.EditText(this);
-            start.setHint(getString(R.string.ui_053));end.setHint(getString(R.string.ui_054));start.setInputType(2);end.setInputType(2);start.setText("0");inputs.addView(start);inputs.addView(end);
-            new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_038)).setView(inputs).setPositiveButton(getString(R.string.ui_055),(d,w)->{try{long s=Long.parseLong(start.getText().toString()),e=Long.parseLong(end.getText().toString());if(s<0||e<=s||e>86400)throw new Exception();startVideo(uri,5,s*1000,e*1000,0);}catch(Exception ex){toast(getString(R.string.ui_056));}}).setNegativeButton(getString(R.string.ui_007),null).show();return;}
-        if(tool==6){new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_057)).setItems(new String[]{getString(R.string.ui_058),getString(R.string.ui_059),getString(R.string.ui_060)},(d,w)->startVideo(uri,6,0,0,new int[]{15,30,60}[w])).show();return;}
-        if(tool==7){new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_061)).setItems(new String[]{"360p","480p","720p"},(d,w)->startVideo(uri,7,0,0,new int[]{360,480,720}[w])).show();return;}
-        if(tool==8){startVideo(uri,8,0,0,0);return;}
-        if(tool==1){android.widget.EditText time=new android.widget.EditText(this);time.setInputType(2);time.setText("0");
-            new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_062)).setView(time).setPositiveButton(getString(R.string.ui_063),(d,w)->{try{imageTool(uri,tool,Long.parseLong(time.getText().toString()));}catch(Exception e){toast(getString(R.string.ui_064));}}).setNegativeButton(getString(R.string.ui_007),null).show();return;}
-        if(tool==4){new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_065)).setItems(new String[]{"720 px","1080 px","1600 px"},(d,w)->imageTool(uri,tool,new int[]{720,1080,1600}[w])).show();return;}
-        imageTool(uri,tool,0);
-    }
-    private void imageTool(Uri uri,int tool,long value){
-        io.execute(()->{try{
-            Bitmap image;
-            if(tool==1){MediaMetadataRetriever r=new MediaMetadataRetriever();try{r.setDataSource(this,uri);image=r.getFrameAtTime(MediaRules.secondsToUs(value),MediaMetadataRetriever.OPTION_CLOSEST);}finally{r.release();}}
-            else image=MediaEditor.decode(this,uri);
-            if(image==null)throw new IOException("Decode failed");
-            if(tool==11){String result=MediaEditor.readQr(image);image.recycle();ui.post(()->{if(!isDestroyed())new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_066)).setMessage(result).setPositiveButton(getString(R.string.ui_067),(d,w)->{android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);clipboard.setPrimaryClip(ClipData.newPlainText("QR",result));}).setNegativeButton(getString(R.string.ui_068),null).show();});return;}
-            Bitmap edited=image;
-            if(tool==2){android.graphics.Matrix m=new android.graphics.Matrix();m.postRotate(90);edited=Bitmap.createBitmap(image,0,0,image.getWidth(),image.getHeight(),m,true);}
-            else if(tool==3){int n=Math.min(image.getWidth(),image.getHeight());edited=Bitmap.createBitmap(image,(image.getWidth()-n)/2,(image.getHeight()-n)/2,n,n);}
-            else if(tool==4){float ratio=Math.min(1f,(float)value/Math.max(image.getWidth(),image.getHeight()));edited=Bitmap.createScaledBitmap(image,Math.max(1,Math.round(image.getWidth()*ratio)),Math.max(1,Math.round(image.getHeight()*ratio)),true);}
-            library.saveBitmap(edited);if(edited!=image)edited.recycle();image.recycle();
-            ui.post(()->{toast(getString(R.string.ui_069));if(page!=0)loadStatuses();});
-        }catch(Exception e){ui.post(()->toast(tool==11?getString(R.string.ui_070):getString(R.string.ui_071)));}});
-    }
-    private void startVideo(Uri uri,int tool,long start,long end,int param){
+
+    private void exportPreviewVideo(Uri uri,boolean audio,long start,long end){
         if(editor!=null){toast(getString(R.string.ui_072));return;}
         editor=new MediaEditor(this,library);
-        MediaEditor current=editor;
-        current.export(uri,tool,start,end,param,()->{editor=null;if(!isDestroyed()&&page!=0)loadStatuses();});
-    }
-    private void directMessage() {
-        LinearLayout content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
-        android.widget.EditText phone = new android.widget.EditText(this);
-        phone.setHint(getString(R.string.ui_073)); phone.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
-        android.widget.EditText msg = new android.widget.EditText(this); msg.setHint(getString(R.string.ui_074));
-        content.addView(phone); content.addView(msg);
-        new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_033)).setView(content)
-            .setPositiveButton(getString(R.string.ui_075), (d,w) -> {
-                String number = phone.getText().toString().replaceAll("[^0-9]", "");
-                if (!number.matches("[1-9][0-9]{6,14}")) { toast(getString(R.string.ui_076)); return; }
-                Uri link = Uri.parse("https://wa.me/"+number).buildUpon().appendQueryParameter("text",msg.getText().toString()).build();
-                try { startActivity(new Intent(Intent.ACTION_VIEW,link)); } catch(Exception ex){toast(getString(R.string.ui_077));}
-            }).setNegativeButton(getString(R.string.ui_007),null).show();
-    }
-    private void editImage(StatusFile file, boolean frame) {
-        io.execute(() -> {
-            try {
-                Bitmap original;
-                if (frame) {
-                    MediaMetadataRetriever reader = new MediaMetadataRetriever();
-                    try { reader.setDataSource(this,file.uri); original=reader.getFrameAtTime(0,MediaMetadataRetriever.OPTION_CLOSEST_SYNC); }
-                    finally { reader.release(); }
-                } else original = getThumbnail(file, 1600, 1600);
-                if (original == null) throw new IOException("Decode failed");
-                Bitmap result = original;
-                if (!frame) { android.graphics.Matrix matrix = new android.graphics.Matrix(); matrix.postRotate(90);
-                    result = Bitmap.createBitmap(original,0,0,original.getWidth(),original.getHeight(),matrix,true); }
-                library.saveBitmap(result);
-                ui.post(() -> { toast(getString(R.string.ui_078)); if(page!=0)loadStatuses(); });
-            } catch (Exception ex) { ui.post(() -> toast(getString(R.string.ui_079))); }
+        editor.export(uri,audio,start,end,()->{
+            editor=null;
+            if(!isDestroyed()&&!isFinishing()&&page!=0)loadStatuses();
         });
     }
+
+    private String previewTime(int ms){
+        return String.format(Locale.ROOT,"%02d:%02d.%01d",ms/60000,(ms/1000)%60,(ms%1000)/100);
+    }
+
+    private void setupVideoTools(Dialog dialog,StatusFile file,VideoView video){
+        Button trim=dialog.findViewById(R.id.previewTrim);
+        Button audio=dialog.findViewById(R.id.previewAudio);
+        LinearLayout panel=dialog.findViewById(R.id.trimPanel);
+        android.widget.SeekBar start=dialog.findViewById(R.id.trimStart);
+        android.widget.SeekBar end=dialog.findViewById(R.id.trimEnd);
+        TextView startLabel=dialog.findViewById(R.id.trimStartLabel);
+        TextView endLabel=dialog.findViewById(R.id.trimEndLabel);
+        TextView lengthLabel=dialog.findViewById(R.id.trimLength);
+        Button apply=dialog.findViewById(R.id.trimSave);
+        Runnable labels=()->{
+            startLabel.setText(getString(R.string.preview_start)+" "+previewTime(start.getProgress()));
+            endLabel.setText(getString(R.string.preview_end)+" "+previewTime(end.getProgress()));
+            lengthLabel.setText(getString(R.string.preview_duration)+" "+previewTime(Math.max(0,end.getProgress()-start.getProgress())));
+        };
+        trim.setVisibility(View.VISIBLE);audio.setVisibility(View.VISIBLE);
+        trim.setOnClickListener(v->{
+            if(panel.getVisibility()==View.VISIBLE){panel.setVisibility(View.GONE);return;}
+            int duration=video.getDuration();
+            if(duration<=0){toast(getString(R.string.ui_244));return;}
+            video.pause();start.setMax(duration);end.setMax(duration);
+            start.setProgress(0);end.setProgress(duration);labels.run();
+            panel.setVisibility(View.VISIBLE);
+        });
+        android.widget.SeekBar.OnSeekBarChangeListener listener=new android.widget.SeekBar.OnSeekBarChangeListener(){
+            @Override public void onProgressChanged(android.widget.SeekBar bar,int progress,boolean fromUser){
+                if(fromUser){
+                    if(bar==start && progress>=end.getProgress())start.setProgress(Math.max(0,end.getProgress()-1));
+                    if(bar==end && progress<=start.getProgress())end.setProgress(Math.min(end.getMax(),start.getProgress()+1));
+                }
+                labels.run();
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar bar){video.pause();}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar bar){video.seekTo(Math.max(0,Math.min(bar.getProgress(),video.getDuration()-1)));}
+        };
+        start.setOnSeekBarChangeListener(listener);end.setOnSeekBarChangeListener(listener);
+        apply.setOnClickListener(v->{
+            int from=start.getProgress(),to=end.getProgress();
+            if(to<=from){toast(getString(R.string.ui_056));return;}
+            video.pause();exportPreviewVideo(file.uri,false,from,to);
+        });
+        audio.setOnClickListener(v->{
+            video.pause();
+            new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_041))
+                .setMessage(getString(R.string.preview_audio_notice))
+                .setPositiveButton(getString(R.string.ui_063),(d,w)->exportPreviewVideo(file.uri,true,0,0))
+                .setNegativeButton(getString(R.string.ui_007),null).show();
+        });
+    }
+
+    private void setupImageTools(Dialog dialog,StatusFile file,ImageView image){
+        Button edit=dialog.findViewById(R.id.previewEdit);
+        LinearLayout panel=dialog.findViewById(R.id.imageEditPanel);
+        Button rotate=dialog.findViewById(R.id.imageRotate),crop=dialog.findViewById(R.id.imageCrop),
+            resize=dialog.findViewById(R.id.imageResize),save=dialog.findViewById(R.id.imageSave),
+            reset=dialog.findViewById(R.id.imageReset);
+        Bitmap[] original={null},working={null};
+        boolean[] loading={false},savingCopy={false};
+        Runnable refresh=()->{
+            boolean ready=working[0]!=null&&!loading[0]&&!savingCopy[0];
+            rotate.setEnabled(ready);crop.setEnabled(ready);resize.setEnabled(ready);save.setEnabled(ready&&working[0]!=original[0]);reset.setEnabled(ready);
+            if(working[0]!=null&&dialog.isShowing()){
+                image.setScaleX(1f);image.setScaleY(1f);image.setImageBitmap(working[0]);
+            }
+        };
+        edit.setVisibility(View.VISIBLE);
+        edit.setOnClickListener(v->{
+            if(panel.getVisibility()==View.VISIBLE){panel.setVisibility(View.GONE);return;}
+            panel.setVisibility(View.VISIBLE);
+            if(original[0]!=null||loading[0]){refresh.run();return;}
+            loading[0]=true;refresh.run();
+            thumbs.execute(()->{
+                Bitmap decoded=null;
+                try{decoded=MediaEditor.decode(this,file.uri);}catch(Exception ignored){}
+                Bitmap result=decoded;
+                ui.post(()->{
+                    if(!dialog.isShowing()||isDestroyed()){if(result!=null)result.recycle();return;}
+                    loading[0]=false;
+                    if(result==null){panel.setVisibility(View.GONE);toast(getString(R.string.ui_071));return;}
+                    original[0]=result;working[0]=result;refresh.run();
+                });
+            });
+        });
+        rotate.setOnClickListener(v->{
+            if(working[0]==null)return;
+            try{Bitmap src=working[0];android.graphics.Matrix matrix=new android.graphics.Matrix();matrix.postRotate(90);
+                working[0]=Bitmap.createBitmap(src,0,0,src.getWidth(),src.getHeight(),matrix,true);refresh.run();
+            }catch(Exception e){toast(getString(R.string.ui_071));}
+        });
+        crop.setOnClickListener(v->{
+            if(working[0]==null)return;
+            try{Bitmap src=working[0];int n=Math.min(src.getWidth(),src.getHeight());
+                working[0]=Bitmap.createBitmap(src,(src.getWidth()-n)/2,(src.getHeight()-n)/2,n,n);refresh.run();
+            }catch(Exception e){toast(getString(R.string.ui_071));}
+        });
+        resize.setOnClickListener(v->new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_065))
+            .setItems(new String[]{"720 px","1080 px","1600 px"},(d,w)->{
+                if(working[0]==null)return;
+                try{Bitmap src=working[0];float ratio=Math.min(1f,(float)new int[]{720,1080,1600}[w]/Math.max(src.getWidth(),src.getHeight()));
+                    working[0]=Bitmap.createScaledBitmap(src,Math.max(1,Math.round(src.getWidth()*ratio)),Math.max(1,Math.round(src.getHeight()*ratio)),true);refresh.run();
+                }catch(Exception e){toast(getString(R.string.ui_071));}
+            }).setNegativeButton(getString(R.string.ui_007),null).show());
+        reset.setOnClickListener(v->{working[0]=original[0];refresh.run();});
+        save.setOnClickListener(v->{
+            Bitmap snapshot=working[0];if(snapshot==null||savingCopy[0])return;
+            savingCopy[0]=true;refresh.run();
+            io.execute(()->{
+                boolean ok=false;try{library.saveBitmap(snapshot);ok=true;}catch(Exception ignored){}
+                boolean success=ok;
+                ui.post(()->{
+                    savingCopy[0]=false;
+                    if(isDestroyed()||isFinishing())return;
+                    toast(getString(success?R.string.ui_069:R.string.ui_071));
+                    if(dialog.isShowing())refresh.run();
+                    if(success&&page!=0)loadStatuses();
+                });
+            });
+        });
+        refresh.run();
+    }
+
     private String[] accentNames(){return new String[]{getString(R.string.ui_080), getString(R.string.ui_081), getString(R.string.ui_082), getString(R.string.ui_083), getString(R.string.ui_084)};}
     private static final int[] ACCENTS = {0xff6553d9, 0xff087a60, 0xff2459c4, 0xff8a641c, 0xffad3766};
     private int accentColor() {
@@ -568,7 +611,7 @@ public final class MainActivity extends Activity {
         settingsRow(group,R.drawable.ic_share,getString(R.string.ui_138),getString(R.string.ui_139),()->{
             Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusKeeper — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,getString(R.string.ui_138)));
         });
-        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusKeeper V2.1",getString(R.string.ui_142)));
+        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusKeeper V2.2",getString(R.string.ui_142)));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();
@@ -622,7 +665,6 @@ public final class MainActivity extends Activity {
         paint(findViewById(R.id.homeTab), page == 0);
         paint(findViewById(R.id.savedTab), page == 1);
         paint(findViewById(R.id.favoritesTab), page == 2);
-        paint(findViewById(R.id.toolsTab), false);
         paint(findViewById(R.id.settingsTab), false);
         ((TextView)findViewById(R.id.pageTitle)).setText(page == 0 ? getString(R.string.ui_145) : page == 1 ? getString(R.string.ui_146) : getString(R.string.ui_147));
     }
@@ -709,7 +751,6 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if(requestCode==REQUEST_TOOL_MEDIA){int tool=pendingTool;pendingTool=-1;if(resultCode==RESULT_OK&&data!=null&&data.getData()!=null&&tool>=0)runTool(tool,data.getData());return;}
         if(requestCode!=REQUEST_FOLDER)return;
         folderPickerOpen=false;
         if(resultCode!=RESULT_OK || data==null || data.getData()==null)return;
@@ -1078,6 +1119,13 @@ public final class MainActivity extends Activity {
     private void showPreview(StatusFile file) {
         Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.dialog_preview);
+        View previewRoot=dialog.findViewById(R.id.previewRoot);
+        if(Build.VERSION.SDK_INT>=35){
+            previewRoot.setOnApplyWindowInsetsListener((v,insets)->{
+                Insets bars=insets.getInsets(WindowInsets.Type.systemBars());
+                int p=settingsDp(12);v.setPadding(p+bars.left,p+bars.top,p+bars.right,p+bars.bottom);return insets;
+            });
+        }
         Window window = dialog.getWindow();
         if (window != null) window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         TextView title = dialog.findViewById(R.id.previewTitle);
@@ -1093,9 +1141,14 @@ public final class MainActivity extends Activity {
         share.setOnLongClickListener(v->{shareToWhatsApp(file);return true;});
         share.setOnClickListener(v -> shareStatus(file));
         close.setOnClickListener(v -> dialog.dismiss());
-        dialog.show();
+        paint(save,true);paint(share,false);paint(close,false);
+        for(int id:new int[]{R.id.previewTrim,R.id.previewAudio,R.id.previewEdit,R.id.trimSave,R.id.imageRotate,R.id.imageCrop,R.id.imageResize,R.id.imageSave,R.id.imageReset}){
+            paint(dialog.findViewById(id),id==R.id.trimSave||id==R.id.imageSave);
+        }
+        dialog.show();previewRoot.requestApplyInsets();
         if (window != null) window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         if (file.video) {
+            setupVideoTools(dialog,file,video);
             image.setVisibility(View.GONE);
             video.setVisibility(View.VISIBLE);
             MediaController controls = new MediaController(this);
@@ -1113,6 +1166,7 @@ public final class MainActivity extends Activity {
             });
             dialog.setOnDismissListener(d -> video.stopPlayback());
         } else {
+            setupImageTools(dialog,file,image);
             image.setVisibility(View.VISIBLE);
             video.setVisibility(View.GONE);
             android.view.ScaleGestureDetector zoom = new android.view.ScaleGestureDetector(this,
@@ -1127,7 +1181,7 @@ public final class MainActivity extends Activity {
                 Bitmap bitmap = getThumbnail(file, 1200, 1600);
                 ui.post(() -> {
                     if (!dialog.isShowing() || isFinishing() || isDestroyed()) return;
-                    if (bitmap != null) image.setImageBitmap(bitmap);
+                    if (bitmap != null && dialog.findViewById(R.id.imageEditPanel).getVisibility()!=View.VISIBLE) image.setImageBitmap(bitmap);
                     else toast(getString(R.string.ui_215));
                 });
             });
@@ -1148,7 +1202,6 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onSaveInstanceState(Bundle outState) {
-        outState.putInt("pending_tool",pendingTool);
         outState.putInt("filter", filter);
         outState.putBoolean("unsaved", unsavedOnly);
         outState.putBoolean("pending_folder_business",pendingFolderBusiness);

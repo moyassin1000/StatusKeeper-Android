@@ -28,8 +28,8 @@ android {
         minSdk 29
         targetSdk 36
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-        versionCode 13
-        versionName '2.1'
+        versionCode 14
+        versionName '2.2'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -42,7 +42,6 @@ dependencies { testImplementation 'junit:junit:4.13.2' }
 dependencies {
  implementation 'androidx.media3:media3-transformer:1.5.1'
  implementation 'androidx.media3:media3-effect:1.5.1'
- implementation 'com.google.zxing:core:3.5.3'
 }
 
 dependencies { implementation 'androidx.work:work-runtime:2.10.5' }

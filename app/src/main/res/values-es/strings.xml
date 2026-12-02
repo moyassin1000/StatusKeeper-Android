@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Compartir aplicación"</string>
     <string name="ui_139" formatted="false">"Enlace de Google Play tras publicar"</string>
     <string name="ui_140" formatted="false">"Acerca de"</string>
-    <string name="ui_141" formatted="false">"StatusKeeper V2.1 · Vista previa"</string>
+    <string name="ui_141" formatted="false">"StatusKeeper V2.2 · Vista previa"</string>
     <string name="ui_142" formatted="false">"Gestor local independiente, no afiliado a WhatsApp. Versión de prueba."</string>
     <string name="ui_143" formatted="false">"Vincular WhatsApp"</string>
     <string name="ui_144" formatted="false">"Volver a vincular"</string>
@@ -273,4 +273,17 @@
     <string name="link_later">Más tarde</string>
     <string name="link_select_source">Elegir WhatsApp</string>
     <string name="link_legacy">Carpeta antigua</string>
+    <string name="preview_edit">"Editar foto"</string>
+    <string name="preview_start">"Inicio"</string>
+    <string name="preview_end">"Fin"</string>
+    <string name="preview_duration">"Duración del clip"</string>
+    <string name="preview_save_copy">"Guardar copia"</string>
+    <string name="preview_rotate">"Girar"</string>
+    <string name="preview_crop">"Recorte cuadrado"</string>
+    <string name="preview_resize">"Redimensionar"</string>
+    <string name="preview_reset">"Restablecer"</string>
+    <string name="preview_audio_notice">"Extrae solo el audio de este vídeo en M4A en Music/StatusKeeper. El vídeo original no cambia."</string>
+    <string name="preview_no_audio">"Este vídeo no contiene audio"</string>
+    <string name="preview_audio_saved">"Audio guardado en Music/StatusKeeper"</string>
+    <string name="preview_video_saved">"Copia de vídeo recortada guardada"</string>
 </resources>

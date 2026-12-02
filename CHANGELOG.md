@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1 preview (build 13)
+- Guided linking opens WhatsApp Media directly in the system folder picker after onboarding or selecting an unlinked installed source. Existing grants are retained.
+- On upgrade, show guided linking once if an installed source is unlinked. Cancellation does not reopen the picker automatically.
+- Modern media path preferred on all supported OS versions, with legacy folder retry. Android requires explicit user folder consent and some OEM pickers may ignore the initial URI.
+
+
 ### 2.0 preview build 12
 - Add guarded environment-based upload signing for local release builds, no embedded credentials.
 - Compile instrumentation smoke tests for locale resources and SQLite; add five unit tests for folder allowlist.

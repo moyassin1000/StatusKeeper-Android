@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"مشاركة التطبيق"</string>
     <string name="ui_139" formatted="false">"رابط Google Play بعد النشر"</string>
     <string name="ui_140" formatted="false">"عن التطبيق"</string>
-    <string name="ui_141" formatted="false">"StatusKeeper V2.0 · نسخة تجريبية"</string>
+    <string name="ui_141" formatted="false">"StatusKeeper V2.1 · نسخة تجريبية"</string>
     <string name="ui_142" formatted="false">"حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."</string>
     <string name="ui_143" formatted="false">"ربط واتساب"</string>
     <string name="ui_144" formatted="false">"إعادة الربط"</string>
@@ -269,4 +269,8 @@
     <string name="ui_266" formatted="false">"مشاركة"</string>
     <string name="ui_267" formatted="false">"إغلاق ✕"</string>
     <string name="ui_language" formatted="false">"اللغة"</string>
+    <string name="link_start">ربط واتساب الآن</string>
+    <string name="link_later">لاحقًا</string>
+    <string name="link_select_source">اختر واتساب للربط</string>
+    <string name="link_legacy">المجلد القديم</string>
 </resources>

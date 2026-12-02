@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Share app"</string>
     <string name="ui_139" formatted="false">"Google Play link after publication"</string>
     <string name="ui_140" formatted="false">"About"</string>
-    <string name="ui_141" formatted="false">"StatusKeeper V2.0 · Preview"</string>
+    <string name="ui_141" formatted="false">"StatusKeeper V2.1 · Preview"</string>
     <string name="ui_142" formatted="false">"Independent local status manager, not affiliated with WhatsApp. This is a preview."</string>
     <string name="ui_143" formatted="false">"Link WhatsApp"</string>
     <string name="ui_144" formatted="false">"Relink"</string>
@@ -269,4 +269,8 @@
     <string name="ui_266" formatted="false">"Share"</string>
     <string name="ui_267" formatted="false">"Close ✕"</string>
     <string name="ui_language" formatted="false">"Language"</string>
+    <string name="link_start">Link WhatsApp now</string>
+    <string name="link_later">Later</string>
+    <string name="link_select_source">Choose WhatsApp to link</string>
+    <string name="link_legacy">Legacy folder</string>
 </resources>

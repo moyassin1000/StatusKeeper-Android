@@ -83,6 +83,8 @@ public final class MainActivity extends Activity {
 
     private SharedPreferences prefs;
     private boolean isBusiness;
+    private boolean folderPickerOpen;
+    private boolean attemptedLegacy;
     private boolean pendingFolderBusiness, personalInstalled, businessInstalled, refreshAfterWhatsApp;
     private boolean batchRunning;
     private volatile boolean cancelBatch;
@@ -165,6 +167,8 @@ public final class MainActivity extends Activity {
         pendingFolderBusiness = isBusiness;
         if (savedInstanceState != null) {
             pendingFolderBusiness = savedInstanceState.getBoolean("pending_folder_business",isBusiness);
+            folderPickerOpen=savedInstanceState.getBoolean("folder_picker_open",false);
+            attemptedLegacy=savedInstanceState.getBoolean("attempted_legacy",false);
             refreshAfterWhatsApp = savedInstanceState.getBoolean("refresh_after_whatsapp",false);
             pendingTool=savedInstanceState.getInt("pending_tool",-1);
             filter = savedInstanceState.getInt("filter", 0);
@@ -255,13 +259,22 @@ public final class MainActivity extends Activity {
         updateButtons();
         loadStatuses();
         StatusWorker.schedule(this);
-        if(!prefs.getBoolean("onboarding_done",false)) showOnboarding();
+        if(savedInstanceState==null){
+            if(!prefs.getBoolean("onboarding_done",false)) showOnboarding();
+            else if(storedTree()==null && sourceInstalled() && !prefs.getBoolean("guided_link_v21",false)){
+                prefs.edit().putBoolean("guided_link_v21",true).apply();
+                findViewById(R.id.root).post(()->{if(!isFinishing()&&!isDestroyed()&&storedTree()==null) startGuidedLink();});
+            }
+        }
     }
 
     private void showOnboarding(){
         new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_000))
             .setMessage(getString(R.string.ui_001))
-            .setPositiveButton(getString(R.string.ui_002),(d,w)->prefs.edit().putBoolean("onboarding_done",true).apply()).show();
+            .setPositiveButton(getString(R.string.link_start),(d,w)->{
+                prefs.edit().putBoolean("onboarding_done",true).putBoolean("guided_link_v21",true).apply();
+                if(storedTree()==null && (personalInstalled||businessInstalled))startGuidedLink();
+            }).setNegativeButton(getString(R.string.link_later),(d,w)->prefs.edit().putBoolean("onboarding_done",true).putBoolean("guided_link_v21",true).apply()).show();
     }
     @Override protected void onPause(){foreground=false;super.onPause();}
     @Override protected void onResume() {
@@ -555,17 +568,19 @@ public final class MainActivity extends Activity {
         settingsRow(group,R.drawable.ic_share,getString(R.string.ui_138),getString(R.string.ui_139),()->{
             Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusKeeper — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,getString(R.string.ui_138)));
         });
-        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusKeeper V2.0",getString(R.string.ui_142)));
+        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusKeeper V2.1",getString(R.string.ui_142)));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();
     }
     private void switchSource(boolean business) {
-        if (isBusiness == business) return;
+        if(batchRunning||!saving.isEmpty()||folderPickerOpen){toast(getString(R.string.ui_003));return;}
+        if (isBusiness == business) {if(storedTree()==null && sourceInstalled())chooseFolder();return;}
         isBusiness = business;
         prefs.edit().putBoolean(PREF_SOURCE, business).apply();
         updateButtons();
         loadStatuses();
+        if(storedTree()==null && sourceInstalled())chooseFolder();
     }
 
     private void switchFilter(int next) {
@@ -663,34 +678,48 @@ public final class MainActivity extends Activity {
         } catch (Exception ignored) { return null; }
     }
 
-    private void chooseFolder() {
-        if (batchRunning || !saving.isEmpty()) { toast(getString(R.string.ui_003)); return; }
+    private void startGuidedLink(){
+        if(folderPickerOpen||storedTree()!=null)return;
+        if(personalInstalled&&businessInstalled){
+            new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.link_select_source))
+                .setItems(new String[]{getString(R.string.ui_149),getString(R.string.ui_148)},(d,w)->{
+                    isBusiness=w==1;prefs.edit().putBoolean(PREF_SOURCE,isBusiness).apply();updateButtons();loadStatuses();chooseFolder();
+                }).setNegativeButton(getString(R.string.link_later),null).show();
+        }else if(sourceInstalled())chooseFolder();
+    }
+    private void chooseFolder(){chooseFolder(false);}
+    private void chooseFolder(boolean legacy) {
+        if (batchRunning || !saving.isEmpty() || folderPickerOpen) { toast(getString(R.string.ui_003)); return; }
+        attemptedLegacy=legacy;
         pendingFolderBusiness = isBusiness;
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-        String path = "primary:" + (Build.VERSION.SDK_INT >= 30 ? modernMedia(isBusiness) : legacyMedia(isBusiness));
+        String path = "primary:" + (legacy ? legacyMedia(isBusiness) : modernMedia(isBusiness));
         try {
-            Uri existing = storedTree();
+            Uri existing = legacy?null:storedTree();
             Uri initial = existing != null
-                ? DocumentsContract.buildDocumentUriUsingTree(existing,DocumentsContract.getTreeDocumentId(existing))
+                ? DocumentsContract.buildDocumentUri(existing.getAuthority(),DocumentsContract.getTreeDocumentId(existing))
                 : DocumentsContract.buildDocumentUri("com.android.externalstorage.documents",path);
             intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, initial);
         } catch (Exception ignored) { }
         toast(getString(R.string.ui_153));
-        try { startActivityForResult(intent, REQUEST_FOLDER); }
-        catch (Exception ex) { toast(getString(R.string.ui_154)); }
+        try { folderPickerOpen=true;startActivityForResult(intent, REQUEST_FOLDER); }
+        catch (Exception ex) {folderPickerOpen=false;toast(getString(R.string.ui_154)); }
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if(requestCode==REQUEST_TOOL_MEDIA){int tool=pendingTool;pendingTool=-1;if(resultCode==RESULT_OK&&data!=null&&data.getData()!=null&&tool>=0)runTool(tool,data.getData());return;}
-        if (requestCode != REQUEST_FOLDER || resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        if(requestCode!=REQUEST_FOLDER)return;
+        folderPickerOpen=false;
+        if(resultCode!=RESULT_OK || data==null || data.getData()==null)return;
         Uri picked = data.getData();
         boolean business = pendingFolderBusiness;
         if (!matchesSourceTree(picked,business)) {
             new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_155))
                 .setMessage(getString(R.string.ui_156)+modernMedia(business)+getString(R.string.ui_157)+legacyMedia(business))
-                .setPositiveButton(getString(R.string.ui_158),(d,w)->{ isBusiness=business; prefs.edit().putBoolean(PREF_SOURCE,business).apply(); updateButtons(); chooseFolder(); })
+                .setPositiveButton(getString(R.string.ui_158),(d,w)->{ isBusiness=business; prefs.edit().putBoolean(PREF_SOURCE,business).apply(); updateButtons(); chooseFolder(false); })
+                .setNeutralButton(getString(R.string.link_legacy),(d,w)->{isBusiness=business;prefs.edit().putBoolean(PREF_SOURCE,business).apply();updateButtons();chooseFolder(true);})
                 .setNegativeButton(getString(R.string.ui_007),null).show();
             return;
         }
@@ -1123,6 +1152,8 @@ public final class MainActivity extends Activity {
         outState.putInt("filter", filter);
         outState.putBoolean("unsaved", unsavedOnly);
         outState.putBoolean("pending_folder_business",pendingFolderBusiness);
+        outState.putBoolean("folder_picker_open",folderPickerOpen);
+        outState.putBoolean("attempted_legacy",attemptedLegacy);
         outState.putBoolean("refresh_after_whatsapp",refreshAfterWhatsApp);
         super.onSaveInstanceState(outState);
     }

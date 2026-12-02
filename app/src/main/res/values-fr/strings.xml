@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Partager l\'application"</string>
     <string name="ui_139" formatted="false">"Lien Google Play après publication"</string>
     <string name="ui_140" formatted="false">"À propos"</string>
-    <string name="ui_141" formatted="false">"StatusKeeper V2.0 · Aperçu"</string>
+    <string name="ui_141" formatted="false">"StatusKeeper V2.1 · Aperçu"</string>
     <string name="ui_142" formatted="false">"Gestionnaire local indépendant, non affilié à WhatsApp. Version d\'essai."</string>
     <string name="ui_143" formatted="false">"Associer WhatsApp"</string>
     <string name="ui_144" formatted="false">"Réassocier"</string>
@@ -269,4 +269,8 @@
     <string name="ui_266" formatted="false">"Partager"</string>
     <string name="ui_267" formatted="false">"Fermer ✕"</string>
     <string name="ui_language" formatted="false">"Langue"</string>
+    <string name="link_start">Associer WhatsApp maintenant</string>
+    <string name="link_later">Plus tard</string>
+    <string name="link_select_source">Choisir WhatsApp</string>
+    <string name="link_legacy">Ancien dossier</string>
 </resources>

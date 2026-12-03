@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ui_000" formatted="false">"Bienvenue dans StatusKeeper"</string>
+    <string name="ui_000" formatted="false">"Bienvenue dans StatusSaveKit"</string>
     <string name="ui_001" formatted="false">"1. Regardez un statut WhatsApp.\n2. Associez WhatsApp et autorisez Media.\n3. Enregistrez avec permission.\n\nLes fichiers restent sur votre téléphone."</string>
     <string name="ui_002" formatted="false">"Compris"</string>
     <string name="ui_003" formatted="false">"Attendez la fin de l\'enregistrement"</string>
@@ -141,11 +141,11 @@
     <string name="ui_138" formatted="false">"Partager l\'application"</string>
     <string name="ui_139" formatted="false">"Lien Google Play après publication"</string>
     <string name="ui_140" formatted="false">"À propos"</string>
-    <string name="ui_141" formatted="false">"StatusKeeper V2.2 · Aperçu"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.3 · Aperçu"</string>
     <string name="ui_142" formatted="false">"Gestionnaire local indépendant, non affilié à WhatsApp. Version d\'essai."</string>
     <string name="ui_143" formatted="false">"Associer WhatsApp"</string>
     <string name="ui_144" formatted="false">"Réassocier"</string>
-    <string name="ui_145" formatted="false">"StatusKeeper"</string>
+    <string name="ui_145" formatted="false">"StatusSaveKit"</string>
     <string name="ui_146" formatted="false">"Enregistrés"</string>
     <string name="ui_147" formatted="false">"Favoris"</string>
     <string name="ui_148" formatted="false">"WhatsApp Business"</string>

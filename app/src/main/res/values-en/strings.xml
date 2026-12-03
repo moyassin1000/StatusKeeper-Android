@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ui_000" formatted="false">"Welcome to StatusKeeper"</string>
+    <string name="ui_000" formatted="false">"Welcome to StatusSaveKit"</string>
     <string name="ui_001" formatted="false">"1. View a WhatsApp status.\n2. Link WhatsApp and allow Media access.\n3. Save with the owner\'s permission.\n\nFiles stay on your phone."</string>
     <string name="ui_002" formatted="false">"Got it"</string>
     <string name="ui_003" formatted="false">"Wait until saving finishes"</string>
@@ -45,7 +45,7 @@
     <string name="ui_042" formatted="false">"Create text status"</string>
     <string name="ui_043" formatted="false">"Create QR"</string>
     <string name="ui_044" formatted="false">"Read QR from image"</string>
-    <string name="ui_045" formatted="false">"StatusKeeper tools"</string>
+    <string name="ui_045" formatted="false">"StatusSaveKit tools"</string>
     <string name="ui_046" formatted="false">"Could not open file picker"</string>
     <string name="ui_047" formatted="false">"Link or text"</string>
     <string name="ui_048" formatted="false">"Type your status"</string>
@@ -141,11 +141,11 @@
     <string name="ui_138" formatted="false">"Share app"</string>
     <string name="ui_139" formatted="false">"Google Play link after publication"</string>
     <string name="ui_140" formatted="false">"About"</string>
-    <string name="ui_141" formatted="false">"StatusKeeper V2.2 · Preview"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.3 · Preview"</string>
     <string name="ui_142" formatted="false">"Independent local status manager, not affiliated with WhatsApp. This is a preview."</string>
     <string name="ui_143" formatted="false">"Link WhatsApp"</string>
     <string name="ui_144" formatted="false">"Relink"</string>
-    <string name="ui_145" formatted="false">"StatusKeeper"</string>
+    <string name="ui_145" formatted="false">"StatusSaveKit"</string>
     <string name="ui_146" formatted="false">"Saved"</string>
     <string name="ui_147" formatted="false">"Favorites"</string>
     <string name="ui_148" formatted="false">"WhatsApp Business"</string>

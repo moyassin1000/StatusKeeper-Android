@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ui_000" formatted="false">"Bienvenido a StatusKeeper"</string>
+    <string name="ui_000" formatted="false">"Bienvenido a StatusSaveKit"</string>
     <string name="ui_001" formatted="false">"1. Ve un estado de WhatsApp.\n2. Vincula WhatsApp y permite Media.\n3. Guarda con permiso.\n\nLos archivos permanecen en tu teléfono."</string>
     <string name="ui_002" formatted="false">"Entendido"</string>
     <string name="ui_003" formatted="false">"Espera a que termine el guardado"</string>
@@ -141,11 +141,11 @@
     <string name="ui_138" formatted="false">"Compartir aplicación"</string>
     <string name="ui_139" formatted="false">"Enlace de Google Play tras publicar"</string>
     <string name="ui_140" formatted="false">"Acerca de"</string>
-    <string name="ui_141" formatted="false">"StatusKeeper V2.2 · Vista previa"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.3 · Vista previa"</string>
     <string name="ui_142" formatted="false">"Gestor local independiente, no afiliado a WhatsApp. Versión de prueba."</string>
     <string name="ui_143" formatted="false">"Vincular WhatsApp"</string>
     <string name="ui_144" formatted="false">"Volver a vincular"</string>
-    <string name="ui_145" formatted="false">"StatusKeeper"</string>
+    <string name="ui_145" formatted="false">"StatusSaveKit"</string>
     <string name="ui_146" formatted="false">"Guardados"</string>
     <string name="ui_147" formatted="false">"Favoritos"</string>
     <string name="ui_148" formatted="false">"WhatsApp Business"</string>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3 preview (build 16)
+- Rebrand as StatusSaveKit across launcher, localized UI, notifications and sharing.
+- New midnight-purple media/download vector icon, with no tint override in the header.
+- Retain application ID, database, preference keys, vault keys and media folders to preserve compatibility.
+
+
 ## 2.2 preview (builds 14–15)
 - Remove standalone Tools tab, direct messages, QR, text cards, frame extraction, video split and compression.
 - Inline video preview: trim with start/end sliders and extract audio from the currently open video only (M4A).

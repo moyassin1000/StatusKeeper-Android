@@ -127,6 +127,6 @@ public final class StatusWorker extends Worker {
         NotificationManager m=c.getSystemService(NotificationManager.class);if(m==null||!m.areNotificationsEnabled())return;
         m.createNotificationChannel(new NotificationChannel("statuses",localized.getString(R.string.ui_191),NotificationManager.IMPORTANCE_DEFAULT));
         PendingIntent open=PendingIntent.getActivity(c,0,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
-        m.notify(10,new Notification.Builder(c,"statuses").setSmallIcon(R.drawable.ic_gallery).setContentTitle("StatusKeeper").setContentText(count+localized.getString(R.string.ui_250)).setContentIntent(open).setAutoCancel(true).build());
+        m.notify(10,new Notification.Builder(c,"statuses").setSmallIcon(R.drawable.ic_gallery).setContentTitle("StatusSaveKit").setContentText(count+localized.getString(R.string.ui_250)).setContentIntent(open).setAutoCancel(true).build());
     }
 }

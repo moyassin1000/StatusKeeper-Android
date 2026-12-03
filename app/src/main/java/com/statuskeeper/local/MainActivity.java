@@ -220,7 +220,7 @@ public final class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(bars);
         grid.setNumColumns(prefs.getInt("gallery_shape",0)==2?1:Math.max(2, Math.min(4, prefs.getInt("grid_columns", 3))));
         progressBar.setProgressTintList(ColorStateList.valueOf(accentColor()));
-        ((ImageView)findViewById(R.id.headerLogo)).setImageTintList(ColorStateList.valueOf(dark ? Color.rgb(178,165,255) : accentColor()));
+
         ((ImageView)findViewById(R.id.emptyIcon)).setImageTintList(ColorStateList.valueOf(dark ? Color.rgb(178,165,255) : accentColor()));
         personalButton.setOnClickListener(v -> switchSource(false));
         businessButton.setOnClickListener(v -> switchSource(true));
@@ -344,7 +344,7 @@ public final class MainActivity extends Activity {
         for (StatusFile f : files) uris.add(f.uri);
         Intent intent = new Intent(Intent.ACTION_SEND_MULTIPLE).setType("*/*");
         intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
-        ClipData clip = ClipData.newRawUri("StatusKeeper", uris.get(0));
+        ClipData clip = ClipData.newRawUri("StatusSaveKit", uris.get(0));
         for (int i=1; i<uris.size(); i++) clip.addItem(new ClipData.Item(uris.get(i)));
         intent.setClipData(clip); intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try { startActivity(Intent.createChooser(intent, getString(R.string.ui_031))); }
@@ -609,9 +609,9 @@ public final class MainActivity extends Activity {
         settingsRow(group,R.drawable.ic_shield,getString(R.string.ui_134),getString(R.string.ui_135),()->settingsInfo(getString(R.string.ui_134),getString(R.string.ui_136)));
         group=settingsGroup(host,getString(R.string.ui_137));
         settingsRow(group,R.drawable.ic_share,getString(R.string.ui_138),getString(R.string.ui_139),()->{
-            Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusKeeper — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,getString(R.string.ui_138)));
+            Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusSaveKit — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,getString(R.string.ui_138)));
         });
-        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusKeeper V2.2",getString(R.string.ui_142)));
+        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusSaveKit V2.3",getString(R.string.ui_142)));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();

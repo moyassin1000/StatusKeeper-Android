@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ui_000" formatted="false">"مرحبًا بك في StatusKeeper"</string>
+    <string name="ui_000" formatted="false">"مرحبًا بك في StatusSaveKit"</string>
     <string name="ui_001" formatted="false">"١. افتح واتساب وشاهد الحالة.\n٢. اضغط ربط واتساب واسمح بمجلد Media.\n٣. ارجع للتطبيق واحفظ ما تريد بإذن صاحبه.\n\nملفاتك تظل على هاتفك."</string>
     <string name="ui_002" formatted="false">"فهمت"</string>
     <string name="ui_003" formatted="false">"انتظر انتهاء الحفظ"</string>
@@ -45,7 +45,7 @@
     <string name="ui_042" formatted="false">"إنشاء حالة نصية"</string>
     <string name="ui_043" formatted="false">"إنشاء QR"</string>
     <string name="ui_044" formatted="false">"قراءة QR من صورة"</string>
-    <string name="ui_045" formatted="false">"أدوات StatusKeeper"</string>
+    <string name="ui_045" formatted="false">"أدوات StatusSaveKit"</string>
     <string name="ui_046" formatted="false">"تعذر فتح منتقي الملفات"</string>
     <string name="ui_047" formatted="false">"الرابط أو النص"</string>
     <string name="ui_048" formatted="false">"اكتب الحالة"</string>
@@ -141,11 +141,11 @@
     <string name="ui_138" formatted="false">"مشاركة التطبيق"</string>
     <string name="ui_139" formatted="false">"رابط Google Play بعد النشر"</string>
     <string name="ui_140" formatted="false">"عن التطبيق"</string>
-    <string name="ui_141" formatted="false">"StatusKeeper V2.2 · نسخة تجريبية"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.3 · نسخة تجريبية"</string>
     <string name="ui_142" formatted="false">"حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."</string>
     <string name="ui_143" formatted="false">"ربط واتساب"</string>
     <string name="ui_144" formatted="false">"إعادة الربط"</string>
-    <string name="ui_145" formatted="false">"حافظ الحالات"</string>
+    <string name="ui_145" formatted="false">"StatusSaveKit"</string>
     <string name="ui_146" formatted="false">"المحفوظات"</string>
     <string name="ui_147" formatted="false">"المفضلة"</string>
     <string name="ui_148" formatted="false">"واتساب بيزنس"</string>

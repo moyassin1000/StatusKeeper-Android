@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4 preview (build 17)
+- Native animated launch: status ring, photo card, video card and save badge merge into the original launcher icon, followed by brand reveal and fade to Home.
+- Android 12+ platform splash theme; older versions use the same midnight launch background. Skip decorative animation if system animators are disabled, avoid replay when resuming an existing task, and cancel callbacks on lifecycle stop.
+- No new animation SDK, network access or permission; existing application ID, data and WhatsApp linking unchanged.
+
+
 ## 2.3 preview (build 16)
 - Rebrand as StatusSaveKit across launcher, localized UI, notifications and sharing.
 - New midnight-purple media/download vector icon, with no tint override in the header.

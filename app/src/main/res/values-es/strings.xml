@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Compartir aplicación"</string>
     <string name="ui_139" formatted="false">"Enlace de Google Play tras publicar"</string>
     <string name="ui_140" formatted="false">"Acerca de"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.3 · Vista previa"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.4 · Vista previa"</string>
     <string name="ui_142" formatted="false">"Gestor local independiente, no afiliado a WhatsApp. Versión de prueba."</string>
     <string name="ui_143" formatted="false">"Vincular WhatsApp"</string>
     <string name="ui_144" formatted="false">"Volver a vincular"</string>
@@ -286,4 +286,5 @@
     <string name="preview_no_audio">"Este vídeo no contiene audio"</string>
     <string name="preview_audio_saved">"Audio guardado en Music/StatusKeeper"</string>
     <string name="preview_video_saved">"Copia de vídeo recortada guardada"</string>
+    <string name="splash_tagline">Guarda. Edita. Comparte.</string>
 </resources>

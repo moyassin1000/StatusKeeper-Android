@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="AppThemeSplash" parent="AppThemeSplashBase">
+    <item name="android:windowSplashScreenBackground">#0D0929</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_logo</item>
+  </style>
+</resources>

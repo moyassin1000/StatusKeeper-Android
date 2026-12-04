@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"مشاركة التطبيق"</string>
     <string name="ui_139" formatted="false">"رابط Google Play بعد النشر"</string>
     <string name="ui_140" formatted="false">"عن التطبيق"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.4 · نسخة تجريبية"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.5 · نسخة تجريبية"</string>
     <string name="ui_142" formatted="false">"حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."</string>
     <string name="ui_143" formatted="false">"ربط واتساب"</string>
     <string name="ui_144" formatted="false">"إعادة الربط"</string>
@@ -287,4 +287,19 @@
     <string name="preview_audio_saved">"تم حفظ الصوت في Music/StatusKeeper"</string>
     <string name="preview_video_saved">"تم حفظ نسخة الفيديو المقصوصة"</string>
     <string name="splash_tagline">احفظ. عدّل. شارك.</string>
+    <string name="ads_group">"الإعلانات والخصوصية"</string>
+    <string name="ads_toggle">"الإعلانات التجريبية"</string>
+    <string name="ads_on">"مفعّلة (اختبار فقط)"</string>
+    <string name="ads_off">"متوقفة"</string>
+    <string name="ads_notice">"عند تفعيل إعلانات الاختبار يتصل Google AdMob وUMP بالإنترنت وقد يعالجان بيانات الجهاز وعنوان IP والتفاعل والتشخيص وخيارات الخصوصية. لا نرسل الصور أو الفيديو أو أسماء الملفات إلى خدمة الإعلانات. يمكنك إيقاف الاختبار من الإعدادات. حفظ الحالات يعمل دون إنترنت. لا توجد إعلانات ربحية أو مدفوعات في هذه النسخة."</string>
+    <string name="ads_enable">"تفعيل الاختبار"</string>
+    <string name="ads_privacy">"خيارات خصوصية الإعلانات"</string>
+    <string name="ads_privacy_hint">"إدارة خيارات Google عندما تكون متاحة"</string>
+    <string name="ads_privacy_unavailable">"خيارات الخصوصية غير متاحة الآن. فعّل الاختبار أو تحقق من الاتصال ثم حاول لاحقًا."</string>
+    <string name="ads_policy_title">"بيانات الإعلانات"</string>
+    <string name="ads_policy_hint">"اقرأ كيف يعمل الاختبار"</string>
+    <string name="ads_remove">"إزالة الإعلانات"</string>
+    <string name="ads_remove_future">"ميزة الشراء غير متاحة حاليًا. يمكنك إيقاف الإعلانات التجريبية مجانًا."</string>
+    <string name="ads_release_off">"الإعلانات غير مفعّلة في نسخة النشر الحالية."</string>
+    <string name="ads_label">"إعلان تجريبي"</string>
 </resources>

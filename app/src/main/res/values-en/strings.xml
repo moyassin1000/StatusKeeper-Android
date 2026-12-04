@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Share app"</string>
     <string name="ui_139" formatted="false">"Google Play link after publication"</string>
     <string name="ui_140" formatted="false">"About"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.4 · Preview"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.5 · Preview"</string>
     <string name="ui_142" formatted="false">"Independent local status manager, not affiliated with WhatsApp. This is a preview."</string>
     <string name="ui_143" formatted="false">"Link WhatsApp"</string>
     <string name="ui_144" formatted="false">"Relink"</string>
@@ -287,4 +287,19 @@
     <string name="preview_audio_saved">"Audio saved in Music/StatusKeeper"</string>
     <string name="preview_video_saved">"Trimmed video copy saved"</string>
     <string name="splash_tagline">Save. Edit. Share.</string>
+    <string name="ads_group">"Ads &amp; privacy"</string>
+    <string name="ads_toggle">"Test ads"</string>
+    <string name="ads_on">"On (test only)"</string>
+    <string name="ads_off">"Off"</string>
+    <string name="ads_notice">"When test ads are enabled, Google AdMob and UMP connect to the internet and may process device data, IP address, interactions, diagnostics and privacy choices. We do not send photos, videos or filenames to the ad service. You can turn test ads off in settings. Status saving works offline. There are no earning ads or payments in this version."</string>
+    <string name="ads_enable">"Enable test ads"</string>
+    <string name="ads_privacy">"Ad privacy options"</string>
+    <string name="ads_privacy_hint">"Manage Google choices when available"</string>
+    <string name="ads_privacy_unavailable">"Privacy options are not available now. Enable test ads or check your connection and try later."</string>
+    <string name="ads_policy_title">"Advertising data"</string>
+    <string name="ads_policy_hint">"Read how testing works"</string>
+    <string name="ads_remove">"Remove ads"</string>
+    <string name="ads_remove_future">"Purchases are not available yet. You can turn test ads off for free."</string>
+    <string name="ads_release_off">"Ads are disabled in the current release build."</string>
+    <string name="ads_label">"Test advertisement"</string>
 </resources>

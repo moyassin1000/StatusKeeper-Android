@@ -82,6 +82,7 @@ public final class MainActivity extends Activity {
     };
 
     private SharedPreferences prefs;
+    private AdsController ads;
     private boolean isBusiness;
     private boolean folderPickerOpen;
     private boolean attemptedLegacy;
@@ -161,6 +162,7 @@ public final class MainActivity extends Activity {
         dark = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         setTheme(dark ? R.style.AppThemeDark : R.style.AppTheme);
         setContentView(R.layout.activity_main);
+        ads=new AdsController(this,prefs,findViewById(R.id.adHost),findViewById(R.id.adSlot),findViewById(R.id.root));
         library = new LocalLibrary(this);
         isBusiness = prefs.getBoolean(PREF_SOURCE, false);
         detectInstalledSources();
@@ -274,9 +276,10 @@ public final class MainActivity extends Activity {
                 if(storedTree()==null && (personalInstalled||businessInstalled))startGuidedLink();
             }).setNegativeButton(getString(R.string.link_later),(d,w)->prefs.edit().putBoolean("onboarding_done",true).putBoolean("guided_link_v21",true).apply()).show();
     }
-    @Override protected void onPause(){foreground=false;super.onPause();}
+    @Override protected void onPause(){foreground=false;if(ads!=null)ads.pause();super.onPause();}
     @Override protected void onResume() {
         super.onResume(); foreground=true;
+        if(ads!=null){ads.resume();updateAds();}
         if (initialResume) { initialResume = false; return; }
         if (prefs != null && !batchRunning && saving.isEmpty()) {
             boolean previousSource = isBusiness;
@@ -285,6 +288,13 @@ public final class MainActivity extends Activity {
                 refreshAfterWhatsApp = false; loadStatuses();
             }
         }
+    }
+    @Override public void onWindowFocusChanged(boolean hasFocus){
+        super.onWindowFocusChanged(hasFocus);
+        if(ads!=null){ads.focus(hasFocus);updateAds();}
+    }
+    private void updateAds(){
+        if(ads!=null)ads.setContentEligible(page==0&&!visibleFiles.isEmpty()&&selected.isEmpty()&&!batchRunning&&saving.isEmpty()&&!folderPickerOpen&&prefs.getBoolean("onboarding_done",false));
     }
     private void setPage(int next) {
         if (batchRunning || !saving.isEmpty()) { toast(getString(R.string.ui_003)); return; }
@@ -607,11 +617,24 @@ public final class MainActivity extends Activity {
         group=settingsGroup(host,getString(R.string.ui_131));
         settingsRow(group,R.drawable.ic_shield,getString(R.string.ui_132),getString(R.string.ui_133),()->{screen.dismiss();startActivity(new Intent(this,VaultActivity.class));});
         settingsRow(group,R.drawable.ic_shield,getString(R.string.ui_134),getString(R.string.ui_135),()->settingsInfo(getString(R.string.ui_134),getString(R.string.ui_136)));
+        group=settingsGroup(host,getString(R.string.ads_group));
+        if(ads.available()){
+            boolean enabled=ads.enabled();
+            settingsRow(group,R.drawable.ic_info,getString(R.string.ads_toggle),getString(enabled?R.string.ads_on:R.string.ads_off),()->{
+                if(enabled){ads.setEnabled(false);screen.dismiss();settingsMenu();}
+                else new android.app.AlertDialog.Builder(this).setTitle(R.string.ads_toggle).setMessage(R.string.ads_notice)
+                    .setPositiveButton(R.string.ads_enable,(d,w)->{ads.setEnabled(true);screen.dismiss();updateAds();})
+                    .setNegativeButton(getString(R.string.ui_007),null).show();
+            });
+            settingsRow(group,R.drawable.ic_shield,getString(R.string.ads_privacy),getString(R.string.ads_privacy_hint),()->{screen.dismiss();ads.privacyOptions();});
+        }else settingsRow(group,R.drawable.ic_info,getString(R.string.ads_toggle),getString(R.string.ads_release_off),()->settingsInfo(getString(R.string.ads_toggle),getString(R.string.ads_release_off)));
+        settingsRow(group,R.drawable.ic_shield,getString(R.string.ads_policy_title),getString(R.string.ads_policy_hint),()->settingsInfo(getString(R.string.ads_policy_title),getString(R.string.ads_notice)));
+        settingsRow(group,R.drawable.ic_info,getString(R.string.ads_remove),getString(R.string.ads_remove_future),()->settingsInfo(getString(R.string.ads_remove),getString(R.string.ads_remove_future)));
         group=settingsGroup(host,getString(R.string.ui_137));
         settingsRow(group,R.drawable.ic_share,getString(R.string.ui_138),getString(R.string.ui_139),()->{
             Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusSaveKit — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,getString(R.string.ui_138)));
         });
-        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusSaveKit V2.4",getString(R.string.ui_142)));
+        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusSaveKit V2.5",getString(R.string.ui_142)));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();
@@ -640,6 +663,7 @@ public final class MainActivity extends Activity {
     }
 
     private void updateButtons() {
+        updateAds();
         personalButton.setVisibility(businessInstalled && !personalInstalled ? View.GONE : View.VISIBLE);
         businessButton.setVisibility(personalInstalled && !businessInstalled ? View.GONE : View.VISIBLE);
         paint(personalButton, !isBusiness);
@@ -971,6 +995,7 @@ public final class MainActivity extends Activity {
             for (StatusFile file : visibleFiles) if (!wasSaved(file)) { anyUnsaved = true; break; }
             saveAllButton.setEnabled(!batchRunning && saving.isEmpty() && anyUnsaved);
         }
+        updateAds();
         if (visibleFiles.isEmpty() && !allFiles.isEmpty()) {
             emptyText.setText(getString(R.string.ui_202));
         }
@@ -1266,6 +1291,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if(ads!=null)ads.destroy();
         scanGeneration.incrementAndGet();
         if(editor!=null)editor.cancel();
         io.shutdown();

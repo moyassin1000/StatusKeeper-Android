@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5 preview (build 18)
+- Optional Google adaptive test banner (debug only), disabled by default. UMP consent, privacy options, fail-closed on consent errors, hide on ineligible screens, no manual refresh loop.
+- Release has no ad SDK; no live ads, billing or fake entitlement. Added ad-free policy gate and tests, four-language settings, updated privacy and launch checklist.
+
+
 ## 2.4 preview (build 17)
 - Native animated launch: status ring, photo card, video card and save badge merge into the original launcher icon, followed by brand reveal and fade to Home.
 - Android 12+ platform splash theme; older versions use the same midnight launch background. Skip decorative animation if system animators are disabled, avoid replay when resuming an existing task, and cancel callbacks on lifecycle stop.

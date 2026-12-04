@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Partager l\'application"</string>
     <string name="ui_139" formatted="false">"Lien Google Play après publication"</string>
     <string name="ui_140" formatted="false">"À propos"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.4 · Aperçu"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.5 · Aperçu"</string>
     <string name="ui_142" formatted="false">"Gestionnaire local indépendant, non affilié à WhatsApp. Version d\'essai."</string>
     <string name="ui_143" formatted="false">"Associer WhatsApp"</string>
     <string name="ui_144" formatted="false">"Réassocier"</string>
@@ -287,4 +287,19 @@
     <string name="preview_audio_saved">"Audio enregistré dans Music/StatusKeeper"</string>
     <string name="preview_video_saved">"Copie vidéo recadrée enregistrée"</string>
     <string name="splash_tagline">Enregistrez. Modifiez. Partagez.</string>
+    <string name="ads_group">"Publicité et confidentialité"</string>
+    <string name="ads_toggle">"Annonces de test"</string>
+    <string name="ads_on">"Activées (test uniquement)"</string>
+    <string name="ads_off">"Désactivées"</string>
+    <string name="ads_notice">"Si les annonces de test sont activées, Google AdMob et UMP se connectent à Internet et peuvent traiter les données de l’appareil, l’adresse IP, les interactions, les diagnostics et les choix de confidentialité. Nous n’envoyons ni photos, ni vidéos, ni noms de fichiers au service publicitaire. Désactivez le test dans les paramètres. La sauvegarde fonctionne hors ligne. Aucune publicité rémunérée ni aucun paiement."</string>
+    <string name="ads_enable">"Activer le test"</string>
+    <string name="ads_privacy">"Confidentialité des annonces"</string>
+    <string name="ads_privacy_hint">"Gérer les choix Google si disponibles"</string>
+    <string name="ads_privacy_unavailable">"Options indisponibles. Activez le test ou vérifiez votre connexion et réessayez."</string>
+    <string name="ads_policy_title">"Données publicitaires"</string>
+    <string name="ads_policy_hint">"Fonctionnement du test"</string>
+    <string name="ads_remove">"Supprimer les annonces"</string>
+    <string name="ads_remove_future">"Achats indisponibles pour le moment. Désactivez les tests gratuitement."</string>
+    <string name="ads_release_off">"Annonces désactivées dans la version de publication actuelle."</string>
+    <string name="ads_label">"Annonce de test"</string>
 </resources>

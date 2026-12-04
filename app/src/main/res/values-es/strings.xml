@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Compartir aplicación"</string>
     <string name="ui_139" formatted="false">"Enlace de Google Play tras publicar"</string>
     <string name="ui_140" formatted="false">"Acerca de"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.4 · Vista previa"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.5 · Vista previa"</string>
     <string name="ui_142" formatted="false">"Gestor local independiente, no afiliado a WhatsApp. Versión de prueba."</string>
     <string name="ui_143" formatted="false">"Vincular WhatsApp"</string>
     <string name="ui_144" formatted="false">"Volver a vincular"</string>
@@ -287,4 +287,19 @@
     <string name="preview_audio_saved">"Audio guardado en Music/StatusKeeper"</string>
     <string name="preview_video_saved">"Copia de vídeo recortada guardada"</string>
     <string name="splash_tagline">Guarda. Edita. Comparte.</string>
+    <string name="ads_group">"Anuncios y privacidad"</string>
+    <string name="ads_toggle">"Anuncios de prueba"</string>
+    <string name="ads_on">"Activados (solo prueba)"</string>
+    <string name="ads_off">"Desactivados"</string>
+    <string name="ads_notice">"Al activar anuncios de prueba, Google AdMob y UMP se conectan a Internet y pueden tratar datos del dispositivo, IP, interacciones, diagnósticos y preferencias de privacidad. No enviamos fotos, vídeos ni nombres de archivos al servicio publicitario. Puedes desactivar las pruebas en ajustes. El guardado funciona sin conexión. No hay anuncios remunerados ni pagos."</string>
+    <string name="ads_enable">"Activar prueba"</string>
+    <string name="ads_privacy">"Privacidad de anuncios"</string>
+    <string name="ads_privacy_hint">"Gestionar las opciones de Google cuando estén disponibles"</string>
+    <string name="ads_privacy_unavailable">"Opciones no disponibles. Activa la prueba o comprueba la conexión e inténtalo después."</string>
+    <string name="ads_policy_title">"Datos publicitarios"</string>
+    <string name="ads_policy_hint">"Cómo funciona la prueba"</string>
+    <string name="ads_remove">"Quitar anuncios"</string>
+    <string name="ads_remove_future">"Las compras aún no están disponibles. Desactiva los anuncios de prueba gratis."</string>
+    <string name="ads_release_off">"Anuncios desactivados en la versión de publicación actual."</string>
+    <string name="ads_label">"Anuncio de prueba"</string>
 </resources>

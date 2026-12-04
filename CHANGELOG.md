@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6 preview (build 19)
+- Opt-in rewarded test ad for bulk save plus automatic opening of saved library. All existing free saving remains available; no ads on individual saves. Consent-gated preload, one-use cache, 2-minute process cooldown, skip and failure handling. Release still SDK-free.
+
+
 ## 2.5 preview (build 18)
 - Optional Google adaptive test banner (debug only), disabled by default. UMP consent, privacy options, fail-closed on consent errors, hide on ineligible screens, no manual refresh loop.
 - Release has no ad SDK; no live ads, billing or fake entitlement. Added ad-free policy gate and tests, four-language settings, updated privacy and launch checklist.

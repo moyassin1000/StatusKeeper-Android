@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"مشاركة التطبيق"</string>
     <string name="ui_139" formatted="false">"رابط Google Play بعد النشر"</string>
     <string name="ui_140" formatted="false">"عن التطبيق"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.5 · نسخة تجريبية"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.6 · نسخة تجريبية"</string>
     <string name="ui_142" formatted="false">"حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."</string>
     <string name="ui_143" formatted="false">"ربط واتساب"</string>
     <string name="ui_144" formatted="false">"إعادة الربط"</string>
@@ -302,4 +302,10 @@
     <string name="ads_remove_future">"ميزة الشراء غير متاحة حاليًا. يمكنك إيقاف الإعلانات التجريبية مجانًا."</string>
     <string name="ads_release_off">"الإعلانات غير مفعّلة في نسخة النشر الحالية."</string>
     <string name="ads_label">"إعلان تجريبي"</string>
+    <string name="reward_title">حفظ الحالات المحددة</string>
+    <string name="reward_message">حفظ %1$d ملفات. يمكنك الحفظ مجانًا بدون إعلان، أو مشاهدة إعلان تجريبي لحفظ الملفات وفتح المحفوظات تلقائيًا بعد اكتماله. إذا تعذر عرض الإعلان سيتم الحفظ العادي.</string>
+    <string name="reward_watch">شاهد الإعلان وافتح المحفوظات بعد الحفظ</string>
+    <string name="reward_free">حفظ بدون إعلان</string>
+    <string name="reward_fallback">الإعلان غير متاح، سيتم الحفظ العادي.</string>
+    <string name="reward_skipped">تم تخطي الإعلان. يمكنك الحفظ بدون إعلان.</string>
 </resources>

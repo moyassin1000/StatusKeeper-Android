@@ -13,5 +13,7 @@ final class AdsController {
  void pause(){}
  void focus(boolean focused){}
  void privacyOptions(){}
+ boolean rewardReady(){return false;}
+ void showRewarded(java.util.function.IntConsumer callback){callback.accept(RewardFlow.UNAVAILABLE);}
  void destroy(){}
 }

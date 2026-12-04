@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Partager l\'application"</string>
     <string name="ui_139" formatted="false">"Lien Google Play après publication"</string>
     <string name="ui_140" formatted="false">"À propos"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.5 · Aperçu"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.6 · Aperçu"</string>
     <string name="ui_142" formatted="false">"Gestionnaire local indépendant, non affilié à WhatsApp. Version d\'essai."</string>
     <string name="ui_143" formatted="false">"Associer WhatsApp"</string>
     <string name="ui_144" formatted="false">"Réassocier"</string>
@@ -302,4 +302,10 @@
     <string name="ads_remove_future">"Achats indisponibles pour le moment. Désactivez les tests gratuitement."</string>
     <string name="ads_release_off">"Annonces désactivées dans la version de publication actuelle."</string>
     <string name="ads_label">"Annonce de test"</string>
+    <string name="reward_title">Enregistrer les statuts sélectionnés</string>
+    <string name="reward_message">Enregistrez %1$d fichiers. Enregistrez sans publicité ou regardez une annonce de test pour enregistrer et ouvrir automatiquement la bibliothèque. Si elle est indisponible, enregistrement normal.</string>
+    <string name="reward_watch">Voir une annonce, enregistrer et ouvrir</string>
+    <string name="reward_free">Enregistrer sans publicité</string>
+    <string name="reward_fallback">Annonce indisponible, enregistrement normal.</string>
+    <string name="reward_skipped">Annonce ignorée. Enregistrement sans publicité disponible.</string>
 </resources>

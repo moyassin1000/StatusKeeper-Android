@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Share app"</string>
     <string name="ui_139" formatted="false">"Google Play link after publication"</string>
     <string name="ui_140" formatted="false">"About"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.5 · Preview"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.6 · Preview"</string>
     <string name="ui_142" formatted="false">"Independent local status manager, not affiliated with WhatsApp. This is a preview."</string>
     <string name="ui_143" formatted="false">"Link WhatsApp"</string>
     <string name="ui_144" formatted="false">"Relink"</string>
@@ -302,4 +302,10 @@
     <string name="ads_remove_future">"Purchases are not available yet. You can turn test ads off for free."</string>
     <string name="ads_release_off">"Ads are disabled in the current release build."</string>
     <string name="ads_label">"Test advertisement"</string>
+    <string name="reward_title">Save selected statuses</string>
+    <string name="reward_message">Save %1$d files. Save without an ad, or watch a test ad to save and automatically open the saved library after completion. If the ad cannot show, normal saving is used.</string>
+    <string name="reward_watch">Watch ad, save and open library</string>
+    <string name="reward_free">Save without ad</string>
+    <string name="reward_fallback">Ad unavailable; saving normally.</string>
+    <string name="reward_skipped">Ad skipped. You can save without an ad.</string>
 </resources>

@@ -8,6 +8,10 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 import com.google.android.gms.ads.AdListener;
+import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.rewarded.RewardedAd;
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
@@ -21,6 +25,11 @@ import com.google.android.ump.UserMessagingPlatform;
 final class AdsController {
     private static final String TEST_BANNER="ca-app-pub-3940256099942544/9214589741";
     private static final String OPT_IN="test_ads_enabled";
+    private static final String TEST_REWARDED="ca-app-pub-3940256099942544/5224354917";
+    private static long nextRewardShow;
+    private long rewardLoadedAt,rewardRetryAt;
+    private RewardedAd rewarded;
+    private boolean rewardLoading,rewardShowing;
     private final Activity activity;
     private final SharedPreferences prefs;
     private final View host,root;
@@ -45,6 +54,7 @@ final class AdsController {
     void setEnabled(boolean enabled){
         prefs.edit().putBoolean(OPT_IN,enabled).apply();
         generation++;consentBusy=false;consentUpdated=false;formPending=false;privacyPending=false;retryAfter=0;
+        rewarded=null;rewardLoading=false;rewardRetryAt=0;
         if(!enabled)dropBanner();
         refresh();
     }
@@ -56,7 +66,9 @@ final class AdsController {
     private boolean surface(){return resumed&&focused&&eligible;}
     private void refresh(){
         if(!active())return;
+        if(rewardShowing){hide();return;}
         if(!enabled()){
+            rewarded=null;
             dropBanner();
             return;
         }
@@ -95,6 +107,7 @@ final class AdsController {
             }
             return;
         }
+        preloadRewarded();
         int pixels=root.getWidth()-root.getPaddingLeft()-root.getPaddingRight();
         int width=(int)(pixels/activity.getResources().getDisplayMetrics().density);
         int height=(int)(root.getHeight()/activity.getResources().getDisplayMetrics().density);
@@ -147,7 +160,7 @@ final class AdsController {
     }
     private void showPrivacyForm(){
         if(consentBusy)return;
-        dropBanner();consentBusy=true;
+        dropBanner();rewarded=null;rewardLoading=false;generation++;consentBusy=true;
         int token=generation;
         try{
             UserMessagingPlatform.showPrivacyOptionsForm(activity,error->{
@@ -160,6 +173,53 @@ final class AdsController {
                 refresh();
             });
         }catch(RuntimeException e){consentBusy=false;consentUpdated=false;retryAfter=SystemClock.elapsedRealtime()+60000;}
+    }
+    private boolean rewardAllowed(){
+        return active()&&enabled()&&initialized&&consentUpdated&&!consentBusy&&!formPending&&!privacyPending&&consent!=null&&consent.canRequestAds();
+    }
+    boolean rewardReady(){
+        return rewardAllowed()&&!rewardShowing&&RewardFlow.ready(rewarded!=null,rewardLoadedAt,SystemClock.elapsedRealtime(),nextRewardShow);
+    }
+    private void preloadRewarded(){
+        long now=SystemClock.elapsedRealtime();
+        if(!rewardAllowed()||rewardLoading||rewardShowing||now<rewardRetryAt||now<nextRewardShow)return;
+        if(rewarded!=null&&now-rewardLoadedAt<RewardFlow.MAX_AGE_MS)return;
+        rewarded=null;rewardLoading=true;
+        int token=generation;
+        try{
+            RewardedAd.load(activity,TEST_REWARDED,new AdRequest.Builder().build(),new RewardedAdLoadCallback(){
+                @Override public void onAdLoaded(RewardedAd ad){
+                    if(!active()||token!=generation)return;
+                    rewardLoading=false;
+                    if(rewardAllowed()){rewarded=ad;rewardLoadedAt=SystemClock.elapsedRealtime();}
+                }
+                @Override public void onAdFailedToLoad(LoadAdError error){
+                    if(!active()||token!=generation)return;
+                    rewardLoading=false;rewardRetryAt=SystemClock.elapsedRealtime()+60000L;
+                }
+            });
+        }catch(RuntimeException ex){rewardLoading=false;rewardRetryAt=now+60000L;}
+    }
+    void showRewarded(java.util.function.IntConsumer callback){
+        if(!rewardReady()||!resumed){callback.accept(RewardFlow.UNAVAILABLE);return;}
+        RewardedAd ad=rewarded;rewarded=null;rewardShowing=true;hide();
+        nextRewardShow=SystemClock.elapsedRealtime()+RewardFlow.COOLDOWN_MS;
+        RewardFlow.Session session=new RewardFlow.Session();
+        final int token=generation;
+        java.util.function.IntConsumer finish=result->{
+            if(!session.finish())return;
+            rewardShowing=false;
+            if(!active()||token!=generation)return;
+            callback.accept(result);
+            refresh();
+        };
+        try{
+            ad.setFullScreenContentCallback(new FullScreenContentCallback(){
+                @Override public void onAdDismissedFullScreenContent(){finish.accept(session.result());}
+                @Override public void onAdFailedToShowFullScreenContent(AdError error){finish.accept(RewardFlow.UNAVAILABLE);}
+            });
+            ad.show(activity,reward->session.earn());
+        }catch(RuntimeException e){finish.accept(RewardFlow.UNAVAILABLE);}
     }
     private void requestBanner(int width){
         AdView ad=new AdView(activity);
@@ -190,6 +250,6 @@ final class AdsController {
         loaded=false;playing=false;bannerWidth=0;
     }
     void destroy(){
-        alive=false;generation++;root.removeCallbacks(layoutCheck);root.removeOnLayoutChangeListener(layoutListener);dropBanner();
+        alive=false;generation++;rewarded=null;root.removeCallbacks(layoutCheck);root.removeOnLayoutChangeListener(layoutListener);dropBanner();
     }
 }

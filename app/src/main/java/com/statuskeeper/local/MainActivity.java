@@ -344,7 +344,7 @@ public final class MainActivity extends Activity {
             .setItems(new String[]{getString(R.string.ui_026), getString(R.string.ui_027), getString(R.string.ui_028), getString(R.string.ui_029)}, (d, which) -> {
                 if (which == 0) { for (StatusFile f : visibleFiles) selected.add(f.uri.toString()); applyFilter(); }
                 else if (which == 1) { selected.clear(); applyFilter(); }
-                else if (which == 2 && page == 0) saveBatch(selection());
+                else if (which == 2 && page == 0) offerBatch(selection());
                 else if (which == 3) shareMany(selection());
             }).show();
     }
@@ -634,7 +634,7 @@ public final class MainActivity extends Activity {
         settingsRow(group,R.drawable.ic_share,getString(R.string.ui_138),getString(R.string.ui_139),()->{
             Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusSaveKit — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,getString(R.string.ui_138)));
         });
-        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusSaveKit V2.5",getString(R.string.ui_142)));
+        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusSaveKit V2.6",getString(R.string.ui_142)));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();
@@ -1032,12 +1032,42 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private void saveVisible() { saveBatch(selected.isEmpty()?new ArrayList<>(visibleFiles):selection()); }
-    private void saveBatch(ArrayList<StatusFile> files) {
+    private void saveVisible() { offerBatch(selected.isEmpty()?new ArrayList<>(visibleFiles):selection()); }
+    // Preserve the existing free bulk action. Reward is the optional automatic library opening.
+    private void offerBatch(ArrayList<StatusFile> files){
+        if(page!=0||batchRunning||!saving.isEmpty()||files.isEmpty())return;
+        ArrayList<StatusFile> pending=new ArrayList<>();
+        for(StatusFile f:files)if(!wasSaved(f))pending.add(f);
+        if(pending.size()<2||ads==null||!ads.rewardReady()){saveBatch(files);return;}
+        final boolean source=isBusiness;
+        final Uri tree=storedTree();
+        new android.app.AlertDialog.Builder(this).setTitle(R.string.reward_title)
+            .setMessage(getString(R.string.reward_message,pending.size()))
+            .setPositiveButton(R.string.reward_watch,(d,w)->{
+                d.dismiss();
+                findViewById(R.id.root).post(()->{
+                    if(!sameBatchSource(source,tree))return;
+                    ads.showRewarded(result->{
+                        if(!sameBatchSource(source,tree))return;
+                        if(result==RewardFlow.EARNED)saveBatch(pending,true);
+                        else if(result==RewardFlow.UNAVAILABLE){toast(getString(R.string.reward_fallback));saveBatch(pending);}
+                        else toast(getString(R.string.reward_skipped));
+                    });
+                });
+            })
+            .setNegativeButton(R.string.reward_free,(d,w)->{if(sameBatchSource(source,tree))saveBatch(pending);})
+            .setNeutralButton(R.string.ui_007,null).show();
+    }
+    private boolean sameBatchSource(boolean source,Uri tree){
+        return !isFinishing()&&!isDestroyed()&&page==0&&!batchRunning&&saving.isEmpty()&&source==isBusiness&&java.util.Objects.equals(tree,storedTree());
+    }
+    private void saveBatch(ArrayList<StatusFile> files) {saveBatch(files,false);}
+    private void saveBatch(ArrayList<StatusFile> files,boolean openSaved) {
         if (page != 0 || batchRunning || !saving.isEmpty() || files.isEmpty()) return;
         cancelBatch = false;
         cancelButton.setVisibility(View.VISIBLE);
         batchRunning = true;
+        updateAds();
         saveAllButton.setEnabled(false);
         progressBar.setVisibility(View.VISIBLE);
         progressBar.setMax(files.size());
@@ -1070,6 +1100,7 @@ public final class MainActivity extends Activity {
                 applyFilter();
                 if(ok>0)saveHaptic();
                 toast(getString(R.string.ui_207) + ok + getString(R.string.ui_208) + old + getString(R.string.ui_209) + bad);
+                if(openSaved&&ok>0&&!cancelBatch&&foreground&&page==0)setPage(1);
             });
         });
     }

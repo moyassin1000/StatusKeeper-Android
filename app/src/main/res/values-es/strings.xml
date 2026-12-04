@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Compartir aplicación"</string>
     <string name="ui_139" formatted="false">"Enlace de Google Play tras publicar"</string>
     <string name="ui_140" formatted="false">"Acerca de"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.5 · Vista previa"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.6 · Vista previa"</string>
     <string name="ui_142" formatted="false">"Gestor local independiente, no afiliado a WhatsApp. Versión de prueba."</string>
     <string name="ui_143" formatted="false">"Vincular WhatsApp"</string>
     <string name="ui_144" formatted="false">"Volver a vincular"</string>
@@ -302,4 +302,10 @@
     <string name="ads_remove_future">"Las compras aún no están disponibles. Desactiva los anuncios de prueba gratis."</string>
     <string name="ads_release_off">"Anuncios desactivados en la versión de publicación actual."</string>
     <string name="ads_label">"Anuncio de prueba"</string>
+    <string name="reward_title">Guardar estados seleccionados</string>
+    <string name="reward_message">Guarda %1$d archivos sin anuncios o mira un anuncio de prueba para guardar y abrir la biblioteca automáticamente. Si no está disponible, se guardarán normalmente.</string>
+    <string name="reward_watch">Ver anuncio, guardar y abrir biblioteca</string>
+    <string name="reward_free">Guardar sin anuncio</string>
+    <string name="reward_fallback">Anuncio no disponible. Guardado normal.</string>
+    <string name="reward_skipped">Anuncio omitido. Puedes guardar sin anuncio.</string>
 </resources>

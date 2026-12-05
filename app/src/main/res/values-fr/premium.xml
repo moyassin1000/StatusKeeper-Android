@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_title">Aperçu Premium</string>
+    <string name="premium_options">Réglages de l’aperçu Premium</string>
+    <string name="premium_preview_short">Simulation gratuite sans paiement</string>
+    <string name="premium_preview_notice">Version de test sans abonnement ni paiement réel. Testez les restrictions ; les fichiers existants restent accessibles.</string>
+    <string name="premium_locked_preview">Fonction Premium en mode test. Aucun achat réel disponible.</string>
+    <string name="premium_off">Désactiver l’aperçu (tout gratuit)</string>
+    <string name="premium_free">Simuler un utilisateur gratuit</string>
+    <string name="premium_simulated">Simuler un abonné Premium</string>
+    <string name="premium_sync">Actualiser les règles depuis GitHub</string>
+    <string name="premium_sync_ok">Règles de test actualisées</string>
+    <string name="premium_sync_failed">Échec ; règles précédentes conservées</string>
+</resources>

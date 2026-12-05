@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_title">Vista previa Premium</string>
+    <string name="premium_options">Ajustes de vista previa Premium</string>
+    <string name="premium_preview_short">Simulación gratuita sin pago</string>
+    <string name="premium_preview_notice">Versión de prueba sin suscripción ni pago real. Prueba los bloqueos; los archivos existentes siguen accesibles.</string>
+    <string name="premium_locked_preview">Función Premium en modo de prueba. No hay compras reales.</string>
+    <string name="premium_off">Desactivar vista previa (todo gratis)</string>
+    <string name="premium_free">Simular usuario gratuito</string>
+    <string name="premium_simulated">Simular suscriptor Premium</string>
+    <string name="premium_sync">Actualizar reglas desde GitHub</string>
+    <string name="premium_sync_ok">Reglas de prueba actualizadas</string>
+    <string name="premium_sync_failed">Error; se conservaron las reglas anteriores</string>
+</resources>

@@ -207,7 +207,7 @@ public final class StatusWorker extends Worker {
     @NonNull @Override public Result doWork(){
         Context c=getApplicationContext();SharedPreferences p=c.getSharedPreferences(PREF,Context.MODE_PRIVATE);
         if(!p.getBoolean("background_scan",false))return Result.success();
-        boolean auto=p.getBoolean("auto_save",false),notify=p.getBoolean("status_alerts",false);
+        boolean auto=PremiumAccess.allowed(c,PremiumPolicy.Feature.AUTO_SAVE)&&p.getBoolean("auto_save",false),notify=p.getBoolean("status_alerts",false);
         if(!auto&&!notify)return Result.success();
         long deadline=SystemClock.elapsedRealtime()+6*60*1000L;
         int fresh=0,copies=0;
@@ -225,8 +225,8 @@ public final class StatusWorker extends Worker {
                     List<Entry> entries=children(c.getContentResolver(),tree,folder);ArrayList<String> keys=new ArrayList<>();
                     for(Entry e:entries){if(e.directory()||(!e.image()&&!e.video()))continue;Uri uri=DocumentsContract.buildDocumentUriUsingTree(tree,e.id);
                         String fingerprint="saved_"+uri+"|"+e.modified+"|"+e.size;keys.add(fingerprint);
-                        if(auto&&p.getBoolean("auto_save",false)&&copies<30&&e.size<=100*1024*1024L&&SystemClock.elapsedRealtime()<deadline&&!isStopped()&&!lib.contains(fingerprint)){
-                            try{copies++;save(c,lib,uri,fingerprint,e.mediaType(),e.extension(),e.video(),e.size,true,e.name,null,()->isStopped()||!p.getBoolean("background_scan",false)||!p.getBoolean("auto_save",false)||SystemClock.elapsedRealtime()>=deadline);}catch(IOException ignored){}
+                        if(auto&&PremiumAccess.allowed(c,PremiumPolicy.Feature.AUTO_SAVE)&&p.getBoolean("auto_save",false)&&copies<30&&e.size<=100*1024*1024L&&SystemClock.elapsedRealtime()<deadline&&!isStopped()&&!lib.contains(fingerprint)){
+                            try{copies++;save(c,lib,uri,fingerprint,e.mediaType(),e.extension(),e.video(),e.size,true,e.name,null,()->isStopped()||!p.getBoolean("background_scan",false)||!p.getBoolean("auto_save",false)||!PremiumAccess.allowed(c,PremiumPolicy.Feature.AUTO_SAVE)||SystemClock.elapsedRealtime()>=deadline);}catch(IOException ignored){}
                         }
                     }
                     fresh+=newCount(p,business,keys);

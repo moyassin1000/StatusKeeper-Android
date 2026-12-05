@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_title">Premium preview</string>
+    <string name="premium_options">Premium preview settings</string>
+    <string name="premium_preview_short">Free simulation, no payment</string>
+    <string name="premium_preview_notice">This is a test preview. No real subscription or payment. Try feature locks; existing files remain accessible.</string>
+    <string name="premium_locked_preview">This feature requires Premium in preview mode. Real purchases are unavailable.</string>
+    <string name="premium_off">Preview off (all features free)</string>
+    <string name="premium_free">Simulate free user</string>
+    <string name="premium_simulated">Simulate Premium subscriber</string>
+    <string name="premium_sync">Refresh feature rules from GitHub</string>
+    <string name="premium_sync_ok">Preview rules updated</string>
+    <string name="premium_sync_failed">Update failed; previous rules retained</string>
+</resources>

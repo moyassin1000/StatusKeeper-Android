@@ -290,6 +290,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume(); foreground=true;
         if(billing!=null)billing.resume();
+        refreshPremiumLabel();
         if(ads!=null){ads.resume();updateAds();}
         if(!recoveryQueued){recoveryQueued=true;io.execute(()->{try{StatusWorker.recover(this,library,()->destroyed);}catch(Exception ignored){}});}
         if (initialResume) { initialResume = false; return; }
@@ -391,6 +392,7 @@ public final class MainActivity extends Activity {
     private MediaEditor editor;
 
     private void exportPreviewVideo(Uri uri,boolean audio,long start,long end){
+        if(!PremiumAccess.require(this,audio?PremiumPolicy.Feature.AUDIO_EXPORT:PremiumPolicy.Feature.VIDEO_TRIM))return;
         if(editor!=null){toast(getString(R.string.ui_072));return;}
         editor=new MediaEditor(this,library);
         editor.export(uri,audio,start,end,()->{
@@ -419,7 +421,10 @@ public final class MainActivity extends Activity {
             lengthLabel.setText(getString(R.string.preview_duration)+" "+previewTime(Math.max(0,end.getProgress()-start.getProgress())));
         };
         trim.setVisibility(View.VISIBLE);audio.setVisibility(View.VISIBLE);
+        trim.setText(PremiumAccess.mark(this,trim.getText().toString(),PremiumPolicy.Feature.VIDEO_TRIM));
+        audio.setText(PremiumAccess.mark(this,audio.getText().toString(),PremiumPolicy.Feature.AUDIO_EXPORT));
         trim.setOnClickListener(v->{
+            if(!PremiumAccess.require(this,PremiumPolicy.Feature.VIDEO_TRIM))return;
             if(panel.getVisibility()==View.VISIBLE){panel.setVisibility(View.GONE);return;}
             int duration=video.getDuration();
             if(duration<=0){toast(getString(R.string.ui_244));return;}
@@ -445,6 +450,7 @@ public final class MainActivity extends Activity {
             video.pause();exportPreviewVideo(file.uri,false,from,to);
         });
         audio.setOnClickListener(v->{
+            if(!PremiumAccess.require(this,PremiumPolicy.Feature.AUDIO_EXPORT))return;
             video.pause();
             new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_041))
                 .setMessage(getString(R.string.preview_audio_notice))
@@ -615,11 +621,12 @@ public final class MainActivity extends Activity {
                 .setNegativeButton(getString(R.string.ui_007),null).show();
         });
         boolean autoSave=prefs.getBoolean("auto_save",false);
-        settingsRow(group,R.drawable.ic_folder,getString(R.string.ui_111),autoSave?getString(R.string.ui_112):getString(R.string.ui_107),()->{
+        settingsRow(group,R.drawable.ic_folder,PremiumAccess.mark(this,getString(R.string.ui_111),PremiumPolicy.Feature.AUTO_SAVE),autoSave?getString(R.string.ui_112):getString(R.string.ui_107),()->{
             if(autoSave){prefs.edit().putBoolean("auto_save",false).apply();screen.dismiss();settingsMenu();}
+            else if(!PremiumAccess.require(this,PremiumPolicy.Feature.AUTO_SAVE))return;
             else new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_113))
                 .setMessage(getString(R.string.ui_114))
-                .setPositiveButton(getString(R.string.ui_110),(d,w)->{prefs.edit().putBoolean("auto_save",true).apply();screen.dismiss();loadStatuses();})
+                .setPositiveButton(getString(R.string.ui_110),(d,w)->{if(!PremiumAccess.require(this,PremiumPolicy.Feature.AUTO_SAVE))return;prefs.edit().putBoolean("auto_save",true).apply();screen.dismiss();loadStatuses();})
                 .setNegativeButton(getString(R.string.ui_007),null).show();
         });
         boolean alerts=prefs.getBoolean("status_alerts",false);
@@ -645,6 +652,10 @@ public final class MainActivity extends Activity {
         group=settingsGroup(host,getString(R.string.ui_131));
         settingsRow(group,R.drawable.ic_shield,getString(R.string.ui_132),getString(R.string.ui_133),()->{screen.dismiss();startActivity(new Intent(this,VaultActivity.class));});
         settingsRow(group,R.drawable.ic_shield,getString(R.string.ui_134),getString(R.string.ui_135),()->settingsInfo(getString(R.string.ui_134),getString(R.string.ui_136)));
+        if(BuildConfig.DEBUG){
+            group=settingsGroup(host,getString(R.string.premium_title));
+            settingsRow(group,R.drawable.ic_shield,getString(R.string.premium_options),getString(R.string.premium_preview_short),()->{screen.dismiss();PremiumAccess.show(this,()->{refreshPremiumLabel();settingsMenu();});});
+        }
         group=settingsGroup(host,getString(R.string.ads_group));
         if(ads.available()){
             boolean enabled=ads.enabled();
@@ -662,7 +673,7 @@ public final class MainActivity extends Activity {
         settingsRow(group,R.drawable.ic_share,getString(R.string.ui_138),getString(R.string.ui_139),()->{
             Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusSaveKit — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,getString(R.string.ui_138)));
         });
-        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusSaveKit V2.9.1",getString(R.string.ui_142)));
+        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusSaveKit V3.0.0",getString(R.string.ui_142)));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();
@@ -940,7 +951,7 @@ public final class MainActivity extends Activity {
                     ArrayList<String> fingerprints=new ArrayList<>();for(StatusFile file:result)fingerprints.add(file.fingerprint());
                     int fresh=StatusWorker.newCount(prefs,sourceBusiness,fingerprints);
                     if(fresh>0 && prefs.getBoolean("status_alerts",false))notifyNewStatuses(fresh);
-                    if(prefs.getBoolean("auto_save",false) && !batchRunning && saving.isEmpty()){
+                    if(PremiumAccess.allowed(this,PremiumPolicy.Feature.AUTO_SAVE) && prefs.getBoolean("auto_save",false) && !batchRunning && saving.isEmpty()){
                         ArrayList<StatusFile> pending=new ArrayList<>();for(StatusFile file:result)if(!wasSaved(file))pending.add(file);
                         if(!pending.isEmpty())saveBatch(pending,false,true);
                     }
@@ -1106,12 +1117,14 @@ public final class MainActivity extends Activity {
             }).setNegativeButton(R.string.ui_007,null).show();
     }
 
+    private void refreshPremiumLabel(){if(saveAllButton==null)return;String label=saveAllButton.getText().toString().replaceFirst("^🔒 ","");saveAllButton.setText(PremiumAccess.mark(this,label,PremiumPolicy.Feature.BULK_SAVE));}
     private void saveVisible() { offerBatch(selected.isEmpty()?new ArrayList<>(visibleFiles):selection()); }
     // Preserve the existing free bulk action. Reward is the optional automatic library opening.
     private void offerBatch(ArrayList<StatusFile> files){
         if(page!=0||batchRunning||!saving.isEmpty()||files.isEmpty())return;
         ArrayList<StatusFile> pending=new ArrayList<>();
         for(StatusFile f:files)if(!wasSaved(f))pending.add(f);
+        if(pending.size()>1&&!PremiumAccess.require(this,PremiumPolicy.Feature.BULK_SAVE))return;
         if(pending.size()<2||ads==null||!ads.rewardReady()){saveBatch(files);return;}
         final boolean source=isBusiness;
         final Uri tree=storedTree();
@@ -1139,6 +1152,8 @@ public final class MainActivity extends Activity {
     private void saveBatch(ArrayList<StatusFile> files,boolean openSaved){saveBatch(files,openSaved,false);}
     private void saveBatch(ArrayList<StatusFile> files,boolean openSaved,boolean automatic) {
         if (page != 0 || batchRunning || !saving.isEmpty() || files.isEmpty()) return;
+        if(automatic&&!PremiumAccess.allowed(this,PremiumPolicy.Feature.AUTO_SAVE))return;
+        if(!automatic){int count=0;for(StatusFile f:files)if(!wasSaved(f))count++;if(count>1&&!PremiumAccess.require(this,PremiumPolicy.Feature.BULK_SAVE))return;}
         cancelBatch = false;
         cancelButton.setVisibility(View.VISIBLE);
         batchRunning = true;
@@ -1153,7 +1168,7 @@ public final class MainActivity extends Activity {
             for (int i = 0; i < files.size() && !cancelBatch&&!destroyed; i++) {
                 StatusFile file = files.get(i);
                 try{
-                    LocalLibrary.Entry duplicate=saveToGallery(file,null,automatic,()->destroyed||cancelBatch||(automatic&&!prefs.getBoolean("auto_save",false)));
+                    LocalLibrary.Entry duplicate=saveToGallery(file,null,automatic,()->destroyed||cancelBatch||(automatic&&(!prefs.getBoolean("auto_save",false)||!PremiumAccess.allowed(this,PremiumPolicy.Feature.AUTO_SAVE))));
                     if(duplicate==null)saved++;else skipped++;
                 }catch(StatusWorker.Suppressed ex){skipped++;}
                 catch(Exception ex){if(!cancelBatch&&!destroyed)failed++;}

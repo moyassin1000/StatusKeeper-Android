@@ -1,0 +1,9 @@
+# StatusSaveKit Premium preview (3.0.0 / 24)
+Isolated from the Play-reviewed 2.9.1/23 release. No actual sales, no live ads, no new paid services.
+Debug APK: Settings > Premium preview > Preview settings > simulate free or subscriber. All features stay free by default. Edit preview-policy.json in this branch via GitHub's authenticated editor; true locks the feature for simulated free users. Use Refresh feature rules from GitHub in the preview settings. A failed fetch preserves last valid config; no private data is sent. This is not a production admin or entitlement system. Local simulation cannot grant production access.
+Vault viewing, export and deletion always remain accessible to the rightful owner; only new imports may be gated. Single saves remain free. Background autosave shares the same gate.
+Production launch checklist (not enabled):
+- Create Play subscription product statussavekit_premium with monthly and annual auto-renewing base plans; proposed Egypt prices EGP 30/250, not hardcoded. Configure offers, recurring benefits, terms and cancellation link.
+- Implement secure backend verifying tokens through purchases.subscriptionsv2.get; enforce package/product/account ownership, expiry and revocation; acknowledge only verified purchases, consume RTDN, restore on reinstall, test expiry/grace/hold/refund and cancellation. No service account keys in repo or APK.
+- Replace debug simulation with verified entitlements, authenticated audited configuration, daily quotas if desired, and production policy refresh. Real ad removal only after live AdMob/consent and corresponding disclosures are ready.
+- Keep Play package and existing media/database/vault. Update privacy/Data Safety/Ads/Advertising ID declarations as appropriate. Test license accounts before enabling any production payments. Do not merge or upload during current review.

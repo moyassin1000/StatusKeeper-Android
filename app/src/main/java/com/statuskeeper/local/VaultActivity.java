@@ -40,7 +40,8 @@ public final class VaultActivity extends Activity {
         TextView title=text(getString(R.string.ui_221),24);root.addView(title);
         TextView note=text(getString(R.string.ui_222),14);root.addView(note);
         Button unlock=new Button(this);unlock.setText(getString(R.string.ui_223));unlock.setOnClickListener(v->authenticate(this::refresh));root.addView(unlock);
-        Button add=new Button(this);add.setText(getString(R.string.ui_224));add.setOnClickListener(v->{
+        Button add=new Button(this);add.setText(PremiumAccess.mark(this,getString(R.string.ui_224),PremiumPolicy.Feature.VAULT_IMPORT));add.setOnClickListener(v->{
+            if(!PremiumAccess.require(this,PremiumPolicy.Feature.VAULT_IMPORT))return;
             Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/*","video/*"});i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);try{startActivityForResult(i,PICK);}catch(Exception e){message(getString(R.string.ui_225));}
         });root.addView(add);
         ScrollView scroll=new ScrollView(this);list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);scroll.addView(list);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);root.requestApplyInsets();
@@ -92,6 +93,7 @@ public final class VaultActivity extends Activity {
         finally{Arrays.fill(clear,(byte)0);}
     }
     private void importFile(Uri uri)throws Exception{
+        if(!PremiumAccess.allowed(this,PremiumPolicy.Feature.VAULT_IMPORT))throw new IOException("Preview feature locked");
         ContentResolver resolver=getContentResolver();String mime=resolver.getType(uri);if(mime==null||!(mime.startsWith("image/")||mime.startsWith("video/")))throw new IOException("Unsupported file");
         String name="media";try(android.database.Cursor c=resolver.query(uri,new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null)){if(c!=null&&c.moveToFirst()&&c.getString(0)!=null)name=c.getString(0);}
         name=name.replaceAll("[/\\\\]","_");if(name.length()>200)name=name.substring(0,200);
@@ -121,7 +123,7 @@ public final class VaultActivity extends Activity {
     }
     private interface Job{void run()throws Exception;}
     private void runJob(Job job,String success){if(busy)return;busy=true;io.execute(()->{try{job.run();runOnUiThread(()->{busy=false;message(success);refresh();});}catch(Exception e){runOnUiThread(()->{busy=false;message(getString(R.string.ui_238));});}});}
-    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==PICK&&result==RESULT_OK&&data!=null&&data.getData()!=null){Uri uri=data.getData();authenticate(()->runJob(()->importFile(uri),getString(R.string.ui_239)));}}
+    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==PICK&&result==RESULT_OK&&data!=null&&data.getData()!=null){if(!PremiumAccess.require(this,PremiumPolicy.Feature.VAULT_IMPORT))return;Uri uri=data.getData();authenticate(()->runJob(()->importFile(uri),getString(R.string.ui_239)));}}
     @Override protected void onStop(){super.onStop();unlocked=false;clearList();}
     @Override protected void onDestroy(){if(auth!=null)auth.cancel();io.shutdown();super.onDestroy();}
 }

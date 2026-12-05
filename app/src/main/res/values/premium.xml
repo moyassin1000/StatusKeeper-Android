@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_title">Premium – تجربة فقط</string>
+    <string name="premium_options">إعدادات تجربة Premium</string>
+    <string name="premium_preview_short">محاكاة مجانية بدون دفع</string>
+    <string name="premium_preview_notice">هذه نسخة اختبار. لا يوجد اشتراك حقيقي أو دفع. جرّب فتح وقفل المزايا؛ ملفاتك القديمة تظل متاحة.</string>
+    <string name="premium_locked_preview">الميزة تتطلب Premium في وضع التجربة. لا توجد عمليات شراء حقيقية.</string>
+    <string name="premium_off">إيقاف التجربة (كل المزايا مجانية)</string>
+    <string name="premium_free">محاكاة مستخدم مجاني</string>
+    <string name="premium_simulated">محاكاة مشترك Premium</string>
+    <string name="premium_sync">تحديث قواعد المزايا من GitHub</string>
+    <string name="premium_sync_ok">تم تحديث قواعد التجربة</string>
+    <string name="premium_sync_failed">تعذر التحديث؛ تم الاحتفاظ بالقواعد السابقة</string>
+</resources>

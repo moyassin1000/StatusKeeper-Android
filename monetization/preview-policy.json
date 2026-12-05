@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "premium_features": {
+    "BULK_SAVE": true,
+    "AUTO_SAVE": true,
+    "AUDIO_EXPORT": true,
+    "VIDEO_TRIM": true,
+    "VAULT_IMPORT": true
+  }
+}

@@ -1,4 +1,4 @@
-# StatusSaveKit privacy notice — V2.7 preview (draft)
+# StatusSaveKit privacy notice — V2.8 preview (draft)
 StatusSaveKit is independent and not affiliated with WhatsApp or Meta. It reads only a user-selected WhatsApp media directory or selected media through Android's file picker. Saved media, SHA-256 duplicate fingerprints, original source filenames and the local library remain on device; the ad controller never receives photos, videos, filenames, URIs, vault data, or contacts. Explicit sharing sends the selected item to the chosen app.
 
 Optional automatic save, notifications and background scans use previously granted folders locally. Android may defer background scans. The private vault encrypts copies with an authentication-bound Android Keystore key; exports are unencrypted gallery copies. Loss of the key or uninstall may make vault files unavailable. Preferences and media index are local; users can delete saved files, clear caches, remove vault copies or clear app data in Android settings.
@@ -9,3 +9,5 @@ Test ads are OFF by default. If enabled by the user in Settings, Google Mobile A
 The release variant currently contains no advertising SDK or UMP, no live ads, accounts or billing. The debug preview has no paid purchases or earnings. Before any public commercial release the developer must configure real AdMob units, privacy messages, applicable consent and age settings, data safety declarations, final contact details and a public privacy policy URL. Review actual merged manifests and current Google SDK disclosure guidance before publication. Use only media you have permission to save or share.
 
 Rewarded ads are optional for bulk saving with automatic library opening. Normal single and bulk saves remain available without an ad. No file data is sent to the ad SDK. The test reward is local, non-transferable, and is not money or a purchase.
+
+Local delete suppression stores source fingerprints and content hashes. Replacement recovery stores local MediaStore URIs, size and hash. These remain on the device.

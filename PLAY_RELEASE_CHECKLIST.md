@@ -9,3 +9,5 @@
 - [ ] V2.5 debug-only test ads and UMP integration: verify consent success/denial/error, offline behavior, switch off/on, focus/lifecycle, small screens, no banner on empty screens or editors, and no overlapping controls on devices. Release variant currently has no ads SDK.
 - [ ] Before enabling live ads: obtain real AdMob IDs, publish privacy messages, verify app readiness/app-ads.txt, age settings, content rights and Data safety. Configure Play Billing and verified ad-free entitlement separately. Publish final privacy policy URL.
 - [ ] Submit to required testing track and complete review. No store release, purchase, live ad or account was created by this preview.
+
+- [ ] V2.8: test file mutation, ownership failures, full storage, cancellation mid-copy, process termination between publication and index commit, replacement recovery, trash/restore, manual saving after suppression and memory pressure on actual devices. No live ads configured.

@@ -7,6 +7,13 @@ final class MediaRules {
         boolean sameSize=sourceSize<=0||savedSize==sourceSize;
         return sourceDigest!=null&&!sourceDigest.isEmpty()&&sourceDigest.equals(savedDigest)&&sameName&&sameSize&&sourceMime!=null&&sourceMime.equals(savedMime);
     }
+    static boolean sameBytes(String a,long aSize,String b,long bSize){
+        return a!=null&&a.matches("[0-9a-f]{64}")&&a.equals(b)&&aSize>0&&aSize==bSize;
+    }
+    static boolean matchesMetadata(String sourceName,String savedName,String mime,String savedMime,long size,long savedSize){
+        return mime!=null&&mime.equals(savedMime)&&size>0&&(savedSize==0||size==savedSize)
+            &&(savedName==null||savedName.isEmpty()||savedName.equals(sourceName));
+    }
     static String hex(byte[] bytes){StringBuilder out=new StringBuilder(bytes.length*2);for(byte b:bytes){int n=b&255;out.append("0123456789abcdef".charAt(n>>>4));out.append("0123456789abcdef".charAt(n&15));}return out.toString();}
     static long secondsToUs(long seconds){if(seconds<0||seconds>86400)throw new IllegalArgumentException("Invalid time");return seconds*1000000L;}
     static boolean matchesDocumentId(String id,boolean business){

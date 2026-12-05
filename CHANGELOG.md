@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8 preview (build 21)
+- Re-read source and existing copy before duplicate delete/replace; require indexed app-owned media and full SHA-256/length checks. Verify destination before publication; preserve earlier different content when a source fingerprint is reused.
+- Persistent local delete suppression; automatic scans skip suppressed content; explicit saving remains available. DB v4 migration and replacement cleanup journal. Failed cleanup retains the copies and retries conservatively.
+- Cancel in-flight batch copies, skip obsolete scans, separate preview executor, scaled video frames and memory-pressure cache eviction. No live ads. Device and interruption testing required.
+
+
 ## 2.7 preview (build 20)
 - Exact duplicate handling uses SHA-256 plus source filename, MIME and byte size. Byte-identical video means identical encoded duration and frames. Existing copies now offer delete or safe re-download; replacement is created and verified before the previous saved copy is removed.
 - Added legacy library migration for original source names, alias-safe lookups and transactional replacement. Bulk/background saves skip exact duplicates.

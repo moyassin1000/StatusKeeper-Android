@@ -76,7 +76,10 @@ public final class MainActivity extends Activity {
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
-    private final ExecutorService thumbs = new ThreadPoolExecutor(2,3,30,TimeUnit.SECONDS,new LinkedBlockingQueue<>(96),r->{Thread t=new Thread(r,"status-thumbnail");t.setDaemon(true);return t;},new ThreadPoolExecutor.DiscardOldestPolicy());
+    private final ExecutorService previewExecutor = Executors.newSingleThreadExecutor();
+    private volatile boolean destroyed;
+    private boolean recoveryQueued;
+    private final ExecutorService thumbs = new ThreadPoolExecutor(2,2,30,TimeUnit.SECONDS,new LinkedBlockingQueue<>(48),r->{Thread t=new Thread(r,"status-thumbnail");t.setDaemon(true);return t;},new ThreadPoolExecutor.DiscardOldestPolicy());
     private final AtomicInteger scanGeneration = new AtomicInteger();
     private final ArrayList<StatusFile> allFiles = new ArrayList<>();
     private final ArrayList<StatusFile> visibleFiles = new ArrayList<>();
@@ -284,6 +287,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume(); foreground=true;
         if(ads!=null){ads.resume();updateAds();}
+        if(!recoveryQueued){recoveryQueued=true;io.execute(()->{try{StatusWorker.recover(this,library,()->destroyed);}catch(Exception ignored){}});}
         if (initialResume) { initialResume = false; return; }
         if (prefs != null && !batchRunning && saving.isEmpty()) {
             boolean previousSource = isBusiness;
@@ -321,6 +325,22 @@ public final class MainActivity extends Activity {
         ArrayList<String> names=library.albums();names.add(0,getString(R.string.ui_013));
         new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_014)).setItems(names.toArray(new String[0]),(d,w)->{albumFilter=w==0?"":names.get(w);applyFilter();}).show();
     }
+    private void runLibraryMutation(Uri uri,int action,int success,int error){
+        if(batchRunning||!saving.isEmpty()||destroyed)return;
+        String key="mutation:"+uri;saving.add(key);applyFilter();
+        io.execute(()->{
+            boolean ok=false;
+            try{if(action==2)library.delete(uri);else library.trash(uri,action==1);ok=true;}catch(Exception ignored){}
+            boolean result=ok;
+            ui.post(()->{
+                if(destroyed||isFinishing())return;
+                saving.remove(key);
+                if(!result)toast(getString(error));
+                else if(success!=0)toast(getString(success));
+                loadStatuses();
+            });
+        });
+    }
     private void trashMenu(){
         ArrayList<LocalLibrary.Entry> rows=library.trashed();
         if(rows.isEmpty()){toast(getString(R.string.ui_015));return;}
@@ -328,8 +348,8 @@ public final class MainActivity extends Activity {
         new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_016)).setItems(names,(d,w)->{
             LocalLibrary.Entry e=rows.get(w);
             new android.app.AlertDialog.Builder(this).setTitle(e.name).setItems(new String[]{getString(R.string.ui_017),getString(R.string.ui_018)},(a,b)->{
-                if(b==0){try{library.trash(e.uri,false);toast(getString(R.string.ui_019));loadStatuses();}catch(Exception ex){toast(getString(R.string.ui_020));}}
-                else new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_021)).setPositiveButton(getString(R.string.ui_022),(x,y)->{try{library.delete(e.uri);toast(getString(R.string.ui_023));}catch(Exception ex){toast(getString(R.string.ui_024));}}).setNegativeButton(getString(R.string.ui_007),null).show();
+                if(b==0)runLibraryMutation(e.uri,0,R.string.ui_019,R.string.ui_020);
+                else new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_021)).setPositiveButton(getString(R.string.ui_022),(x,y)->runLibraryMutation(e.uri,2,R.string.ui_023,R.string.ui_024)).setNegativeButton(getString(R.string.ui_007),null).show();
             }).show();
         }).show();
     }
@@ -638,7 +658,7 @@ public final class MainActivity extends Activity {
         settingsRow(group,R.drawable.ic_share,getString(R.string.ui_138),getString(R.string.ui_139),()->{
             Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusSaveKit — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,getString(R.string.ui_138)));
         });
-        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusSaveKit V2.6",getString(R.string.ui_142)));
+        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusSaveKit V2.8",getString(R.string.ui_142)));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();
@@ -878,6 +898,7 @@ public final class MainActivity extends Activity {
         folderInfo.setText(getString(R.string.ui_165) + (sourceBusiness ? getString(R.string.ui_148) : getString(R.string.ui_166)) + "…");
         emptyText.setText(getString(R.string.ui_167));
         io.execute(() -> {
+            if(destroyed||currentGeneration!=scanGeneration.get())return;
             final ArrayList<StatusFile> result = new ArrayList<>();
             String message = null;
             try {
@@ -887,6 +908,7 @@ public final class MainActivity extends Activity {
                     message = getString(R.string.ui_168);
                 } else {
                     for (DocRow entry : listChildren(tree, statusesId)) {
+                        if(destroyed||currentGeneration!=scanGeneration.get())return;
                         if (entry.directory()) continue;
                         boolean video = isVideo(entry.mime, entry.name);
                         boolean image = isImage(entry.mime, entry.name);
@@ -916,7 +938,7 @@ public final class MainActivity extends Activity {
                     if(fresh>0 && prefs.getBoolean("status_alerts",false))notifyNewStatuses(fresh);
                     if(prefs.getBoolean("auto_save",false) && !batchRunning && saving.isEmpty()){
                         ArrayList<StatusFile> pending=new ArrayList<>();for(StatusFile file:result)if(!wasSaved(file))pending.add(file);
-                        if(!pending.isEmpty())saveBatch(pending);
+                        if(!pending.isEmpty())saveBatch(pending,false,true);
                     }
                 }
             });
@@ -948,7 +970,7 @@ public final class MainActivity extends Activity {
                 else if(w==3)fileInfo(file);
                 else if(w==4)shareToWhatsApp(file);
                 else new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.ui_185)).setMessage(Build.VERSION.SDK_INT>=30?getString(R.string.ui_186):getString(R.string.ui_187))
-                    .setPositiveButton(getString(R.string.ui_188),(a,b)->{try{library.trash(file.uri,true);loadLibrary();}catch(Exception ex){toast(getString(R.string.ui_189));}}).setNegativeButton(getString(R.string.ui_007),null).show();
+                    .setPositiveButton(getString(R.string.ui_188),(a,b)->runLibraryMutation(file.uri,1,0,R.string.ui_189)).setNegativeButton(getString(R.string.ui_007),null).show();
             }).show();
     }
     private void notifyNewStatuses(int count){
@@ -1013,22 +1035,20 @@ public final class MainActivity extends Activity {
     private void saveOne(StatusFile file,Runnable onChanged){
         if(page!=0){manageSaved(file);return;}
         if(batchRunning){toast(getString(R.string.ui_203));return;}
-        LocalLibrary.Entry already=library.findByFingerprint(file.fingerprint());
-        if(already!=null){showExistingActions(file,already,onChanged);return;}
         String key=file.fingerprint();if(!saving.add(key))return;
         applyFilter();
         io.execute(()->{
             LocalLibrary.Entry duplicate=null;String problem=null;
-            try{synchronized(SAVE_LOCK){duplicate=saveToGallery(file);}}
+            try{duplicate=saveToGallery(file,null,false,()->destroyed);}
             catch(Exception ex){problem=getString(R.string.ui_205);}
             LocalLibrary.Entry found=duplicate;String error=problem;
             ui.post(()->{
                 if(isFinishing()||isDestroyed())return;
                 saving.remove(key);applyFilter();
-                if(error!=null){toast(error);return;}
-                if(found!=null){showExistingActions(file,found,onChanged);return;}
-                saveHaptic();toast(getString(R.string.ui_206));
                 if(onChanged!=null)onChanged.run();
+                if(error!=null){toast(error);return;}
+                if(found!=null){if(foreground)showExistingActions(file,found,onChanged);return;}
+                saveHaptic();toast(getString(R.string.ui_206));
             });
         });
     }
@@ -1036,41 +1056,47 @@ public final class MainActivity extends Activity {
         if(existing==null){toast(getString(R.string.ui_204));return;}
         new android.app.AlertDialog.Builder(this).setTitle(R.string.duplicate_title)
             .setMessage(getString(R.string.duplicate_message,existing.name))
-            .setPositiveButton(R.string.duplicate_delete,(d,w)->confirmDeleteExisting(existing,onChanged))
+            .setPositiveButton(R.string.duplicate_delete,(d,w)->confirmDeleteExisting(file,existing,onChanged))
             .setNegativeButton(R.string.duplicate_redownload,(d,w)->confirmRedownload(file,existing,onChanged))
             .setNeutralButton(R.string.ui_007,null).show();
     }
-    private void confirmDeleteExisting(LocalLibrary.Entry existing,Runnable onChanged){
+    private void confirmDeleteExisting(StatusFile file,LocalLibrary.Entry existing,Runnable onChanged){
         new android.app.AlertDialog.Builder(this).setTitle(R.string.duplicate_delete)
             .setMessage(R.string.duplicate_delete_confirm)
-            .setPositiveButton(R.string.duplicate_delete,(d,w)->io.execute(()->{
-                String error=null;
-                try{synchronized(SAVE_LOCK){library.delete(existing.uri);}}
-                catch(Exception ex){error=getString(R.string.ui_189);}
-                String result=error;
-                ui.post(()->{if(isFinishing()||isDestroyed())return;applyFilter();
-                    if(result==null)toast(getString(R.string.duplicate_deleted));else toast(result);
-                    if(onChanged!=null)onChanged.run();
+            .setPositiveButton(R.string.duplicate_delete,(d,w)->{
+                if(batchRunning||!saving.isEmpty())return;
+                String key=file.fingerprint();saving.add(key);applyFilter();
+                io.execute(()->{
+                    String error=null;
+                    try{StatusWorker.deleteExact(this,library,file.uri,file.name,mediaType(file,extension(file)),file.size,existing,()->destroyed);}
+                    catch(Exception ex){error=getString(R.string.safe_delete_failed);}
+                    String result=error;
+                    ui.post(()->{if(isFinishing()||isDestroyed())return;saving.remove(key);applyFilter();
+                        toast(result==null?getString(R.string.duplicate_deleted):result);
+                        if(onChanged!=null)onChanged.run();
+                    });
                 });
-            })).setNegativeButton(R.string.ui_007,null).show();
+            }).setNegativeButton(R.string.ui_007,null).show();
     }
     private void confirmRedownload(StatusFile file,LocalLibrary.Entry existing,Runnable onChanged){
         new android.app.AlertDialog.Builder(this).setTitle(R.string.duplicate_redownload)
             .setMessage(R.string.duplicate_redownload_confirm)
             .setPositiveButton(R.string.duplicate_redownload,(d,w)->{
+                if(batchRunning||!saving.isEmpty())return;
                 String key=file.fingerprint();if(!saving.add(key))return;applyFilter();
                 io.execute(()->{
                     LocalLibrary.Entry duplicate=null;String error=null;
-                    try{synchronized(SAVE_LOCK){duplicate=saveToGallery(file,existing);}}
-                    catch(Exception ex){error=getString(R.string.ui_205);}
+                    try{duplicate=saveToGallery(file,existing,false,()->destroyed);}
+                    catch(StatusWorker.ReplacementPending ex){error=getString(R.string.safe_replace_pending);}
+                    catch(Exception ex){error=getString(R.string.safe_replace_failed);}
                     LocalLibrary.Entry found=duplicate;String result=error;
                     ui.post(()->{
                         if(isFinishing()||isDestroyed())return;
                         saving.remove(key);applyFilter();
-                        if(result!=null){toast(result);return;}
-                        if(found!=null){showExistingActions(file,found,onChanged);return;}
-                        saveHaptic();toast(getString(R.string.duplicate_reloaded));
                         if(onChanged!=null)onChanged.run();
+                        if(result!=null){toast(result);return;}
+                        if(found!=null){if(foreground)showExistingActions(file,found,onChanged);return;}
+                        saveHaptic();toast(getString(R.string.duplicate_reloaded));
                     });
                 });
             }).setNegativeButton(R.string.ui_007,null).show();
@@ -1106,7 +1132,8 @@ public final class MainActivity extends Activity {
         return !isFinishing()&&!isDestroyed()&&page==0&&!batchRunning&&saving.isEmpty()&&source==isBusiness&&java.util.Objects.equals(tree,storedTree());
     }
     private void saveBatch(ArrayList<StatusFile> files) {saveBatch(files,false);}
-    private void saveBatch(ArrayList<StatusFile> files,boolean openSaved) {
+    private void saveBatch(ArrayList<StatusFile> files,boolean openSaved){saveBatch(files,openSaved,false);}
+    private void saveBatch(ArrayList<StatusFile> files,boolean openSaved,boolean automatic) {
         if (page != 0 || batchRunning || !saving.isEmpty() || files.isEmpty()) return;
         cancelBatch = false;
         cancelButton.setVisibility(View.VISIBLE);
@@ -1119,17 +1146,13 @@ public final class MainActivity extends Activity {
         adapter.notifyDataSetChanged();
         io.execute(() -> {
             int saved = 0, skipped = 0, failed = 0;
-            for (int i = 0; i < files.size() && !cancelBatch; i++) {
+            for (int i = 0; i < files.size() && !cancelBatch&&!destroyed; i++) {
                 StatusFile file = files.get(i);
-                synchronized (SAVE_LOCK) {
-                    if (wasSaved(file)) skipped++;
-                    else {
-                        try {
-                            LocalLibrary.Entry duplicate=saveToGallery(file);
-                            if(duplicate==null)saved++;else skipped++;
-                        } catch (Exception ex) { failed++; }
-                    }
-                }
+                try{
+                    LocalLibrary.Entry duplicate=saveToGallery(file,null,automatic,()->destroyed||cancelBatch||(automatic&&!prefs.getBoolean("auto_save",false)));
+                    if(duplicate==null)saved++;else skipped++;
+                }catch(StatusWorker.Suppressed ex){skipped++;}
+                catch(Exception ex){if(!cancelBatch&&!destroyed)failed++;}
                 final int done = i + 1;
                 ui.post(() -> { if (!isFinishing() && !isDestroyed()) progressBar.setProgress(done); });
             }
@@ -1172,9 +1195,8 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private LocalLibrary.Entry saveToGallery(StatusFile file)throws IOException{return saveToGallery(file,null);}
-    private LocalLibrary.Entry saveToGallery(StatusFile file,LocalLibrary.Entry replacing)throws IOException{
-        return StatusWorker.save(this,library,file.uri,file.fingerprint(),mediaType(file,extension(file)),extension(file),file.video,file.size,file.name,replacing,()->isFinishing()||isDestroyed());
+    private LocalLibrary.Entry saveToGallery(StatusFile file,LocalLibrary.Entry replacing,boolean automatic,java.util.function.BooleanSupplier stop)throws IOException{
+        return StatusWorker.save(this,library,file.uri,file.fingerprint(),mediaType(file,extension(file)),extension(file),file.video,file.size,automatic,file.name,replacing,stop);
     }
 
     /** SAF providers may not implement thumbnail generation. Decode a safe local fallback. */
@@ -1187,7 +1209,7 @@ public final class MainActivity extends Activity {
             try (ParcelFileDescriptor fd = getContentResolver().openFileDescriptor(file.uri, "r")) {
                 if (fd == null) return null;
                 retriever.setDataSource(fd.getFileDescriptor());
-                Bitmap frame = retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                Bitmap frame = retriever.getScaledFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC,requestedWidth,requestedHeight);
                 if (frame == null) return null;
                 float scale = Math.min(1f, Math.min(
                     (float) requestedWidth / frame.getWidth(), (float) requestedHeight / frame.getHeight()));
@@ -1206,8 +1228,8 @@ public final class MainActivity extends Activity {
             options.inJustDecodeBounds = true;
             BitmapFactory.decodeStream(stream, null, options);
             int inSample = 1;
-            while (options.outWidth / (inSample * 2) >= requestedWidth
-                && options.outHeight / (inSample * 2) >= requestedHeight) inSample *= 2;
+            while (options.outWidth / inSample > requestedWidth * 2L
+                || options.outHeight / inSample > requestedHeight * 2L) inSample *= 2;
             options.inJustDecodeBounds = false;
             options.inSampleSize = inSample;
             try (InputStream second = getContentResolver().openInputStream(file.uri)) {
@@ -1284,11 +1306,11 @@ public final class MainActivity extends Activity {
                     }
                 });
             image.setOnTouchListener((v,event)->{zoom.onTouchEvent(event);return true;});
-            thumbs.execute(() -> {
+            previewExecutor.execute(() -> {
                 Bitmap bitmap = getThumbnail(file, 1200, 1600);
                 ui.post(() -> {
                     if (!dialog.isShowing() || isFinishing() || isDestroyed()) {if(bitmap!=null&&!bitmap.isRecycled())bitmap.recycle();return;}
-                    if(Boolean.TRUE.equals(image.getTag()))return;
+                    if(Boolean.TRUE.equals(image.getTag())){if(bitmap!=null&&!bitmap.isRecycled())bitmap.recycle();return;}
                     if(bitmap!=null)image.setImageBitmap(bitmap);
                     else if(dialog.findViewById(R.id.imageEditPanel).getVisibility()!=View.VISIBLE)toast(getString(R.string.ui_215));
                 });
@@ -1358,7 +1380,9 @@ public final class MainActivity extends Activity {
             else {
                 image.setImageDrawable(null);
                 thumbs.execute(() -> {
-                    Bitmap loaded = getThumbnail(file, 340, 340);
+                    if(destroyed)return;
+                    Bitmap loaded = thumbnailCache.get(key);
+                    if(loaded==null)loaded=getThumbnail(file, 340, 340);
                     if (loaded != null) {
                         thumbnailCache.put(key, loaded);
                         Bitmap ready = loaded;
@@ -1372,7 +1396,10 @@ public final class MainActivity extends Activity {
         }
     }
 
+    @Override public void onTrimMemory(int level){super.onTrimMemory(level);if(level>=android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)thumbnailCache.evictAll();}
     @Override protected void onDestroy() {
+        destroyed=true;cancelBatch=true;
+        previewExecutor.shutdownNow();
         if(activePreviewVideo!=null){try{activePreviewVideo.stopPlayback();}catch(Exception ignored){}activePreviewVideo=null;}
         thumbnailCache.evictAll();
         if(ads!=null)ads.destroy();

@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Partager l\'application"</string>
     <string name="ui_139" formatted="false">"Lien Google Play après publication"</string>
     <string name="ui_140" formatted="false">"À propos"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.6 · Aperçu"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.8 · Aperçu"</string>
     <string name="ui_142" formatted="false">"Gestionnaire local indépendant, non affilié à WhatsApp. Version d\'essai."</string>
     <string name="ui_143" formatted="false">"Associer WhatsApp"</string>
     <string name="ui_144" formatted="false">"Réassocier"</string>
@@ -319,4 +319,7 @@
     <string name="duplicate_reloaded">L’ancienne copie a été remplacée.</string>
     <string name="preview_image_meta">Image • %1$s</string>
     <string name="preview_video_meta">Vidéo • %1$s</string>
+    <string name="safe_delete_failed">Impossible de vérifier ou supprimer la copie. Vérifiez le fichier et les autorisations.</string>
+    <string name="safe_replace_failed">Remplacement sécurisé impossible. Vérifiez le fichier, les autorisations et l’espace disponible.</string>
+    <string name="safe_replace_pending">Nouvelle copie enregistrée et vérifiée, mais ancienne copie non supprimée. Le nettoyage sécurisé pourra être retenté.</string>
 </resources>

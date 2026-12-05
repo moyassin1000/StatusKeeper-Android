@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"مشاركة التطبيق"</string>
     <string name="ui_139" formatted="false">"رابط Google Play بعد النشر"</string>
     <string name="ui_140" formatted="false">"عن التطبيق"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.6 · نسخة تجريبية"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.8 · نسخة تجريبية"</string>
     <string name="ui_142" formatted="false">"حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."</string>
     <string name="ui_143" formatted="false">"ربط واتساب"</string>
     <string name="ui_144" formatted="false">"إعادة الربط"</string>
@@ -319,4 +319,7 @@
     <string name="duplicate_reloaded">تم استبدال النسخة القديمة بنسخة جديدة.</string>
     <string name="preview_image_meta">صورة • %1$s</string>
     <string name="preview_video_meta">فيديو • %1$s</string>
+    <string name="safe_delete_failed">تعذر التأكد من التطابق أو حذف النسخة. تحقق من الملف والإذن.</string>
+    <string name="safe_replace_failed">تعذر الاستبدال الآمن. تحقق من الملف والإذن والمساحة ثم حاول مرة أخرى.</string>
+    <string name="safe_replace_pending">تم حفظ النسخة الجديدة والتحقق منها، لكن تعذر حذف القديمة. سيحاول التطبيق إكمال التنظيف الآمن لاحقًا.</string>
 </resources>

@@ -71,3 +71,6 @@ dependencies {
     debugImplementation 'com.google.android.ump:user-messaging-platform:4.0.0'
     implementation 'com.android.billingclient:billing:9.1.0'
 }
+
+// Isolated screenshot branch: test-only signing, release source/UI, no ads. Never publish this APK.
+android { testBuildType 'release'; buildTypes { release { signingConfig signingConfigs.debug; debuggable true } } }

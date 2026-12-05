@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.1 preview (build 23)
+- Owner selected EGP 20.00 as Egypt catalog price for permanent non-consumable ad removal. Price is fetched from Play in configured test builds; not hardcoded.
+- Package Billing SDK and explicit billing permission in release AAB for Play Console catalog setup. No live ads, no payment initiation in release/public preview; keep the existing safety gate. Verify merged release permission in CI. Actual merchant account, signing, catalog, testing and production verification remain required.
+
+
 ## 2.9 preview (build 22)
 - Prepared one-time ad removal via Google Play Billing 9.1.0: localized price, explicit purchase, restore, pending state, signed receipt verification and acknowledgement in a separately enabled license-test debug build. Unknown entitlement blocks test ads. No actual paid product enabled in public APK or ad-free release. Production backend verification and live ads remain prerequisites.
 

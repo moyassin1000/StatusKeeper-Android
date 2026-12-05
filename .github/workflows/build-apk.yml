@@ -33,6 +33,23 @@ jobs:
           gradle-version: '8.13'
       - name: Build and check
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:bundleRelease :app:assembleDebugAndroidTest
+      - name: Verify release billing catalog permission
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          key = '{http://schemas.android.com/apk/res/android}name'
+          files = [p for p in Path('app/build/intermediates').rglob('AndroidManifest.xml')
+                   if 'release' in p.parts and any(x in p.parts for x in ('merged_manifest','merged_manifests','packaged_manifests'))]
+          assert files, 'No merged release manifests found'
+          for p in files:
+              root = ET.parse(p).getroot()
+              perms = {e.get(key) for e in root.findall('uses-permission')}
+              assert 'com.android.vending.BILLING' in perms, str(p)
+              assert 'com.google.android.gms.permission.AD_ID' not in perms, str(p)
+          print('Release billing permission verified; advertising ID permission absent')
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: statuskeeper-preview
@@ -58,10 +75,10 @@ jobs:
         run: |
           apk=$(find output -name app-debug.apk -type f | head -n 1)
           test -n "$apk"
-          cp "$apk" StatusSaveKit-v2.9-preview.apk
-          tag="v2.9-preview-${SHA:0:8}"
+          cp "$apk" StatusSaveKit-v2.9.1-preview.apk
+          tag="v2.9.1-preview-${SHA:0:8}"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" StatusSaveKit-v2.9-preview.apk --clobber
+            gh release upload "$tag" StatusSaveKit-v2.9.1-preview.apk --clobber
           else
-            gh release create "$tag" StatusSaveKit-v2.9-preview.apk --target "$SHA" --title "StatusSaveKit 2.9 preview" --notes "Debug-signed testing APK. Not a Google Play production build." --prerelease
+            gh release create "$tag" StatusSaveKit-v2.9.1-preview.apk --target "$SHA" --title "StatusSaveKit 2.9.1 preview" --notes "Debug-signed testing APK. Not a Google Play production build." --prerelease
           fi

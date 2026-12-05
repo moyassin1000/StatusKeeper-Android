@@ -13,3 +13,5 @@
 - [ ] V2.8: test file mutation, ownership failures, full storage, cancellation mid-copy, process termination between publication and index commit, replacement recovery, trash/restore, manual saving after suppression and memory pressure on actual devices. No live ads configured.
 
 - [ ] V2.9: configure one-time product, license testers and public licensing key for private billing test. Test actual purchase/restore/pending/cancellation/refund. Implement backend verification and revocation before enabling paid production, only after actual ads are available.
+
+- [ ] V2.9.1: verify merged release billing permission and signed AAB internal-track upload. Create the catalog item `statuskeeper_premium`, Buy option `permanent`, intended Egypt price EGP 20.00. Owner must confirm accepted regional price, merchant profile and license testers. Do not activate public payments while production ads/secure entitlement verification are absent.

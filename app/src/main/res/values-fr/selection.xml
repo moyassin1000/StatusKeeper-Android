@@ -1,0 +1,4 @@
+<resources>
+    <string name="media_select">Sélectionner la photo ou la vidéo</string>
+    <string name="media_deselect">Désélectionner la photo ou la vidéo</string>
+</resources>

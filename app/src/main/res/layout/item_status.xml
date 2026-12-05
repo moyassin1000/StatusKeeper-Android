@@ -10,6 +10,15 @@
             android:layout_height="wrap_content" android:layout_gravity="top|start"
             android:layout_margin="8dp" android:background="#D9172233" android:padding="4dp"
             android:text="▶" android:textColor="#FFFFFF" android:textSize="12sp" />
+        <View android:id="@+id/selectionOutline" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:visibility="gone"
+            android:importantForAccessibility="no" android:clickable="false"/>
+        <ImageButton android:id="@+id/selectionIndicator" android:layout_width="48dp"
+            android:layout_height="48dp" android:layout_gravity="top|end"
+            android:padding="10dp" android:scaleType="fitCenter"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_selection_empty"
+            android:contentDescription="@string/media_select"/>
     </FrameLayout>
     <TextView android:id="@+id/statusName" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:ellipsize="middle" android:singleLine="true"

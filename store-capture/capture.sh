@@ -37,6 +37,6 @@ for f in files:
         assert max(b-a for a,b in im.convert("RGB").getextrema())>40, f
 Path("store-output/README.txt").write_text("Authentic UI captured on an Android API 35 emulator from the 2.9.1 release source, using synthetic sample media. Test-only signing and debuggability. No user files or account data. Do not publish the capture-only APK. Review each screenshot before uploading to Google Play.\n",encoding="utf-8")
 print("Verified PNG files:",len(files))
-assert len(files)>=2, "Fewer than two valid screenshots"
+assert len(files)>=6, "Fewer than six valid screenshots"
 PY
 grep -q 'OK (' store-output/capture-log.txt

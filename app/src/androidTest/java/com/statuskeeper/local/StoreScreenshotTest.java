@@ -109,46 +109,46 @@ public final class StoreScreenshotTest {
         activity=(MainActivity)ins.startActivitySync(new Intent(ctx,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         pause(1700);
         screenshot("01-home");
-        // Try the actual system folder picker. No simulated permission grant.
-        boolean linked=false;
+        // Capture core media features before attempting the external system picker.
+        seedSaved();
+        click(R.id.savedTab);click(R.id.allFilter);
+        assertTrue("saved grid not populated",waitGrid(6,12000));screenshot("05-saved-library");
+        click(R.id.imagesFilter);assertTrue(waitGrid(1,5000));firstThumb();screenshot("06-image-preview");
+        assertTrue("edit button",press("com.statuskeeper.local:id/previewEdit",null,5000));pause(1800);screenshot("07-image-editor");
+        assertTrue("close image",press("com.statuskeeper.local:id/previewClose",null,5000));
+        click(R.id.videosFilter);assertTrue(waitGrid(1,5000));firstThumb();
+        screenshot("08-video-preview");
+        if(press("com.statuskeeper.local:id/previewTrim",null,5000)){
+            pause(1200);
+            if(find(ui.getRootInActiveWindow(),"com.statuskeeper.local:id/trimSave",null)!=null)screenshot("08b-video-tools");
+        }
+        assertTrue("close video",press("com.statuskeeper.local:id/previewClose",null,5000));
+        click(R.id.favoritesTab);click(R.id.allFilter);assertTrue(waitGrid(1,8000));screenshot("09-favorites");
+        click(R.id.settingsTab);screenshot("10-settings");
+        back();
+        // Only optional source picker captures follow. No relaunch or fabricated grant.
         try{
+            click(R.id.homeTab);
             click(R.id.connectButton);
+            screenshot("11-folder-picker");
             boolean picked=press("com.google.android.documentsui:id/action_menu_select","use this folder",5000)
                 ||press("com.android.documentsui:id/action_menu_select","use this folder",2000)
                 ||press(null,"استخدام هذا المجلد",2000);
             if(picked){
                 press("android:id/button1","allow",4000);
-                linked=waitGrid(2,8000);
-            }
-            if(linked){
-                screenshot("02-statuses");
-                click(R.id.imagesFilter);assertTrue(waitGrid(1,3000));firstThumb();screenshot("03-status-preview");
-                if(press("com.statuskeeper.local:id/previewSave",null,2500)){
-                    pause(2000);
-                    if(press("com.statuskeeper.local:id/previewSave",null,2500)
-                        &&press(null,"الملف موجود بالفعل",2500)) screenshot("04-duplicate");
+                if(waitGrid(2,8000)){
+                    screenshot("02-statuses");
+                    click(R.id.imagesFilter);assertTrue(waitGrid(1,3000));firstThumb();screenshot("03-status-preview");
+                    if(press("com.statuskeeper.local:id/previewSave",null,2500)){
+                        pause(1800);
+                        if(press("com.statuskeeper.local:id/previewSave",null,2500)){
+                            pause(1600);
+                            if(find(ui.getRootInActiveWindow(),null,"الملف موجود بالفعل")!=null)screenshot("04-duplicate");
+                        }
+                    }
                 }
-                // Back out of any duplicate dialog and preview, if present.
-                if(find(ui.getRootInActiveWindow(),"com.statuskeeper.local:id/previewClose",null)==null)back();
-                if(!press("com.statuskeeper.local:id/previewClose",null,1800))back();
-            }else{
-                back();pause(500);
             }
-        }catch(Exception e){android.util.Log.w("StoreCapture","Source picker unavailable",e);try{back();}catch(Exception ignored){}}
-        // Fresh emulator library contains only synthetic, local sample media.
-        seedSaved();
-        // Return to actual main activity if an external picker remains.
-        activity=(MainActivity)ins.startActivitySync(new Intent(ctx,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP));
-        pause(1300);click(R.id.savedTab);click(R.id.allFilter);assertTrue(waitGrid(6,10000));screenshot("05-saved-library");
-        click(R.id.imagesFilter);assertTrue(waitGrid(1,3000));firstThumb();screenshot("06-image-preview");
-        assertTrue(press("com.statuskeeper.local:id/previewEdit",null,3000));pause(1200);screenshot("07-image-editor");
-        assertTrue(press("com.statuskeeper.local:id/previewClose",null,3000));
-        click(R.id.videosFilter);assertTrue(waitGrid(1,5000));firstThumb();
-        if(press("com.statuskeeper.local:id/previewTrim",null,3000)){pause(900);screenshot("08-video-tools");}
-        assertTrue(press("com.statuskeeper.local:id/previewClose",null,3000));
-        click(R.id.favoritesTab);click(R.id.allFilter);assertTrue(waitGrid(1,5000));screenshot("09-favorites");
-        click(R.id.settingsTab);screenshot("10-settings");
-        // Vault window is FLAG_SECURE: intentionally do not bypass Android's screenshot protection.
-        back();
+        }catch(Exception|AssertionError e){android.util.Log.w("StoreCapture","Optional source picker unavailable",e);}
+        // Never bypass the vault FLAG_SECURE.
     }
 }

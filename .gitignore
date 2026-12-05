@@ -15,3 +15,12 @@ key.properties
 .env.*
 *.apk
 *.aab
+
+# Local signing keys and outputs
+*.p12
+*.jks
+*.keystore
+*.pkcs12
+**/upload-certificate.sha256
+**/.signing-*/
+**/StatusSaveKit-v*-Build*-signed/

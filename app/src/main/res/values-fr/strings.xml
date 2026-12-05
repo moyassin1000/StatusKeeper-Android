@@ -308,4 +308,15 @@
     <string name="reward_free">Enregistrer sans publicité</string>
     <string name="reward_fallback">Annonce indisponible, enregistrement normal.</string>
     <string name="reward_skipped">Annonce ignorée. Enregistrement sans publicité disponible.</string>
+    <string name="duplicate_options">✓ Enregistré • Options</string>
+    <string name="duplicate_title">Le fichier existe déjà</string>
+    <string name="duplicate_message">Une copie identique a été trouvée : %1$s. Vous pouvez la supprimer ou la remplacer en téléchargeant à nouveau.</string>
+    <string name="duplicate_delete">Supprimer la copie existante</string>
+    <string name="duplicate_redownload">Télécharger à nouveau</string>
+    <string name="duplicate_delete_confirm">Seule la copie enregistrée par cette application sera supprimée. Le fichier WhatsApp original ne sera pas affecté.</string>
+    <string name="duplicate_redownload_confirm">Une nouvelle copie sera créée et vérifiée avant de remplacer l’ancienne. En cas d’échec, l’ancienne copie sera conservée.</string>
+    <string name="duplicate_deleted">Copie enregistrée supprimée.</string>
+    <string name="duplicate_reloaded">L’ancienne copie a été remplacée.</string>
+    <string name="preview_image_meta">Image • %1$s</string>
+    <string name="preview_video_meta">Vidéo • %1$s</string>
 </resources>

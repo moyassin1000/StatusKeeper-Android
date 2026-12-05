@@ -308,4 +308,15 @@
     <string name="reward_free">حفظ بدون إعلان</string>
     <string name="reward_fallback">الإعلان غير متاح، سيتم الحفظ العادي.</string>
     <string name="reward_skipped">تم تخطي الإعلان. يمكنك الحفظ بدون إعلان.</string>
+    <string name="duplicate_options">✓ محفوظ • خيارات</string>
+    <string name="duplicate_title">الملف موجود بالفعل</string>
+    <string name="duplicate_message">تم العثور على نسخة مطابقة محفوظة باسم: %1$s. يمكنك حذف النسخة الحالية أو استبدالها بإعادة التحميل.</string>
+    <string name="duplicate_delete">حذف النسخة الموجودة</string>
+    <string name="duplicate_redownload">إعادة التحميل</string>
+    <string name="duplicate_delete_confirm">سيتم حذف النسخة التي حفظها التطبيق فقط. ملف واتساب الأصلي لن يتأثر.</string>
+    <string name="duplicate_redownload_confirm">سيتم إنشاء النسخة الجديدة والتحقق منها أولًا، ثم استبدال النسخة القديمة. إذا فشل النسخ ستظل النسخة القديمة كما هي.</string>
+    <string name="duplicate_deleted">تم حذف النسخة المحفوظة.</string>
+    <string name="duplicate_reloaded">تم استبدال النسخة القديمة بنسخة جديدة.</string>
+    <string name="preview_image_meta">صورة • %1$s</string>
+    <string name="preview_video_meta">فيديو • %1$s</string>
 </resources>

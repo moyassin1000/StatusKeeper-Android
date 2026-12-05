@@ -68,11 +68,19 @@ public final class StatusWorker extends Worker {
             String next=statuses(r,tree,e.id,depth-1,business);if(next!=null)return next;
         }return null;
     }
-    static void save(Context context,LocalLibrary library,Uri source,String fingerprint,String mime,String ext,boolean video,long size,BooleanSupplier stopped)throws IOException{
+    static LocalLibrary.Entry save(Context context,LocalLibrary library,Uri source,String fingerprint,String mime,String ext,boolean video,long size,BooleanSupplier stopped)throws IOException{
+        return save(context,library,source,fingerprint,mime,ext,video,size,"",null,stopped);
+    }
+    static LocalLibrary.Entry save(Context context,LocalLibrary library,Uri source,String fingerprint,String mime,String ext,boolean video,long size,String sourceName,BooleanSupplier stopped)throws IOException{
+        return save(context,library,source,fingerprint,mime,ext,video,size,sourceName,null,stopped);
+    }
+    static LocalLibrary.Entry save(Context context,LocalLibrary library,Uri source,String fingerprint,String mime,String ext,boolean video,long size,String sourceName,LocalLibrary.Entry replacing,BooleanSupplier stopped)throws IOException{
         synchronized(SAVE_LOCK){
-            if(stopped.getAsBoolean()||library.contains(fingerprint))return;
+            if(stopped.getAsBoolean())return null;
+            LocalLibrary.Entry byFingerprint=library.findByFingerprint(fingerprint);
+            if(byFingerprint!=null&&(replacing==null||!byFingerprint.uri.equals(replacing.uri)))return byFingerprint;
             ContentResolver r=context.getContentResolver();
-            String name="status_"+System.currentTimeMillis()+"_"+UUID.randomUUID().toString().substring(0,8)+"."+ext;
+            String name=replacing!=null?replacing.name:"status_"+System.currentTimeMillis()+"_"+UUID.randomUUID().toString().substring(0,8)+"."+ext;
             ContentValues v=new ContentValues();v.put(MediaStore.MediaColumns.DISPLAY_NAME,name);v.put(MediaStore.MediaColumns.MIME_TYPE,mime);
             v.put(MediaStore.MediaColumns.RELATIVE_PATH,(video?"Movies":"Pictures")+"/StatusKeeper");v.put(MediaStore.MediaColumns.IS_PENDING,1);
             java.security.MessageDigest digest;try{digest=java.security.MessageDigest.getInstance("SHA-256");}catch(java.security.NoSuchAlgorithmException e){throw new IOException(e);}
@@ -84,9 +92,18 @@ public final class StatusWorker extends Worker {
                     while((n=in.read(buffer))!=-1){if(stopped.getAsBoolean())throw new IOException("Cancelled");target.write(buffer,0,n);digest.update(buffer,0,n);actual+=n;}
                 }
                 if(stopped.getAsBoolean())throw new IOException("Cancelled");
-                String hash=MediaRules.hex(digest.digest());if(library.linkDuplicate(fingerprint,hash))return;
+                String hash=MediaRules.hex(digest.digest());
+                // SHA-256 includes the complete encoded video, so a changed duration/frame is not a match.
+                LocalLibrary.Entry duplicate=library.findDuplicate(hash,sourceName,mime,actual);
+                if(duplicate!=null&&(replacing==null||!duplicate.uri.equals(replacing.uri))){
+                    if(replacing!=null)library.delete(replacing.uri);
+                    library.linkAlias(fingerprint,duplicate.uri);
+                    return duplicate;
+                }
                 v.clear();v.put(MediaStore.MediaColumns.IS_PENDING,0);if(r.update(out,v,null,null)<1)throw new IOException("Publish failed");
-                library.record(fingerprint,out,name,mime,actual);library.setDigest(out,hash);success=true;
+                if(replacing!=null)library.replaceSaved(replacing.uri,out,hash,sourceName,actual);
+                else{library.record(fingerprint,out,name,mime,actual,sourceName);library.setDigest(out,hash);}
+                success=true;return null;
             }finally{if(!success)try{r.delete(out,null,null);}catch(Exception ignored){}}
         }
     }
@@ -111,7 +128,7 @@ public final class StatusWorker extends Worker {
                     for(Entry e:entries){if(e.directory()||(!e.image()&&!e.video()))continue;Uri uri=DocumentsContract.buildDocumentUriUsingTree(tree,e.id);
                         String fingerprint="saved_"+uri+"|"+e.modified+"|"+e.size;keys.add(fingerprint);
                         if(auto&&p.getBoolean("auto_save",false)&&copies<30&&e.size<=100*1024*1024L&&SystemClock.elapsedRealtime()<deadline&&!isStopped()&&!lib.contains(fingerprint)){
-                            try{save(c,lib,uri,fingerprint,e.mediaType(),e.extension(),e.video(),e.size,()->isStopped()||!p.getBoolean("background_scan",false)||!p.getBoolean("auto_save",false)||SystemClock.elapsedRealtime()>=deadline);copies++;}catch(IOException ignored){}
+                            try{LocalLibrary.Entry duplicate=save(c,lib,uri,fingerprint,e.mediaType(),e.extension(),e.video(),e.size,e.name,()->isStopped()||!p.getBoolean("background_scan",false)||!p.getBoolean("auto_save",false)||SystemClock.elapsedRealtime()>=deadline);if(duplicate==null)copies++;}catch(IOException ignored){}
                         }
                     }
                     fresh+=newCount(p,business,keys);

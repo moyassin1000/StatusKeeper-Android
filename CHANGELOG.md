@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7 preview (build 20)
+- Exact duplicate handling uses SHA-256 plus source filename, MIME and byte size. Byte-identical video means identical encoded duration and frames. Existing copies now offer delete or safe re-download; replacement is created and verified before the previous saved copy is removed.
+- Added legacy library migration for original source names, alias-safe lookups and transactional replacement. Bulk/background saves skip exact duplicates.
+- Refreshed full-screen image/video preview, metadata header and action layout. Bounded thumbnail queue, bitmap OOM fallback, video pause/cleanup and preview lifecycle guards.
+
+
 ## 2.6 preview (build 19)
 - Opt-in rewarded test ad for bulk save plus automatic opening of saved library. All existing free saving remains available; no ads on individual saves. Consent-gated preload, one-use cache, 2-minute process cooldown, skip and failure handling. Release still SDK-free.
 

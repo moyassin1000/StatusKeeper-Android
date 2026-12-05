@@ -308,4 +308,15 @@
     <string name="reward_free">Save without ad</string>
     <string name="reward_fallback">Ad unavailable; saving normally.</string>
     <string name="reward_skipped">Ad skipped. You can save without an ad.</string>
+    <string name="duplicate_options">✓ Saved • Options</string>
+    <string name="duplicate_title">File already exists</string>
+    <string name="duplicate_message">An identical saved copy was found: %1$s. You can delete the existing copy or replace it by downloading again.</string>
+    <string name="duplicate_delete">Delete existing copy</string>
+    <string name="duplicate_redownload">Download again</string>
+    <string name="duplicate_delete_confirm">Only the copy saved by this app will be deleted. The original WhatsApp file will not be affected.</string>
+    <string name="duplicate_redownload_confirm">A new copy will be created and verified first, then it will replace the old one. If copying fails, the old copy stays intact.</string>
+    <string name="duplicate_deleted">Saved copy deleted.</string>
+    <string name="duplicate_reloaded">The old copy was replaced with a new one.</string>
+    <string name="preview_image_meta">Image • %1$s</string>
+    <string name="preview_video_meta">Video • %1$s</string>
 </resources>

@@ -308,4 +308,15 @@
     <string name="reward_free">Guardar sin anuncio</string>
     <string name="reward_fallback">Anuncio no disponible. Guardado normal.</string>
     <string name="reward_skipped">Anuncio omitido. Puedes guardar sin anuncio.</string>
+    <string name="duplicate_options">✓ Guardado • Opciones</string>
+    <string name="duplicate_title">El archivo ya existe</string>
+    <string name="duplicate_message">Se encontró una copia idéntica: %1$s. Puedes eliminarla o reemplazarla descargándola de nuevo.</string>
+    <string name="duplicate_delete">Eliminar copia existente</string>
+    <string name="duplicate_redownload">Volver a descargar</string>
+    <string name="duplicate_delete_confirm">Solo se eliminará la copia guardada por esta aplicación. El archivo original de WhatsApp no se verá afectado.</string>
+    <string name="duplicate_redownload_confirm">Primero se creará y verificará una copia nueva y después sustituirá a la anterior. Si falla, la copia anterior se conservará.</string>
+    <string name="duplicate_deleted">Copia guardada eliminada.</string>
+    <string name="duplicate_reloaded">La copia anterior se ha sustituido.</string>
+    <string name="preview_image_meta">Imagen • %1$s</string>
+    <string name="preview_video_meta">Vídeo • %1$s</string>
 </resources>

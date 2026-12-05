@@ -5,6 +5,7 @@
 - [ ] Test Media3 exports, notification denial, cancelled saves, DB migration, trash and vault key loss/credential changes on physical devices.
 - [ ] Review four translated locales and accessibility on devices; run included LocaleSmokeTest on emulator or device (not just compile).
 - [ ] Create/protect a production upload key; local signing configuration is available in app/build.gradle. Build using the four SK_UPLOAD_* environment variables and -PrequireSignedRelease=true. Never commit keys or passwords.
+- [ ] V2.7 exact duplicate checks, delete/re-download replacement, preview rendering and lifecycle stability tested on real devices and large media.
 - [ ] V2.5 debug-only test ads and UMP integration: verify consent success/denial/error, offline behavior, switch off/on, focus/lifecycle, small screens, no banner on empty screens or editors, and no overlapping controls on devices. Release variant currently has no ads SDK.
 - [ ] Before enabling live ads: obtain real AdMob IDs, publish privacy messages, verify app readiness/app-ads.txt, age settings, content rights and Data safety. Configure Play Billing and verified ad-free entitlement separately. Publish final privacy policy URL.
 - [ ] Submit to required testing track and complete review. No store release, purchase, live ad or account was created by this preview.

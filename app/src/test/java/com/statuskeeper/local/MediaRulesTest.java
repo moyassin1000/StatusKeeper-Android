@@ -2,6 +2,14 @@ package com.statuskeeper.local;
 import org.junit.Test;
 import static org.junit.Assert.*;
 public class MediaRulesTest {
+ @Test public void exactDuplicateRequiresSameBytesNameTypeAndSize(){
+  assertTrue(MediaRules.isExactDuplicate("abc","abc","clip.mp4","clip.mp4","video/mp4","video/mp4",120,120));
+  assertFalse(MediaRules.isExactDuplicate("abc","def","clip.mp4","clip.mp4","video/mp4","video/mp4",120,120));
+  assertFalse(MediaRules.isExactDuplicate("abc","abc","clip.mp4","other.mp4","video/mp4","video/mp4",120,120));
+  assertFalse(MediaRules.isExactDuplicate("abc","abc","clip.mp4","clip.mp4","video/mp4","video/3gpp",120,120));
+  assertFalse(MediaRules.isExactDuplicate("abc","abc","clip.mp4","clip.mp4","video/mp4","video/mp4",121,120));
+  assertTrue(MediaRules.isExactDuplicate("abc","abc","clip.mp4","","video/mp4","video/mp4",120,120));
+ }
  @Test public void hexHandlesUnsignedBytes(){assertEquals("00ff1080",MediaRules.hex(new byte[]{0,-1,16,-128}));}
  @Test public void convertsSeconds(){assertEquals(30000000L,MediaRules.secondsToUs(30));}
  @Test(expected=IllegalArgumentException.class) public void rejectsNegative(){MediaRules.secondsToUs(-1);}

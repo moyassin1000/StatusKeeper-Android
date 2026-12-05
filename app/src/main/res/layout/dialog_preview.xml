@@ -2,26 +2,57 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/previewRoot"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:layoutDirection="locale" android:orientation="vertical"
-    android:background="#0B101B" android:padding="12dp">
-    <TextView android:id="@+id/previewTitle" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="17sp"
-        android:singleLine="true" android:ellipsize="middle" android:padding="10dp"
-        android:text="@string/ui_264" />
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1">
-        <ImageView android:id="@+id/previewImage" android:layout_width="match_parent"
-            android:layout_height="match_parent" android:scaleType="fitCenter" />
-        <VideoView android:id="@+id/previewVideo" android:layout_width="match_parent"
-            android:layout_height="match_parent" android:visibility="gone" />
-    </FrameLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"><Button style="@style/FlatButton" android:id="@+id/previewEdit" android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp" android:layout_margin="3dp" android:text="@string/preview_edit" android:textSize="12sp" android:visibility="gone"/><Button style="@style/FlatButton" android:id="@+id/previewTrim" android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp" android:layout_margin="3dp" android:text="@string/ui_038" android:textSize="12sp" android:visibility="gone"/><Button style="@style/FlatButton" android:id="@+id/previewAudio" android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp" android:layout_margin="3dp" android:text="@string/ui_041" android:textSize="12sp" android:visibility="gone"/></LinearLayout><LinearLayout android:id="@+id/trimPanel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:background="@drawable/bg_group" android:padding="5dp" android:layout_marginTop="4dp"><TextView android:id="@+id/trimStartLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/ink" android:textSize="12sp" android:paddingStart="8dp" android:paddingEnd="8dp"/><SeekBar android:id="@+id/trimStart" android:layout_width="match_parent" android:layout_height="36dp" android:max="100" android:progressTint="#B8A9FF" android:thumbTint="#B8A9FF" android:contentDescription="@string/preview_start"/><TextView android:id="@+id/trimEndLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/ink" android:textSize="12sp" android:paddingStart="8dp" android:paddingEnd="8dp"/><SeekBar android:id="@+id/trimEnd" android:layout_width="match_parent" android:layout_height="36dp" android:max="100" android:progressTint="#B8A9FF" android:thumbTint="#B8A9FF" android:contentDescription="@string/preview_end"/><TextView android:id="@+id/trimLength" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/ink" android:textSize="12sp" android:paddingStart="8dp" android:paddingEnd="8dp"/><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"><Button style="@style/FlatButton" android:id="@+id/trimSave" android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp" android:layout_margin="3dp" android:text="@string/preview_save_copy" android:textSize="12sp"/></LinearLayout></LinearLayout><LinearLayout android:id="@+id/imageEditPanel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:background="@drawable/bg_group" android:padding="5dp" android:layout_marginTop="4dp"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"><Button style="@style/FlatButton" android:id="@+id/imageRotate" android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp" android:layout_margin="3dp" android:text="@string/preview_rotate" android:textSize="12sp"/><Button style="@style/FlatButton" android:id="@+id/imageCrop" android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp" android:layout_margin="3dp" android:text="@string/preview_crop" android:textSize="12sp"/><Button style="@style/FlatButton" android:id="@+id/imageResize" android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp" android:layout_margin="3dp" android:text="@string/preview_resize" android:textSize="12sp"/></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"><Button style="@style/FlatButton" android:id="@+id/imageReset" android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp" android:layout_margin="3dp" android:text="@string/preview_reset" android:textSize="12sp"/><Button style="@style/FlatButton" android:id="@+id/imageSave" android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp" android:layout_margin="3dp" android:text="@string/preview_save_copy" android:textSize="12sp"/></LinearLayout></LinearLayout>
+    android:background="#0B101B" android:padding="14dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:paddingTop="8dp">
+        android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="8dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/previewTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold"
+                android:maxLines="1" android:ellipsize="middle" android:text="@string/ui_264"/>
+            <TextView android:id="@+id/previewMeta" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#AAB6CE" android:textSize="12sp" android:layout_marginTop="4dp"/>
+        </LinearLayout>
+        <Button style="@style/FlatButton" android:id="@+id/previewClose" android:layout_width="44dp" android:layout_height="44dp"
+            android:layout_marginStart="8dp" android:text="✕" android:textSize="16sp" android:textColor="#FFFFFF" android:contentDescription="@string/ui_267"/>
+    </LinearLayout>
+    <FrameLayout android:id="@+id/previewMediaFrame" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:background="@drawable/bg_preview_media" android:clipToOutline="true"
+        android:layout_marginTop="8dp" android:layout_marginBottom="12dp">
+        <ImageView android:id="@+id/previewImage" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/ui_264"/>
+        <VideoView android:id="@+id/previewVideo" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:visibility="gone"/>
+    </FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="center_vertical" android:layout_marginBottom="4dp">
+        <Button style="@style/FlatButton" android:id="@+id/previewEdit" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_margin="3dp" android:text="@string/preview_edit" android:textSize="12sp" android:visibility="gone"/>
+        <Button style="@style/FlatButton" android:id="@+id/previewTrim" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_margin="3dp" android:text="@string/ui_038" android:textSize="12sp" android:visibility="gone"/>
+        <Button style="@style/FlatButton" android:id="@+id/previewAudio" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_margin="3dp" android:text="@string/ui_041" android:textSize="12sp" android:visibility="gone"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/trimPanel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:background="@drawable/bg_group" android:padding="6dp" android:layout_marginTop="4dp">
+        <TextView android:id="@+id/trimStartLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#E8ECF8" android:textSize="12sp" android:paddingStart="8dp" android:paddingEnd="8dp"/>
+        <SeekBar android:id="@+id/trimStart" android:layout_width="match_parent" android:layout_height="36dp" android:max="100" android:progressTint="#B8A9FF" android:thumbTint="#B8A9FF" android:contentDescription="@string/preview_start"/>
+        <TextView android:id="@+id/trimEndLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#E8ECF8" android:textSize="12sp" android:paddingStart="8dp" android:paddingEnd="8dp"/>
+        <SeekBar android:id="@+id/trimEnd" android:layout_width="match_parent" android:layout_height="36dp" android:max="100" android:progressTint="#B8A9FF" android:thumbTint="#B8A9FF" android:contentDescription="@string/preview_end"/>
+        <TextView android:id="@+id/trimLength" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#C8B9F9" android:textSize="12sp" android:paddingStart="8dp" android:paddingEnd="8dp"/>
+        <Button style="@style/FlatButton" android:id="@+id/trimSave" android:layout_width="match_parent" android:layout_height="44dp" android:layout_margin="3dp" android:text="@string/preview_save_copy" android:textSize="12sp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/imageEditPanel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:background="@drawable/bg_group" android:padding="6dp" android:layout_marginTop="4dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <Button style="@style/FlatButton" android:id="@+id/imageRotate" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_margin="3dp" android:text="@string/preview_rotate" android:textSize="12sp"/>
+            <Button style="@style/FlatButton" android:id="@+id/imageCrop" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_margin="3dp" android:text="@string/preview_crop" android:textSize="12sp"/>
+            <Button style="@style/FlatButton" android:id="@+id/imageResize" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_margin="3dp" android:text="@string/preview_resize" android:textSize="12sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <Button style="@style/FlatButton" android:id="@+id/imageReset" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_margin="3dp" android:text="@string/preview_reset" android:textSize="12sp"/>
+            <Button style="@style/FlatButton" android:id="@+id/imageSave" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_margin="3dp" android:text="@string/preview_save_copy" android:textSize="12sp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+        android:paddingTop="10dp" android:gravity="center_vertical">
         <Button style="@style/FlatButton" android:id="@+id/previewSave" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="48dp" android:layout_margin="3dp" android:text="@string/ui_055" android:textAllCaps="false"/>
         <Button style="@style/FlatButton" android:id="@+id/previewShare" android:layout_width="wrap_content"
             android:layout_height="48dp" android:layout_margin="3dp" android:text="@string/ui_266" android:textAllCaps="false"/>
-        <Button style="@style/FlatButton" android:id="@+id/previewClose" android:layout_width="wrap_content"
-            android:layout_height="48dp" android:layout_margin="3dp" android:text="@string/ui_267" android:textAllCaps="false"/>
     </LinearLayout>
 </LinearLayout>

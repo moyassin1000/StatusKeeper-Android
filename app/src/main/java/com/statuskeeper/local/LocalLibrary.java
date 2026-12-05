@@ -12,17 +12,20 @@ import java.util.*;
 /** Private, persistent index of media created by StatusKeeper. Media remains in the user's gallery. */
 final class LocalLibrary extends SQLiteOpenHelper {
     private final ContentResolver resolver;
-    LocalLibrary(Context context) { super(context, "library.db", null, 2); resolver=context.getContentResolver(); }
+    LocalLibrary(Context context) { super(context, "library.db", null, 3); resolver=context.getContentResolver(); }
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE aliases (fingerprint TEXT PRIMARY KEY, uri TEXT NOT NULL)");
-        db.execSQL("CREATE TABLE media (fingerprint TEXT PRIMARY KEY, uri TEXT UNIQUE NOT NULL, name TEXT NOT NULL, mime TEXT NOT NULL, date INTEGER NOT NULL, size INTEGER NOT NULL, favorite INTEGER NOT NULL DEFAULT 0, album TEXT NOT NULL DEFAULT '', trashed INTEGER NOT NULL DEFAULT 0, digest TEXT NOT NULL DEFAULT '')");
+        db.execSQL("CREATE TABLE media (fingerprint TEXT PRIMARY KEY, uri TEXT UNIQUE NOT NULL, name TEXT NOT NULL, mime TEXT NOT NULL, date INTEGER NOT NULL, size INTEGER NOT NULL, favorite INTEGER NOT NULL DEFAULT 0, album TEXT NOT NULL DEFAULT '', trashed INTEGER NOT NULL DEFAULT 0, digest TEXT NOT NULL DEFAULT '', source_name TEXT NOT NULL DEFAULT '')");
     }
-    @Override public void onUpgrade(SQLiteDatabase db,int oldVersion,int newVersion) { if(oldVersion<2){
-        db.execSQL("ALTER TABLE media ADD COLUMN album TEXT NOT NULL DEFAULT ''");
-        db.execSQL("ALTER TABLE media ADD COLUMN trashed INTEGER NOT NULL DEFAULT 0");
-        db.execSQL("ALTER TABLE media ADD COLUMN digest TEXT NOT NULL DEFAULT ''");
-        db.execSQL("CREATE TABLE aliases (fingerprint TEXT PRIMARY KEY, uri TEXT NOT NULL)");
-    } }
+    @Override public void onUpgrade(SQLiteDatabase db,int oldVersion,int newVersion) {
+        if(oldVersion<2){
+            db.execSQL("ALTER TABLE media ADD COLUMN album TEXT NOT NULL DEFAULT ''");
+            db.execSQL("ALTER TABLE media ADD COLUMN trashed INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE media ADD COLUMN digest TEXT NOT NULL DEFAULT ''");
+            db.execSQL("CREATE TABLE aliases (fingerprint TEXT PRIMARY KEY, uri TEXT NOT NULL)");
+        }
+        if(oldVersion<3)db.execSQL("ALTER TABLE media ADD COLUMN source_name TEXT NOT NULL DEFAULT ''");
+    }
     static final class Entry {
         final Uri uri; final String name,mime; final long date,size;
         Entry(Uri uri,String name,String mime,long date,long size){this.uri=uri;this.name=name;this.mime=mime;this.date=date;this.size=size;}
@@ -31,17 +34,63 @@ final class LocalLibrary extends SQLiteOpenHelper {
         try(Cursor c=resolver.query(uri,new String[]{MediaStore.MediaColumns._ID},null,null,null)){return c!=null&&c.moveToFirst();}
         catch(Exception e){return false;}
     }
-    synchronized boolean contains(String key) {
-        try(Cursor c=getReadableDatabase().query("media",new String[]{"uri"},"fingerprint=?",new String[]{key},null,null,null)){
-            if(c.moveToFirst() && accessible(Uri.parse(c.getString(0)))) return true;
-            try(Cursor a=getReadableDatabase().query("aliases",new String[]{"uri"},"fingerprint=?",new String[]{key},null,null,null)){
-                return a.moveToFirst() && accessible(Uri.parse(a.getString(0)));
-            }
-        }
+    private Entry entryForUri(Uri uri){
+        try(Cursor c=getReadableDatabase().query("media",new String[]{"uri","name","mime","date","size"},"uri=? AND trashed=0",new String[]{uri.toString()},null,null,null)){
+            if(c.moveToFirst())return new Entry(uri,c.getString(1),c.getString(2),c.getLong(3),c.getLong(4));
+        }return null;
     }
-    synchronized void record(String key,Uri uri,String name,String mime,long size){
-        ContentValues v=new ContentValues();v.put("fingerprint",key);v.put("uri",uri.toString());v.put("name",name);v.put("mime",mime);v.put("date",System.currentTimeMillis());v.put("size",size);
-        getWritableDatabase().insertWithOnConflict("media",null,v,SQLiteDatabase.CONFLICT_REPLACE);
+    synchronized Entry findByFingerprint(String key){
+        try(Cursor c=getReadableDatabase().query("media",new String[]{"uri","name","mime","date","size"},"fingerprint=? AND trashed=0",new String[]{key},null,null,null)){
+            if(c.moveToFirst()){Uri u=Uri.parse(c.getString(0));if(accessible(u))return new Entry(u,c.getString(1),c.getString(2),c.getLong(3),c.getLong(4));}
+        }
+        try(Cursor c=getReadableDatabase().query("aliases",new String[]{"uri"},"fingerprint=?",new String[]{key},null,null,null)){
+            if(c.moveToFirst()){Uri u=Uri.parse(c.getString(0));if(accessible(u))return entryForUri(u);}
+        }return null;
+    }
+    synchronized boolean contains(String key){return findByFingerprint(key)!=null;}
+    synchronized Entry findDuplicate(String digest,String sourceName,String mime,long size){
+        if(digest==null||digest.isEmpty())return null;
+        try(Cursor c=getReadableDatabase().query("media",new String[]{"uri","name","mime","date","size","source_name","digest"},
+            "digest=? AND mime=? AND trashed=0",new String[]{digest,mime},null,null,"date DESC")){
+            while(c.moveToNext()){
+                Uri u=Uri.parse(c.getString(0));if(!accessible(u))continue;
+                if(MediaRules.isExactDuplicate(digest,c.getString(6),sourceName,c.getString(5),mime,c.getString(2),size,c.getLong(4)))
+                    return new Entry(u,c.getString(1),c.getString(2),c.getLong(3),c.getLong(4));
+            }
+        }return null;
+    }
+    synchronized void linkAlias(String fingerprint,Uri uri){
+        ContentValues a=new ContentValues();a.put("fingerprint",fingerprint);a.put("uri",uri.toString());
+        getWritableDatabase().insertWithOnConflict("aliases",null,a,SQLiteDatabase.CONFLICT_REPLACE);
+    }
+    synchronized void record(String key,Uri uri,String name,String mime,long size){record(key,uri,name,mime,size,name);}
+    synchronized void record(String key,Uri uri,String name,String mime,long size,String sourceName){
+        ContentValues v=new ContentValues();v.put("fingerprint",key);v.put("uri",uri.toString());v.put("name",name);v.put("mime",mime);v.put("date",System.currentTimeMillis());v.put("size",size);v.put("source_name",sourceName==null?"":sourceName);
+        SQLiteDatabase db=getWritableDatabase();db.delete("aliases","fingerprint=?",new String[]{key});
+        db.insertWithOnConflict("media",null,v,SQLiteDatabase.CONFLICT_REPLACE);
+    }
+    synchronized void replaceSaved(Uri oldUri,Uri newUri,String digest,String sourceName,long size)throws IOException{
+        SQLiteDatabase db=getWritableDatabase();ContentValues v=new ContentValues();
+        v.put("uri",newUri.toString());v.put("digest",digest);v.put("source_name",sourceName==null?"":sourceName);v.put("size",size);v.put("date",System.currentTimeMillis());
+        db.beginTransaction();
+        try{
+            if(db.update("media",v,"uri=?",new String[]{oldUri.toString()})<1)throw new IOException("Saved entry disappeared");
+            ContentValues alias=new ContentValues();alias.put("uri",newUri.toString());
+            db.update("aliases",alias,"uri=?",new String[]{oldUri.toString()});
+            db.setTransactionSuccessful();
+        }finally{db.endTransaction();}
+        boolean removed;
+        try{removed=resolver.delete(oldUri,null,null)>0||!accessible(oldUri);}catch(Exception e){removed=!accessible(oldUri);}
+        if(!removed){
+            db.beginTransaction();
+            try{
+                ContentValues rollback=new ContentValues();rollback.put("uri",oldUri.toString());
+                db.update("media",rollback,"uri=?",new String[]{newUri.toString()});
+                db.update("aliases",rollback,"uri=?",new String[]{newUri.toString()});
+                db.setTransactionSuccessful();
+            }finally{db.endTransaction();}
+            throw new IOException("Could not remove previous saved copy");
+        }
     }
     synchronized ArrayList<Entry> entries(boolean favorites) {
         ArrayList<Entry> rows=new ArrayList<>();

@@ -53,6 +53,14 @@ public final class StoreScreenshotTest {
     }
     private void screenshot(String name)throws Exception{
         pause(900);
+        AccessibilityNodeInfo root=ui.getRootInActiveWindow();
+        assertNotNull("No active window "+name,root);
+        assertNull("Unexpected ANR dialog "+name,find(root,null,"isn't responding"));
+        assertNull("Unexpected crash dialog "+name,find(root,null,"keeps stopping"));
+        assertNull("Unexpected ANR dialog "+name,find(root,null,"Close app"));
+        if(!name.contains("folder-picker")){
+            assertEquals("Wrong foreground window "+name,ctx.getPackageName(),String.valueOf(root.getPackageName()));
+        }
         Bitmap b=ui.takeScreenshot();
         assertNotNull(b);
         try(FileOutputStream f=new FileOutputStream(new File(dir,name+".png"))){assertTrue(b.compress(Bitmap.CompressFormat.PNG,100,f));}
@@ -106,8 +114,15 @@ public final class StoreScreenshotTest {
           .putString("app_language","ar").putBoolean("onboarding_done",true).putBoolean("guided_link_v21",true)
           .putBoolean("test_ads_enabled",false).putBoolean("background_scan",false).putBoolean("auto_save",false)
           .putInt("appearance",0).putInt("grid_columns",3).commit();
+        android.accessibilityservice.AccessibilityServiceInfo info=ui.getServiceInfo();
+        info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+            | android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;
+        ui.setServiceInfo(info);
         activity=(MainActivity)ins.startActivitySync(new Intent(ctx,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        pause(1700);
+        // Launcher is not the app under test; stop it after the app is foregrounded.
+        shell("am force-stop com.google.android.apps.nexuslauncher");
+        shell("am force-stop com.android.launcher3");
+        pause(2200);
         screenshot("01-home");
         // Capture core media features before attempting the external system picker.
         seedSaved();

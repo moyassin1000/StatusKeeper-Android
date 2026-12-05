@@ -4,6 +4,12 @@ mkdir -p store-output
 adb wait-for-device
 adb shell wm size 1080x1920
 adb shell wm density 400
+# Only on the disposable emulator: suppress background launcher ANR dialogs.
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure anr_show_background 0
+adb shell settings put global show_first_crash_dialog 0
+adb shell am force-stop com.google.android.apps.nexuslauncher || true
+adb shell am force-stop com.android.launcher3 || true
 adb shell input keyevent 82
 adb shell settings put system screen_off_timeout 1800000
 adb shell settings put global window_animation_scale 0

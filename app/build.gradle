@@ -8,7 +8,20 @@ def uploadReady = uploadEnv.every { System.getenv(it) }
 if ((uploadEnv.any { System.getenv(it) } || providers.gradleProperty('requireSignedRelease').orNull == 'true') && !uploadReady) {
     throw new GradleException('All four upload signing environment variables are required.')
 }
+// Public licensing key (NOT a signing/service-account key). Explicit test opt-in only.
+def billingTest = System.getenv('SK_BILLING_TESTS') == 'true'
+def billingKey = (System.getenv('SK_PLAY_PUBLIC_KEY') ?: '').trim()
+if (billingTest && !(billingKey ==~ /[A-Za-z0-9+\/=]{200,4096}/)) {
+    throw new GradleException('Billing tests require the Google Play app licensing public key.')
+}
 android {
+    buildFeatures { buildConfig true }
+    buildTypes {
+        debug {
+            buildConfigField 'boolean', 'BILLING_TEST_ENABLED', billingTest.toString()
+            buildConfigField 'String', 'PLAY_PUBLIC_KEY', '"' + (billingTest ? billingKey : '') + '"'
+        }
+    }
     if (uploadReady) {
         signingConfigs {
             upload {
@@ -28,8 +41,8 @@ android {
         minSdk 29
         targetSdk 36
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-        versionCode 21
-        versionName '2.8'
+        versionCode 22
+        versionName '2.9'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -55,4 +68,5 @@ dependencies {
 dependencies {
     debugImplementation 'com.google.android.gms:play-services-ads:25.5.0'
     debugImplementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+    debugImplementation 'com.android.billingclient:billing:9.1.0'
 }

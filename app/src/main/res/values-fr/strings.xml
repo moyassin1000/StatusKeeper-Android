@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Partager l\'application"</string>
     <string name="ui_139" formatted="false">"Lien Google Play après publication"</string>
     <string name="ui_140" formatted="false">"À propos"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.8 · Aperçu"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.9 · Aperçu"</string>
     <string name="ui_142" formatted="false">"Gestionnaire local indépendant, non affilié à WhatsApp. Version d\'essai."</string>
     <string name="ui_143" formatted="false">"Associer WhatsApp"</string>
     <string name="ui_144" formatted="false">"Réassocier"</string>
@@ -322,4 +322,16 @@
     <string name="safe_delete_failed">Impossible de vérifier ou supprimer la copie. Vérifiez le fichier et les autorisations.</string>
     <string name="safe_replace_failed">Remplacement sécurisé impossible. Vérifiez le fichier, les autorisations et l’espace disponible.</string>
     <string name="safe_replace_pending">Nouvelle copie enregistrée et vérifiée, mais ancienne copie non supprimée. Le nettoyage sécurisé pourra être retenté.</string>
+    <string name="billing_one_time">Supprimer les annonces par achat unique</string>
+    <string name="billing_owned">Suppression des annonces achetée</string>
+    <string name="billing_unavailable">Achat indisponible dans cette version. Configurez le produit et testez la facturation Google Play.</string>
+    <string name="billing_checking">Vérification des achats…</string>
+    <string name="billing_error">Vérification impossible. Vérifiez Google Play et votre connexion.</string>
+    <string name="billing_pending">Paiement en attente. Achat non activé.</string>
+    <string name="billing_not_owned">Aucun achat actif.</string>
+    <string name="billing_test_notice">Version de test uniquement. Utilisez un compte de test de licence Google Play et un moyen de paiement de test.</string>
+    <string name="billing_restore">Restaurer les achats</string>
+    <string name="billing_price">Voir le prix</string>
+    <string name="billing_confirm">Suppression des annonces par achat unique : %1$s. Utilisez un moyen de paiement de test.</string>
+    <string name="billing_buy">Continuer vers Google Play</string>
 </resources>

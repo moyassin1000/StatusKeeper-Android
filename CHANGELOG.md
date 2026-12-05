@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9 preview (build 22)
+- Prepared one-time ad removal via Google Play Billing 9.1.0: localized price, explicit purchase, restore, pending state, signed receipt verification and acknowledgement in a separately enabled license-test debug build. Unknown entitlement blocks test ads. No actual paid product enabled in public APK or ad-free release. Production backend verification and live ads remain prerequisites.
+
+
 ## 2.8 preview (build 21)
 - Re-read source and existing copy before duplicate delete/replace; require indexed app-owned media and full SHA-256/length checks. Verify destination before publication; preserve earlier different content when a source fingerprint is reused.
 - Persistent local delete suppression; automatic scans skip suppressed content; explicit saving remains available. DB v4 migration and replacement cleanup journal. Failed cleanup retains the copies and retries conservatively.

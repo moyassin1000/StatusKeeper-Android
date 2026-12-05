@@ -89,6 +89,7 @@ public final class MainActivity extends Activity {
 
     private SharedPreferences prefs;
     private AdsController ads;
+    private BillingController billing;
     private boolean isBusiness;
     private boolean folderPickerOpen;
     private boolean attemptedLegacy;
@@ -170,6 +171,8 @@ public final class MainActivity extends Activity {
         setTheme(dark ? R.style.AppThemeDark : R.style.AppTheme);
         setContentView(R.layout.activity_main);
         ads=new AdsController(this,prefs,findViewById(R.id.adHost),findViewById(R.id.adSlot),findViewById(R.id.root));
+        billing=new BillingController(this,blocked->{if(ads!=null)ads.setBillingBlocked(blocked);});
+        ads.setBillingBlocked(billing.blocksAds());
         library = new LocalLibrary(this);
         isBusiness = prefs.getBoolean(PREF_SOURCE, false);
         detectInstalledSources();
@@ -286,6 +289,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause(){foreground=false;if(activePreviewVideo!=null&&activePreviewVideo.isPlaying())activePreviewVideo.pause();if(ads!=null)ads.pause();super.onPause();}
     @Override protected void onResume() {
         super.onResume(); foreground=true;
+        if(billing!=null)billing.resume();
         if(ads!=null){ads.resume();updateAds();}
         if(!recoveryQueued){recoveryQueued=true;io.execute(()->{try{StatusWorker.recover(this,library,()->destroyed);}catch(Exception ignored){}});}
         if (initialResume) { initialResume = false; return; }
@@ -653,12 +657,12 @@ public final class MainActivity extends Activity {
             settingsRow(group,R.drawable.ic_shield,getString(R.string.ads_privacy),getString(R.string.ads_privacy_hint),()->{screen.dismiss();ads.privacyOptions();});
         }else settingsRow(group,R.drawable.ic_info,getString(R.string.ads_toggle),getString(R.string.ads_release_off),()->settingsInfo(getString(R.string.ads_toggle),getString(R.string.ads_release_off)));
         settingsRow(group,R.drawable.ic_shield,getString(R.string.ads_policy_title),getString(R.string.ads_policy_hint),()->settingsInfo(getString(R.string.ads_policy_title),getString(R.string.ads_notice)));
-        settingsRow(group,R.drawable.ic_info,getString(R.string.ads_remove),getString(R.string.ads_remove_future),()->settingsInfo(getString(R.string.ads_remove),getString(R.string.ads_remove_future)));
+        settingsRow(group,R.drawable.ic_shield,getString(R.string.ads_remove),getString(billing!=null&&billing.owned()?R.string.billing_owned:R.string.billing_one_time),()->{screen.dismiss();billing.show();});
         group=settingsGroup(host,getString(R.string.ui_137));
         settingsRow(group,R.drawable.ic_share,getString(R.string.ui_138),getString(R.string.ui_139),()->{
             Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"StatusSaveKit — https://play.google.com/store/apps/details?id="+getPackageName()); startActivity(Intent.createChooser(share,getString(R.string.ui_138)));
         });
-        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusSaveKit V2.8",getString(R.string.ui_142)));
+        settingsRow(group,R.drawable.ic_info,getString(R.string.ui_140),getString(R.string.ui_141),()->settingsInfo("StatusSaveKit V2.9",getString(R.string.ui_142)));
         screen.setContentView(shell); screen.show();
         Window win=screen.getWindow(); if(win!=null){win.setLayout(-1,-1); win.setBackgroundDrawable(new ColorDrawable(getColor(R.color.screen))); win.getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         shell.requestApplyInsets();
@@ -1402,6 +1406,7 @@ public final class MainActivity extends Activity {
         previewExecutor.shutdownNow();
         if(activePreviewVideo!=null){try{activePreviewVideo.stopPlayback();}catch(Exception ignored){}activePreviewVideo=null;}
         thumbnailCache.evictAll();
+        if(billing!=null)billing.destroy();
         if(ads!=null)ads.destroy();
         scanGeneration.incrementAndGet();
         if(editor!=null)editor.cancel();

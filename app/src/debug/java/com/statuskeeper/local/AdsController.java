@@ -50,7 +50,13 @@ final class AdsController {
     }
     private void rootPost(){if(alive){root.removeCallbacks(layoutCheck);root.post(layoutCheck);}}
     boolean available(){return true;}
-    boolean enabled(){return prefs.getBoolean(OPT_IN,false)&&!AdsPolicy.hasVerifiedAdFreeEntitlement();}
+    private boolean billingBlocked;
+    void setBillingBlocked(boolean blocked){
+        if(billingBlocked==blocked)return;
+        billingBlocked=blocked;generation++;consentBusy=false;consentUpdated=false;formPending=false;privacyPending=false;
+        rewarded=null;rewardLoading=false;dropBanner();refresh();
+    }
+    boolean enabled(){return prefs.getBoolean(OPT_IN,false)&&!billingBlocked;}
     void setEnabled(boolean enabled){
         prefs.edit().putBoolean(OPT_IN,enabled).apply();
         generation++;consentBusy=false;consentUpdated=false;formPending=false;privacyPending=false;retryAfter=0;
@@ -87,7 +93,7 @@ final class AdsController {
             showConsentForm();
             return;
         }
-        if(!AdsPolicy.mayRequest(true,enabled(),AdsPolicy.hasVerifiedAdFreeEntitlement(),surface(),consent!=null&&consent.canRequestAds())){
+        if(!AdsPolicy.mayRequest(true,enabled(),billingBlocked,surface(),consent!=null&&consent.canRequestAds())){
             dropBanner();return;
         }
         if(!initialized){

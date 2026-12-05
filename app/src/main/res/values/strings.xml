@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"مشاركة التطبيق"</string>
     <string name="ui_139" formatted="false">"رابط Google Play بعد النشر"</string>
     <string name="ui_140" formatted="false">"عن التطبيق"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.8 · نسخة تجريبية"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.9 · نسخة تجريبية"</string>
     <string name="ui_142" formatted="false">"حافظ حالات محلي مستقل، غير تابع لواتساب. هذه نسخة تجريبية من التطبيق."</string>
     <string name="ui_143" formatted="false">"ربط واتساب"</string>
     <string name="ui_144" formatted="false">"إعادة الربط"</string>
@@ -322,4 +322,16 @@
     <string name="safe_delete_failed">تعذر التأكد من التطابق أو حذف النسخة. تحقق من الملف والإذن.</string>
     <string name="safe_replace_failed">تعذر الاستبدال الآمن. تحقق من الملف والإذن والمساحة ثم حاول مرة أخرى.</string>
     <string name="safe_replace_pending">تم حفظ النسخة الجديدة والتحقق منها، لكن تعذر حذف القديمة. سيحاول التطبيق إكمال التنظيف الآمن لاحقًا.</string>
+    <string name="billing_one_time">إزالة الإعلانات بدفعة واحدة</string>
+    <string name="billing_owned">تم شراء إزالة الإعلانات</string>
+    <string name="billing_unavailable">الشراء غير متاح في هذه النسخة. يلزم إعداد المنتج واختبار الدفع على Google Play أولًا.</string>
+    <string name="billing_checking">جاري التحقق من المشتريات…</string>
+    <string name="billing_error">تعذر التحقق من الشراء. تحقق من Google Play والاتصال ثم حاول مجددًا.</string>
+    <string name="billing_pending">الدفع قيد الانتظار. لم يتم تفعيل الشراء بعد.</string>
+    <string name="billing_not_owned">لا توجد عملية شراء نشطة.</string>
+    <string name="billing_test_notice">نسخة اختبار الدفع فقط. استخدم حساب اختبار ترخيص Google Play ووسيلة دفع تجريبية، وليس بطاقة حقيقية.</string>
+    <string name="billing_restore">استعادة المشتريات</string>
+    <string name="billing_price">عرض السعر</string>
+    <string name="billing_confirm">إزالة الإعلانات بدفعة واحدة: %1$s. استخدم وسيلة الدفع التجريبية فقط في هذه النسخة.</string>
+    <string name="billing_buy">متابعة إلى Google Play</string>
 </resources>

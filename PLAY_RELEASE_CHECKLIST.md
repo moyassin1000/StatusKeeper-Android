@@ -11,3 +11,5 @@
 - [ ] Submit to required testing track and complete review. No store release, purchase, live ad or account was created by this preview.
 
 - [ ] V2.8: test file mutation, ownership failures, full storage, cancellation mid-copy, process termination between publication and index commit, replacement recovery, trash/restore, manual saving after suppression and memory pressure on actual devices. No live ads configured.
+
+- [ ] V2.9: configure one-time product, license testers and public licensing key for private billing test. Test actual purchase/restore/pending/cancellation/refund. Implement backend verification and revocation before enabling paid production, only after actual ads are available.

@@ -5,6 +5,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 final class AdsController {
  AdsController(Activity a,SharedPreferences p,View host,FrameLayout slot,View root){host.setVisibility(View.GONE);}
+ void setBillingBlocked(boolean blocked){}
  boolean available(){return false;}
  boolean enabled(){return false;}
  void setEnabled(boolean enabled){}

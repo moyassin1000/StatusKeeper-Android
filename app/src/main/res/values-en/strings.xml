@@ -141,7 +141,7 @@
     <string name="ui_138" formatted="false">"Share app"</string>
     <string name="ui_139" formatted="false">"Google Play link after publication"</string>
     <string name="ui_140" formatted="false">"About"</string>
-    <string name="ui_141" formatted="false">"StatusSaveKit V2.8 · Preview"</string>
+    <string name="ui_141" formatted="false">"StatusSaveKit V2.9 · Preview"</string>
     <string name="ui_142" formatted="false">"Independent local status manager, not affiliated with WhatsApp. This is a preview."</string>
     <string name="ui_143" formatted="false">"Link WhatsApp"</string>
     <string name="ui_144" formatted="false">"Relink"</string>
@@ -322,4 +322,16 @@
     <string name="safe_delete_failed">Could not verify or delete the saved copy. Check the file and permission.</string>
     <string name="safe_replace_failed">Safe replacement failed. Check the file, permission and free space, then try again.</string>
     <string name="safe_replace_pending">The new copy is saved and verified, but the old copy could not be removed. Safe cleanup can retry later.</string>
+    <string name="billing_one_time">Remove ads with a one-time purchase</string>
+    <string name="billing_owned">Ad removal purchased</string>
+    <string name="billing_unavailable">Purchasing is unavailable in this build. Configure the product and test billing in Google Play first.</string>
+    <string name="billing_checking">Checking purchases…</string>
+    <string name="billing_error">Could not verify the purchase. Check Google Play and your connection, then retry.</string>
+    <string name="billing_pending">Payment pending. Purchase is not activated yet.</string>
+    <string name="billing_not_owned">No active purchase found.</string>
+    <string name="billing_test_notice">Billing test build only. Use a Google Play license tester account and a test payment method, not a real card.</string>
+    <string name="billing_restore">Restore purchases</string>
+    <string name="billing_price">View price</string>
+    <string name="billing_confirm">One-time ad removal: %1$s. Use a test payment method only in this build.</string>
+    <string name="billing_buy">Continue to Google Play</string>
 </resources>
